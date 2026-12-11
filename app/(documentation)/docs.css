@@ -33,3 +33,19 @@ body {
   font-family: var(--wp-font);
   line-height: 1.4;
 }
+
+.docs-footer-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.docs-footer-content a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.docs-footer-content a:focus-visible,
+.docs-toplink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}

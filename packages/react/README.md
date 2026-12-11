@@ -100,7 +100,7 @@ Scoped light/dark/system modes can coexist. The default font stack uses installe
 
 ## Alpha boundaries
 
-The public API can change before 1.0. This alpha includes native form controls, Dialog/AlertDialog, Menu/Popover and structural lists. It does not include a router, shared-element navigation, nested menus, complex comboboxes or date/time pickers. The original portfolio still owns its Next-specific navigation. Package identity, license, and a wider browser/assistive-technology support matrix must be finalized before public release. Nothing in this repository claims affiliation with Microsoft.
+The public API can change before 1.0. This alpha includes native form controls, Dialog/AlertDialog, Menu/Popover and structural lists. It does not include a router, shared-element navigation, nested menus, complex comboboxes or date/time pickers. The original portfolio still owns its Next-specific navigation. The package is published as `@pane-ui/react` under MIT. Manual assistive-technology and physical-device checks remain open before a stable release; see the repository’s `docs/library-support.md`. Nothing in this repository claims affiliation with Microsoft.
 
 ## Pivot: related views
 

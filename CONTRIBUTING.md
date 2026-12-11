@@ -1,17 +1,23 @@
 # Contributing
 
-This repository is preparing an independent Windows Phone inspired React library for open-source release. The package is a local alpha; npm scope ownership and the license must be finalized before publication.
+Pane UI is an independent Windows Phone inspired React library, published on npm as `@pane-ui/react` under the MIT license. It is a public alpha; APIs may change before 1.0.
+
+## Report a bug or request a feature
+
+Search [existing issues](https://github.com/ajmalhassan/pane-ui/issues) first, then use the [issue templates](https://github.com/ajmalhassan/pane-ui/issues/new/choose). For bugs, include steps to reproduce, expected and actual behavior, package and React versions, and browser/device details. A small runnable reproduction is helpful; screenshots or recordings are especially useful for motion and layout issues. Include assistive technology and reduced-motion settings when relevant.
+
+Feature requests should describe the use case, proposed behavior, and current workaround. You can also open a blank issue when neither template fits.
 
 ## Development
 
-Use Node 22.22.2 (`nvm use`), then:
+Use Node 24.x (`nvm use`), then:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open `/` for the project homepage, `/docs` for the reference, `/examples` for the gallery, `/phone` for the interactive recreation, and `/library` for the detailed workshop. The original portfolio lives at `/portfolio`; its supporting blog, project and resume routes remain available. `predev` builds the library; after changing package source, run `npm run build:library` again so consumers use the updated distribution.
+Open `/` for the interactive Start homepage, `/about` for the project introduction, `/docs` for the reference, `/examples` for the gallery, `/phone` for the interactive recreation, and `/library` for the detailed workshop. The original portfolio lives at `/portfolio`; its supporting blog, project and resume routes remain available. `predev` builds the library; after changing package source, run `npm run build:library` again so consumers use the updated distribution.
 
 Nextra 4 renders `content/docs` through the documentation route group. `npm run build` builds the library and Next.js site, then runs `scripts/index-docs.mjs` through `postbuild`. Pagefind indexes only generated docs HTML into ignored `public/_pagefind/`; it excludes legacy portfolio pages. Development does not rebuild this index. Verify search against a fresh production build, and rebuild after docs edits to refresh its results.
 

@@ -44,10 +44,23 @@ export default async function DocumentationLayout({
               <Link href="/phone" className="docs-toplink">
                 The phone ↗
               </Link>
+              <a
+                href="https://github.com/ajmalhassan/pane-ui/issues/new/choose"
+                className="docs-toplink"
+              >
+                Report an issue
+              </a>
             </Navbar>
           }
           footer={
-            <Footer>Pane UI · An independent React component library.</Footer>
+            <Footer>
+              <div className="docs-footer-content">
+                <span>Pane UI · An independent React component library.</span>
+                <a href="https://github.com/ajmalhassan/pane-ui/issues/new/choose">
+                  Report an issue
+                </a>
+              </div>
+            </Footer>
           }
           copyPageButton={false}
           editLink={null}

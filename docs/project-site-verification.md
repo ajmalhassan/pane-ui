@@ -1,5 +1,8 @@
 # Project site verification — 15 September 2026
 
+> Historical verification snapshot. Publication and route descriptions below reflect the original verification session. For current setup and public alpha status, see [README](../README.md) and [support](library-support.md).
+
+
 The local project now has a homepage (`/`), searchable Nextra 4 reference (`/docs`), examples gallery and two working applications (`/examples`), and an interactive Windows Phone recreation (`/phone`). The original workshop stays at `/library`; the portfolio is at `/portfolio`.
 
 ## Evidence

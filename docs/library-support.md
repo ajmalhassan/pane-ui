@@ -29,7 +29,7 @@ The macOS WebKit tests use Option-Tab for full keyboard traversal; no system pre
 
 ## Automated checks
 
-Run from the repository root with Node 22.22.2:
+Run from the repository root with Node 24.x (see `.nvmrc`):
 
 ```sh
 npm ci

@@ -6,7 +6,7 @@ A React component library inspired by Windows Phone: bold typography, living til
 
 ## Run the project site
 
-Use Node 22.22.2:
+Use Node 24.x:
 
 ```sh
 nvm use
@@ -18,7 +18,8 @@ Open [the project homepage](http://localhost:3000). The site includes:
 
 | Route                | What to explore                                                                               |
 | -------------------- | --------------------------------------------------------------------------------------------- |
-| `/`                  | Project introduction, live tiles and getting started                                          |
+| `/`                  | Interactive Start homepage with live tiles and app transitions                                |
+| `/about`             | Project introduction, foundations and component showcases                                     |
 | `/docs`              | Installation, foundations and component API documentation with interactive previews           |
 | `/examples`          | Example gallery and reusable source                                                           |
 | `/examples/settings` | Settings form with validation, theme preview, save and reset                                  |
@@ -70,7 +71,7 @@ npm pack ./packages/react
 Install the resulting `.tgz` in a separate React 19 application using its actual filesystem path:
 
 ```sh
-npm install /absolute/path/to/pane-ui-react-0.1.0-alpha.0.tgz
+npm install /absolute/path/to/pane-ui-react-0.1.0-alpha.1.tgz
 ```
 
 Replace the placeholder path and use the filename printed by `npm pack` if the version changes. Packing does not publish anything. No Next.js or Tailwind dependency is required by the library.
@@ -110,6 +111,10 @@ Read the [component API](packages/react/README.md), [design direction](docs/libr
 
 The continuum preset is a depth transition, not a shared-element morph. Pivot, Panorama, and TileSequence are now included. Nested menus, tooltips and router recipes remain future work; the portfolio retains its existing Next-specific panorama and route choreography.
 
+## Feedback
+
+[Report a bug or request a feature](https://github.com/ajmalhassan/pane-ui/issues/new/choose). Include a reproduction, package version, and browser/device details when reporting a bug.
+
 ## Verification
 
 ```sh
@@ -126,7 +131,7 @@ npm --prefix examples/vite run build
 
 `test:package` installs the packed distribution into a clean temporary React consumer and server-renders it. Browser tests check tile geometry, touch contact, reduced motion, workshop interactions, and accessibility. The site browser gate uses the production build for docs search and phone journeys; install Playwright Chromium first with `npx playwright install chromium`. Set `ARTIFACT_BASE_URL=http://127.0.0.1:3101` to test an existing production preview instead of starting a managed server. See [the verification report](docs/library-verification.md) for measured results and remaining release work.
 
-An independent project; not affiliated with Microsoft. No proprietary font files or Windows Phone assets are distributed.
+An independent project; not affiliated with Microsoft. The library code is MIT-licensed and does not bundle proprietary fonts. The website includes third-party reference imagery that is excluded from the MIT license; see [image sources and attribution](public/images/start/README.md).
 
 A focused [foundation review](docs/foundation-review.md) records the package boundaries, a verified hidden-state fix, and remaining release checks.
 

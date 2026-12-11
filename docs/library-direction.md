@@ -74,4 +74,4 @@ Do not label a component release-ready based only on screenshots or passing unit
 
 The main product decision is whether this should be a faithful Windows Phone revival or an interpretation optimized for modern applications. Recommendation: preserve the recognizable visual and motion language while allowing responsive layouts, accessible interaction patterns, and ordinary React composition.
 
-The package name, license, supported React/browser matrix, and final release inventory remain launch decisions. They do not prevent source auditing or approving the first extraction milestone, but must be resolved before publication.
+The public alpha is published as `@pane-ui/react` under MIT and targets React 19. See `docs/library-support.md` for browser coverage and the manual checks still required before a stable release.

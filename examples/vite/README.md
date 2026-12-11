@@ -1,6 +1,6 @@
 # Plain React starter
 
-A private React 19 + Vite application that consumes the built `@pane-ui/react` package. This package is a local alpha, not a public npm installation. Use Node 22.22.2 (the repository's supported Node version).
+A private React 19 + Vite application that consumes the built `@pane-ui/react` package. This starter uses a local workspace dependency; the library is also available publicly as `@pane-ui/react@alpha`. Use Node 24.x (the repository's supported Node version).
 
 From the repository root:
 
@@ -33,6 +33,6 @@ npm run preview
 
 This starter uses `file:../../packages/react` and the package's public JavaScript, types and CSS exports. It does not import package source or Next.js. Unlike the repository's `/library` workshop, it demonstrates a standalone browser application with ordinary React state and Vite.
 
-To move the starter into a different repository, copy `shared/` alongside it, adjust relative imports if needed, and replace the local package dependency with a tarball built from this repository. See `packages/react/README.md` for the local tarball workflow. Do not substitute a public registry command until the package has actually been published.
+To move the starter into a different repository, copy `shared/` alongside it, adjust relative imports if needed, and replace the local package dependency by running `npm install @pane-ui/react@alpha` in the copied starter. Alternatively, install a tarball built from this repository; see `packages/react/README.md` for that workflow.
 
 Vite configuration follows its [shared-options documentation](https://vite.dev/config/shared-options.html).
