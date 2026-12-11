@@ -67,6 +67,10 @@ See [verification history](library-verification.md) for exact results and known 
 
 Baseline: esbuild 0.28.2 on Node 22.22.2. Budgets allow roughly 10–15% headroom and also cap raw minified bytes in `scripts/library-budgets.json`. The gate rejects Floating UI appearing in Button/field/motion output. Review unexpected growth before adjusting budgets. The full stylesheet already includes motion; do not add those CSS numbers together. These are reproducible library import costs, not a competitor comparison, app payload, React cost or Brotli transfer measurement.
 
+## Latest accessibility audit
+
+See the [11 December 2026 audit](accessibility-audit-2026-12-11.md) for fresh cross-browser results, the Start text-reflow fix and regression coverage, and the pending manual checklist. Passing automated checks does not close the manual gates.
+
 ## Manual release gates — not yet completed
 
 - VoiceOver with Safari/macOS and iOS: names, states, reading order, rotor navigation, live feedback, native select/radio behavior, dialog containment and return focus.

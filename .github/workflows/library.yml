@@ -25,6 +25,7 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:library:cross-browser
       - run: LIBRARY_PRODUCTION=1 LIBRARY_CROSS_BROWSER=1 npm run test:site:browser
+      - run: LIBRARY_PRODUCTION=1 LIBRARY_CROSS_BROWSER=1 npx playwright test tests/e2e/site-accessibility.spec.ts
       - run: npm ci --prefix examples/vite
       - run: npm --prefix examples/vite run typecheck
       - run: npm --prefix examples/vite run build

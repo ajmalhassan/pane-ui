@@ -151,7 +151,7 @@ export function StartDesktop() {
         }
         aria-label={`Open ${label}`}
       >
-        {body}
+        <div className={s.tileBody}>{body}</div>
         <span className={s.tileLabel}>{label}</span>
       </a>
     );

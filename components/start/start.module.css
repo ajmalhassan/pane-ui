@@ -638,7 +638,7 @@
       6,
       minmax(0, 1fr)
     ) !important;
-  grid-template-rows: repeat(4, var(--start-unit));
+  grid-template-rows: repeat(4, minmax(var(--start-unit), auto));
   gap: 10px !important;
   --wp-tile-gap: 10px;
 }
@@ -731,9 +731,9 @@
   .sequence {
     --start-unit: calc((90vw - 50px) / 6);
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-    grid-template-rows: repeat(4, var(--start-unit)) 38px repeat(
+    grid-template-rows: repeat(4, minmax(var(--start-unit), auto)) 38px repeat(
         4,
-        var(--start-unit)
+        minmax(var(--start-unit), auto)
       );
   }
   .sequence > div:has(.docs) {
@@ -759,7 +759,7 @@
   }
   .sequence {
     --start-unit: calc((90vw - 40px) / 6);
-    grid-template-rows: repeat(8, var(--start-unit));
+    grid-template-rows: repeat(8, minmax(var(--start-unit), auto));
     gap: 8px !important;
     --wp-tile-gap: 8px;
   }
@@ -949,5 +949,151 @@
   }
   .music .tileLabel {
     font-size: 10px;
+  }
+}
+
+/* Text participates in intrinsic sizing; the square unit remains the minimum. */
+.sequence > div {
+  min-height: min-content !important;
+}
+.sequence .tile:not(.shortcut) {
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 0;
+  padding: 0;
+  min-height: min-content;
+}
+.tileBody {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 12px 16px 8px;
+}
+.tileLabel {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  min-width: 0;
+  margin: 0 var(--wp-tile-label-inset-inline, 12px)
+    var(--wp-tile-label-inset-bottom, 8px);
+  overflow-wrap: anywhere;
+  z-index: 1;
+}
+.people .tileBody,
+.photos .tileBody {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}
+.people .tileLabel,
+.photos .tileLabel {
+  grid-row: 2;
+  align-self: end;
+}
+.docs .tileBody {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 26px 26px 8px;
+}
+.tileBody svg {
+  flex-shrink: 0;
+}
+.word,
+.phoneText,
+.track {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.components .tileBody,
+.examples .tileBody {
+  justify-content: center;
+}
+.examples svg {
+  position: static;
+  transform: none;
+}
+.phone .tileBody {
+  justify-content: center;
+  gap: 18px;
+}
+.music .tileBody {
+  position: static;
+  align-items: flex-end;
+}
+.track {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  right: auto;
+}
+.music .tileLabel {
+  justify-self: start;
+}
+.playIcon {
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  .tileBody {
+    padding: 4px 12px;
+  }
+  .docs .tileBody {
+    padding: 8px 12px 2px;
+    gap: 2px;
+  }
+  .phone .tileBody {
+    gap: 8px;
+    padding: 4px 10px;
+  }
+  .phone .miniPhone {
+    height: 54px;
+  }
+  .components .tileBody {
+    padding: 0 10px;
+  }
+  .examples .tileBody {
+    padding: 0;
+  }
+  .examples svg {
+    height: 45px;
+  }
+}
+
+.photos .tileLabel {
+  justify-self: start;
+  max-width: calc(100% - 24px);
+}
+/* Balance the caption inset so the mail glyph stays centered at normal sizes.
+   Its SVG has empty space above/below the envelope; that space may overlap
+   the content row boundary, while the visible glyph remains clear of text. */
+.examples .tileBody {
+  padding: calc(17px * 1.4 + 8px) 0 0;
+}
+.examples svg {
+  margin-block: -10px;
+}
+@media (max-width: 600px) {
+  .examples .tileBody {
+    padding-top: calc(14px * 1.4 + 8px);
+  }
+  .examples svg {
+    margin-block: -9px;
+  }
+}
+@media (max-width: 360px) {
+  .components .miniSquares {
+    grid-template-columns: 14px 14px;
+    gap: 3px;
+  }
+  .components .miniSquares i {
+    width: 14px;
+    height: 12px;
+  }
+  .components .miniSquares i:first-child {
+    height: 27px;
   }
 }
