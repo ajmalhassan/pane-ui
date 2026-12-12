@@ -177,7 +177,13 @@ All 599 unit tests and 17 Vite starter checks passed. The production run passed 
 
 The full import grew by 172 gzip bytes, core CSS by 6 and board CSS by 16. The [existing budgets](library-support.md#bundle-budgets) are unchanged. No dependency was added.
 
+### 24 · Require an independent build for each release candidate
+
+The first Afterimage build compiled while Save was obscured and Back could lose the user's place. For every release, give a fresh agent a new brief, the packed library and the public docs in a [blank consumer project](fresh-agent.md). Keep its first attempt and inspect the actual interaction. An agent may encounter a real library gap even when all the existing examples pass.
+
+The review record belongs to one version, tarball and set of public guides. The package publish hook and release tag checks reject absent, stale and incomplete records. A maintainer evaluates the app and evidence. Decision 23 is the baseline experiment. The next release still needs its own review.
+
 ### Remaining release work
 
 - Run the [manual device checks](library-support.md#manual-release-gates--not-yet-completed), including real screen readers, touch, keyboard and high contrast. Listen on mobile hardware and verify audio interruption and return from the background.
-- Recheck the release tarball and guides when choosing a package version. The new APIs require the local build until published.
+- Prepare the next version, check the tarball and guides and complete its [fresh-agent review](fresh-agent.md). The new APIs require the local build until published.

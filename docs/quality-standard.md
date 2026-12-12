@@ -17,6 +17,10 @@ A developer should be able to reproduce Start, then build a completely different
 | Developer and agent experience | One typed catalog, working copy controls, complete source plus setup, generated public API data, runnable recipes and a documented agent workflow. Compile examples outside the checkout and try a fresh build from the guides alone.                                                                            |
 | Stewardship                    | Record compatibility decisions, asset provenance and release limits. Run type checking, lint, production builds, package checks and browser tests. Never treat an unverified manual check as passed.                                                                                                             |
 
+## Recurring release check
+
+For each release candidate, require a [fresh-agent build](fresh-agent.md) using the packed library and public docs. Preserve the first attempt, review the complete journey, log gaps and verify the final candidate against its evidence record.
+
 ## Roadmap in execution order
 
 1. Stress the existing board with Smart Home. Generalize layout and spatial focus, unify tokens and document component choices.
@@ -28,4 +32,4 @@ A developer should be able to reproduce Start, then build a completely different
 
 ## Current status
 
-All six implementation steps have working examples in the checkout. See [decisions 09–23](example-decisions.md#2026-12-12--fifteen-examples-and-a-second-consumer) for results, costs and remaining manual release checks. Revisit each criterion when a new example exposes a limitation.
+All six implementation steps have working examples in the checkout. See [decisions 09–24](example-decisions.md#2026-12-12--fifteen-examples-and-a-second-consumer) for results, costs and remaining manual release checks. Revisit each criterion when a new example exposes a limitation.

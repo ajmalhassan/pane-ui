@@ -27,7 +27,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "prepublishOnly": "npm --prefix ../.. run release:check-agent"
   },
   "peerDependencies": {
     "react": ">=19.0.0 <20",

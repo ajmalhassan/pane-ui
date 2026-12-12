@@ -24,6 +24,8 @@
     "test:library": "vitest run tests/unit/Library*.test.tsx",
     "test:library:browser": "playwright test tests/e2e/library*.spec.ts",
     "test:package": "npm run build:library && node scripts/verify-package.mjs",
+    "release:prepare-agent": "npm run build:library && node scripts/fresh-agent.mjs prepare",
+    "release:check-agent": "npm run build:library && node scripts/fresh-agent.mjs check",
     "lint:library": "eslint packages/react/src --ext .ts,.tsx --max-warnings 0",
     "test:library:cross-browser": "LIBRARY_CROSS_BROWSER=1 LIBRARY_PRODUCTION=1 playwright test tests/e2e/library*.spec.ts",
     "test:bundle": "npm run build:library && node scripts/measure-library.mjs",

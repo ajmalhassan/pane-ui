@@ -81,6 +81,10 @@ Measured with esbuild 0.28.2 on Node 24.21.0. The [budgets](../scripts/library-b
 
 See the [17-example verification](example-decisions.md#local-verification-for-decision-23) for the latest gallery checks and the [11 December 2026 audit](accessibility-audit-2026-12-11.md) for fresh cross-browser results, the Start text-reflow fix and regression coverage, and the pending manual checklist. Passing automated checks does not close the manual gates.
 
+## Every package release
+
+Require a [fresh-agent build](fresh-agent.md) for the exact candidate, including prereleases. A maintainer reviews a new app built in isolation. The release check verifies that the evidence record matches the packed package and public guides. A clean consumer compilation alone cannot establish this.
+
 ## Manual release gates — not yet completed
 
 - VoiceOver with Safari/macOS and iOS: names, states, reading order, rotor navigation, live feedback, native select/radio behavior, dialog containment and return focus.

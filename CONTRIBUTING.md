@@ -82,6 +82,8 @@ Review text wrapping, 320px containers, light/dark themes, accents, RTL, large t
 
 ## Changes and release
 
+Every package release, including alphas, requires a [fresh-agent build and review](docs/fresh-agent.md). Prepare it with `npm run release:prepare-agent`. Commit the evidence record and run `npm run release:check-agent` against the final candidate.
+
 For local distribution, run `npm run build:library` and `npm pack ./packages/react` from the root. Install the resulting `.tgz` by its actual path in a separate React 19 consumer. `npm pack` creates a local archive; neither this workflow nor the Vite starter publishes a registry package.
 
 Keep pull requests focused and explain the behavior they change, with verification evidence. Update the component reference when public props or interaction contracts change. Do not publish automatically: alpha review, naming, licensing, and a support matrix remain release gates.
