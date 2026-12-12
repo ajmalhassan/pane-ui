@@ -52,7 +52,6 @@ All 549 unit tests passed. Across Chromium, Firefox and WebKit, 413 browser test
 
 Type checking, library lint, both production builds, the package consumer check and bundle budgets passed. The manual device and audio checks above remain open.
 
-
 ## 2026-12-12 · Fifteen examples and a second consumer
 
 The [quality standard](quality-standard.md) defines the acceptance criteria. Decisions 09–12 revisit the first three questions above. The fourth stays open until the manual checks are complete.
@@ -93,7 +92,70 @@ Start features four examples and a **View more** link. The [catalog](../examples
 
 - 577 unit tests passed. Type checking, library lint, Next and Vite production builds, the packed React consumer, and all eleven bundle measurements passed. The Next build still warns about legacy CSS alignment, a portfolio effect cleanup and metadata base resolution.
 - 445 browser checks passed across desktop Chromium, mobile Chromium emulation, Firefox and WebKit. Three platform checks were skipped. Native Panorama touch injection requires Chromium, and WebKit lacks forced-colors emulation. One WebKit redirect timed out in the first run and passed in the full rerun without a code change. Monitor it for recurrence.
-- Each example passed the automated accessibility scan at 320 and 1280 CSS pixels. The standalone [Vite checks](../tests/starter/examples.spec.ts) passed for all fifteen examples at 320, 768 and 1440 pixels, including focus return from the nested phone. The workflow now runs these checks after building the starter. These are local results. The hosted Linux workflow has yet to run.
+- Each example passed the automated accessibility scan at 320 and 1280 CSS pixels. The standalone [Vite checks](../tests/starter/examples.spec.ts) passed for all fifteen examples at 320, 768 and 1440 pixels, including focus return from the nested phone. The workflow now runs these checks after building the starter. See decision 20 for the subsequent hosted run.
+
+## 2026-12-12 · Can another agent build a Pane UI screen?
+
+### 17 · Give the page a hierarchy
+
+The first recipes described individual controls in detail but left the page hierarchy up to each author. Field Notes chose a serif, other examples used monospace or heavy headlines, and copying those recipes propagated the mismatch. The public [typography components](../content/docs/typography.mdx) now supply a native heading with independent visual size, five text roles and a vertical Stack with page insets and reading or app widths. The controls and content inherit the same font. Keep distinct palettes and illustration. Start retains its own launcher composition.
+
+The full JavaScript scenario grew by 249 gzip bytes and the base stylesheet by 466. No budgets changed. The stylesheet has 76 gzip bytes left. Review duplication before extending it.
+
+### 18 · Try the instructions without the checkout
+
+A separate agent built [Coast Rail](../examples/shared/StationExample.tsx) from the agent guide and generated API manifest. The trial exposed missing defaults for page width and padding, and unclear field and list composition. Stack now handles the page width and inset. The manifest extracts `themeDefaults` from the built CSS, and the component descriptions explain nesting. The train timetable uses sample data and saves only selected train IDs locally. Test station changes, reload and focus after removing the last saved train.
+
+The [standalone checks](../tests/starter/examples.spec.ts) change the font and heading weight on Theme. Every example except Start must render one native level-two PageHeader inside the gallery and respect those overrides. Test the guide snippets in a packed consumer as well as the site.
+
+### 19 · Check first paint
+
+Delaying the journal stylesheet by 900 ms revealed a browser-default 24px bold title before the 96px light heading appeared. The site now registers each example with a literal Next dynamic import so its CSS arrives in the initial response. Vite keeps its React lazy imports. With the delay repeated, the first visible heading was already light. Check each example title with scripting disabled. At 320px with doubled text, two portfolio captions also needed to wrap within their action.
+
+### 20 · Audio output in hosted Firefox
+
+The [Linux workflow for bba8c4f](https://github.com/ajmalhassan/pane-ui/actions/runs/48935385761) failed the two Firefox audio journeys. The preview stayed in preparation and the beat playhead stayed still. Both passed locally. A missing output device is a working hypothesis. The revised workflow provides a virtual PulseAudio output, and the examples return control if audio startup stalls. Keep the real playback checks. Confirm the fix in a hosted run.
+
+### Local verification for decisions 17–20
+
+All 583 unit tests and all 16 standalone example checks passed. The production browser run passed 457 checks across desktop Chromium, mobile Chromium emulation, Firefox and WebKit. The same three platform limitations applied to native touch simulation and forced colors. Automated accessibility scans covered every example at 320 and 1280 pixels. With text doubled at 320px, Coast Rail, Studio Nila, Field Notes and Counterform passed the heading and action reflow check in all four profiles.
+
+Type checking, both lint commands, Next and Vite production builds, the clean package consumer and all eleven bundle checks passed locally.
+
+### 21 · Motion belongs to the public component
+
+Coast Rail used Pivot, which changed panels instantly. Field Notes styled filter buttons like tabs. Both passed checks that only inspected the final selection. Pivot now moves both panels, the selection line and the container height together over 420 ms. Field Notes uses the same primitive, keeping the search field in place. An interrupted return starts at the displayed position. An inactive view is inert immediately, even while its last frames are visible.
+
+Check the geometry during the slide, including separation, reversal, keyboard selection and reduced motion. Preserve the static title and toolbar. Use filters without travel when changing data within a single view.
+
+A frame check at 130 ms caught a 32px jump when reversing from the empty saved timetable. Resolve the outgoing panel’s width before measuring its height. The [browser tests](../tests/e2e/start-examples.spec.ts) pause and reverse at the same frame and compare both panel positions, the selection line and height. The motion adds 849 gzip bytes to the complete JavaScript scenario and 44 to core CSS after merging duplicate theme declarations. No budget changed.
+
+### 22 · Use the same motion vocabulary across all 16 examples
+
+What changes on screen determines what moves. Keep common controls steady and preserve focus across the change.
+
+| Interaction                   | Library behavior                                                                                                                          | Examples reviewed                                                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Switching folders or tabs     | Pivot carries both panels, the underline and the height on one timeline.                                                                  | Coast Rail, Field Notes, Inbox                                                                                        |
+| Opening or replacing a region | ViewTransition uses Pivot’s slide for a new key. The leaving screen becomes inert immediately. Back retraces from the displayed position. | Field Notes reader, Inbox reader, Dashboard inspector, packing lists, Nearfield albums, shop receipt                  |
+| Moving a known item           | Reflow compares stable item IDs across a React commit. It replaces the dashboard’s private animation code.                                | Dashboard tiles, Field Atlas cards, cart and catalog, departures, focus history, delivery chart marker, packing items |
+| Showing a temporary surface   | Transition and Dialog retain the exiting surface and reverse the entrance path.                                                           | Studio Nila, smart home, Inbox, shop, Field Atlas, Nearfield                                                          |
+| Updating a value              | Keep the page still. Use direct feedback for presses, lighting, progress and playback.                                                    | Smart home, Pocket Beats, Focus, Settings                                                                             |
+| Launching an app              | Keep the layered tile sequence and reverse on Back.                                                                                       | Start                                                                                                                 |
+
+The common theme supplies list and dialog heading styles, small state-change timing and board press feedback. Keep timers, playback and drafts outside a changing view. During a slide both trees exist, so IDs and refs must be distinct. Reflow watches parent commits and leaves removals immediate. Use a plain wrapper for movement when a child owns a transform.
+
+The [frame tests](../tests/e2e/start-examples.spec.ts) compare two panels and viewport height at 130 ms with the first frame after reversal. They also cover indicator movement, a moving chart cursor, focus, reduced motion and text at 200%. Check keyboard and touch on physical hardware before release.
+
+At 320px with doubled text, Firefox reported that the packing list’s text glyph overflowed its fixed remove button. IconButton now keeps the icon at 22px and its target at 48px. The example uses a vector cross and retains a distinct accessible name for each item.
+
+The full minified JavaScript scenario grew by 1,182 gzip bytes over decision 21. The new pair alone measures 2,209 bytes compressed and shares the slide implementation with Pivot. There is no new runtime dependency. Added a 2,300-byte gzip limit for this import and raised the full limit from 40,960 to 42,496. The presence import grew by 18 bytes for the optional entrance, core CSS by 51 bytes and board CSS by 31 bytes. Increased each of those gzip limits by 50 bytes. See [all measured sizes](library-support.md#bundle-budgets).
+
+### Local verification for decision 22
+
+596 unit tests and 16 standalone example checks passed. The production browser matrix passed 500 checks on the final build, with three platform skips and one failure in the discovery wave timing test. The test paused at 160 ms before the prepared entrance called play. Freezing playback at that time through both preparation frames kept the four distinct transforms and common-camera assertions intact. The corrected test passed the failed case and three repeats on each of the four profiles. Native touch in Firefox and WebKit and forced colors in WebKit remain manual checks.
+
+The production site and Vite starter built successfully. The clean React consumer rendered the packed library and typechecked the documented recipes and all shared examples. Type checks, lint, formatting and the revised bundle limits passed locally.
 
 ### Remaining release work
 

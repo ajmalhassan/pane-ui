@@ -11,6 +11,7 @@
   flex-direction: column;
 }
 .wp-pivot-trigger {
+  position: relative;
   flex: 0 0 auto;
   padding: 0.25rem 0 0.5rem;
   border: 0;
@@ -20,14 +21,35 @@
   color: inherit;
   font: inherit;
   font-size: clamp(1.5rem, 4vw, 2.5rem);
-  font-weight: 300;
+  font-weight: var(--wp-display-weight, 300);
   text-align: start;
   opacity: 0.6;
   cursor: pointer;
 }
 .wp-pivot-trigger[aria-selected="true"] {
   opacity: 1;
-  border-color: var(--wp-accent, #0078d4);
+}
+.wp-pivot-line {
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 3px;
+  background: var(--wp-accent, #0078d4);
+  transform-origin: left;
+}
+.wp-views > div {
+  display: flow-root;
+}
+.wp-pivot[data-sliding],
+.wp-views[data-sliding] {
+  position: relative;
+  box-sizing: border-box;
+  overflow: clip;
+}
+.wp-pivot-panel[data-leaving],
+.wp-views > [data-leaving] {
+  position: absolute;
+  inset: var(--wp-slide-top, 0) 0 auto;
+  pointer-events: none;
 }
 .wp-pivot-trigger:disabled {
   opacity: 0.3;
@@ -46,6 +68,9 @@
   display: none;
 }
 @media (forced-colors: active) {
+  .wp-pivot-line {
+    display: none;
+  }
   .wp-pivot-trigger[aria-selected="true"] {
     border-color: Highlight;
   }

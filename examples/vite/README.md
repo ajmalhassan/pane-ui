@@ -16,6 +16,7 @@ Open the URL Vite prints. Choose an example. These links assume port 5173. The E
 - [Field Notes](http://127.0.0.1:5173/?example=blog)
 - [Studio Nila](http://127.0.0.1:5173/?example=portfolio)
 - [Delivery analytics](http://127.0.0.1:5173/?example=analytics)
+- [Coast Rail](http://127.0.0.1:5173/?example=station)
 - [Departures](http://127.0.0.1:5173/?example=departures)
 - [Nearfield](http://127.0.0.1:5173/?example=music)
 - [Counterform](http://127.0.0.1:5173/?example=shop)

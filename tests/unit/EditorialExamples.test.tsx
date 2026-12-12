@@ -7,7 +7,7 @@ import { PortfolioExample } from "../../examples/shared/PortfolioExample";
 it("searches Field Notes, reads and saves a story, and restores the filtered list and focus", async () => {
   const user = userEvent.setup();
   render(<BlogExample />);
-  await user.click(screen.getByRole("button", { name: "Places" }));
+  await user.click(screen.getByRole("tab", { name: "Places" }));
   const search = screen.getByRole("searchbox", { name: "Search stories" });
   await user.type(search, "bakery");
   expect(screen.getByRole("status")).toHaveTextContent("1 story");
@@ -24,7 +24,7 @@ it("searches Field Notes, reads and saves a story, and restores the filtered lis
   expect(screen.getByRole("searchbox", { name: "Search stories" })).toHaveValue(
     "bakery",
   );
-  await user.click(screen.getByRole("button", { name: "Saved" }));
+  await user.click(screen.getByRole("tab", { name: "Saved" }));
   expect(screen.getByRole("button", { name: title })).toBeVisible();
   await user.click(screen.getByRole("button", { name: title }));
   await user.click(screen.getByRole("button", { name: "Save story" }));

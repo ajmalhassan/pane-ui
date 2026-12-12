@@ -57,8 +57,11 @@ it("filters mail, opens a message, marks it read and returns to the inbox", asyn
   );
   expect(
     screen.getByRole("heading", { name: "Saturday by the water" }),
-  ).toBeInTheDocument();
+  ).toHaveFocus();
   await user.click(screen.getByRole("button", { name: "Back to inbox" }));
+  expect(
+    screen.getByRole("button", { name: /Saturday by the water/ }),
+  ).toHaveFocus();
   expect(screen.getByText(/1 unread/)).toBeInTheDocument();
   expect(
     screen.getByRole("searchbox", { name: "Search messages" }),
@@ -95,6 +98,14 @@ it("rejects empty compose, then sends a local message into the sent folder", asy
   expect(screen.getByRole("status")).toHaveTextContent("Message saved to Sent");
   await user.click(screen.getByRole("button", { name: /Meet at noon/ }));
   expect(screen.getByText("See you at the station.")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Back to sent" }));
+  expect(
+    screen.getByRole("tab", { name: "sent", selected: true }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Meet at noon/ })).toHaveFocus();
+  await user.click(screen.getByRole("button", { name: "Compose message" }));
+  expect(screen.getByRole("textbox", { name: "Subject" })).toHaveValue("");
+  expect(screen.getByRole("textbox", { name: "Message" })).toHaveValue("");
 });
 
 it("shows a useful empty search state", () => {
@@ -105,4 +116,58 @@ it("shows a useful empty search state", () => {
   expect(
     screen.getByRole("heading", { name: "No messages found" }),
   ).toBeInTheDocument();
+});
+
+it("switches folders by keyboard without replacing shared controls or losing the query", async () => {
+  const user = userEvent.setup();
+  render(<InboxExample />);
+  const search = screen.getByRole("searchbox", { name: "Search messages" });
+  const compose = screen.getByRole("button", { name: "Compose message" });
+  await user.type(search, "library");
+  const tabs = within(screen.getByRole("tablist", { name: "Message folders" }));
+  const inbox = tabs.getByRole("tab", { name: "inbox", selected: true });
+  inbox.focus();
+  await user.keyboard("{ArrowRight}");
+  expect(tabs.getByRole("tab", { name: "sent", selected: true })).toHaveFocus();
+  expect(screen.getByRole("tabpanel")).toHaveAccessibleName("sent");
+  expect(
+    screen.getByRole("heading", { name: "No messages found" }),
+  ).toBeVisible();
+  expect(screen.getByRole("searchbox")).toBe(search);
+  expect(screen.getByRole("button", { name: "Compose message" })).toBe(compose);
+  await user.keyboard("{ArrowLeft}");
+  expect(inbox).toHaveFocus();
+  expect(search).toHaveValue("library");
+  expect(
+    screen.getByRole("button", { name: /Your book is ready/ }),
+  ).toBeVisible();
+});
+
+it("keeps the settings form and focus in place while previewing a new accent", async () => {
+  const user = userEvent.setup();
+  render(<SettingsExample />);
+  const form = screen.getByRole("form", { name: "Personal settings" });
+  const accent = screen.getByRole("combobox", { name: "Accent color" });
+  await user.selectOptions(accent, "violet");
+  expect(accent).toHaveFocus();
+  expect(form).toBe(screen.getByRole("form", { name: "Personal settings" }));
+  expect(form.closest(".wp-theme")).toHaveAttribute("data-accent", "violet");
+  expect(
+    within(form)
+      .getAllByRole("heading", { level: 3 })
+      .map((node) => node.textContent?.trim()),
+  ).toEqual(["profile", "appearance", "notifications"]);
+});
+
+it("returns to the empty-folder command when keeping a draft", async () => {
+  const user = userEvent.setup();
+  render(<InboxExample />);
+  await user.click(screen.getByRole("tab", { name: "sent" }));
+  const write = screen.getByRole("button", { name: "Write a message" });
+  await user.click(write);
+  await user.type(screen.getByRole("textbox", { name: "Subject" }), "Lunch");
+  await user.click(screen.getByRole("button", { name: "Keep draft & close" }));
+  expect(write).toHaveFocus();
+  await user.click(screen.getByRole("button", { name: "Compose message" }));
+  expect(screen.getByRole("textbox", { name: "Subject" })).toHaveValue("Lunch");
 });

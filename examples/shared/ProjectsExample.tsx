@@ -2,10 +2,14 @@
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import {
+  PageHeader,
   Button,
   Field,
   List,
   Progress,
+  Reflow,
+  Text,
+  Transition,
   Select,
   TextField,
   Theme,
@@ -121,11 +125,15 @@ export function ProjectsExample() {
     setStatus(message);
   }
 
-  function closeEditor() {
-    setComposing(false);
+  function openEditor() {
     setError("");
     setTitle("");
     setOwner("Unassigned");
+    setComposing(true);
+  }
+
+  function closeEditor() {
+    setComposing(false);
     addButton.current?.focus();
   }
 
@@ -173,19 +181,18 @@ export function ProjectsExample() {
   return (
     <Theme mode="dark" className={s.project}>
       <header className={s.hero}>
-        <div className={s.intro}>
-          <p className={s.eyebrow}>A trail guide for the coast</p>
-          <h2>Field Atlas</h2>
-          <p>
-            Prepare a pocket guide to three headland walks, from field notes to
-            first print.
-          </p>
-        </div>
+        <PageHeader
+          level={2}
+          context="A trail guide for the coast"
+          heading="field atlas"
+          className={s.intro}
+          description="Prepare a pocket guide to three headland walks, from field notes to first print."
+        />
         <div className={s.summary}>
           <p>
-            <strong>
+            <Text variant="metric">
               {completed} of {tasks.length}
-            </strong>{" "}
+            </Text>{" "}
             tasks done
           </p>
           <Progress label="Tasks done" value={completed} max={tasks.length} />
@@ -224,49 +231,54 @@ export function ProjectsExample() {
               variant="accent"
               aria-expanded={composing}
               aria-controls={uid + "-editor"}
-              onClick={() => (composing ? closeEditor() : setComposing(true))}
+              onClick={composing ? closeEditor : openEditor}
             >
               {composing ? "Close task form" : "New task"}
             </Button>
           </div>
         </div>
 
-        <form
+        <Transition
           id={uid + "-editor"}
-          aria-label="New task"
-          hidden={!composing}
-          className={s.form}
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            addTask();
-          }}
+          show={composing}
+          preset="slide"
+          direction={composing ? "forward" : "backward"}
         >
-          <Field label="Task name" error={error} required>
-            <TextField
-              ref={titleInput}
-              value={title}
-              maxLength={80}
-              onChange={(event) => {
-                setTitle(event.target.value);
-                setError("");
-              }}
-            />
-          </Field>
-          <Field label="Assign to">
-            <Select
-              value={owner}
-              onChange={(event) => setOwner(event.target.value as Person)}
-            >
-              {people.map((person) => (
-                <option key={person}>{person}</option>
-              ))}
-            </Select>
-          </Field>
-          <Button variant="accent" type="submit">
-            Add task
-          </Button>
-        </form>
+          <form
+            aria-label="New task"
+            className={s.form}
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              addTask();
+            }}
+          >
+            <Field label="Task name" error={error} required>
+              <TextField
+                ref={titleInput}
+                value={title}
+                maxLength={80}
+                onChange={(event) => {
+                  setTitle(event.target.value);
+                  setError("");
+                }}
+              />
+            </Field>
+            <Field label="Assign to">
+              <Select
+                value={owner}
+                onChange={(event) => setOwner(event.target.value as Person)}
+              >
+                {people.map((person) => (
+                  <option key={person}>{person}</option>
+                ))}
+              </Select>
+            </Field>
+            <Button variant="accent" type="submit">
+              Add task
+            </Button>
+          </form>
+        </Transition>
 
         {filtering && (
           <div className={s.results}>
@@ -287,7 +299,7 @@ export function ProjectsExample() {
         <p role="status" className={s.status}>
           {status}
         </p>
-        <div className={s.board}>
+        <Reflow className={s.board} duration={filtering ? 0 : undefined}>
           {stages.map(({ id, label }) => {
             const cards = shown.filter((task) => task.stage === id);
             return (
@@ -298,7 +310,9 @@ export function ProjectsExample() {
                 aria-labelledby={uid + id}
               >
                 <header>
-                  <h3 id={uid + id}>{label}</h3>
+                  <h3 id={uid + id}>
+                    <Text variant="title">{label}</Text>
+                  </h3>
                   <span aria-label={`${cards.length} tasks`}>
                     {cards.length}
                   </span>
@@ -306,7 +320,11 @@ export function ProjectsExample() {
                 {cards.length ? (
                   <List className={s.cards}>
                     {cards.map((task) => (
-                      <li key={task.id} className={s.card}>
+                      <li
+                        key={task.id}
+                        data-reflow={task.id}
+                        className={s.card}
+                      >
                         <h4>{task.title}</h4>
                         {task.detail && <p>{task.detail}</p>}
                         <div className={s.owner}>
@@ -356,7 +374,7 @@ export function ProjectsExample() {
               </section>
             );
           })}
-        </div>
+        </Reflow>
         <p className={s.note}>Sample project. Changes last for this session.</p>
       </div>
     </Theme>

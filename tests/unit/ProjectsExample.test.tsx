@@ -3,6 +3,23 @@ import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
 import { ProjectsExample } from "../../examples/shared/ProjectsExample";
 
+it("returns focus on close and starts the next task with a fresh draft", async () => {
+  const user = userEvent.setup();
+  render(<ProjectsExample />);
+  const toggle = screen.getByRole("button", { name: "New task" });
+  await user.click(toggle);
+  const title = () => screen.getByRole("textbox", { name: "Task name" });
+  await user.type(title(), "Draft");
+  await user.selectOptions(screen.getByLabelText("Assign to"), "Inez");
+  await user.click(toggle);
+  expect(toggle).toHaveFocus();
+  expect(screen.queryByRole("form", { name: "New task" })).toBeNull();
+  await user.click(toggle);
+  expect(title()).toHaveFocus();
+  expect(title()).toHaveValue("");
+  expect(screen.getByLabelText("Assign to")).toHaveValue("Unassigned");
+});
+
 it("validates task names and adds a task to the board with the selected owner", async () => {
   const user = userEvent.setup();
   render(<ProjectsExample />);

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Added `ViewTransition` for replacing screens and `Reflow` for moving items within a layout. Both support reduced motion.
+- Added `Transition.appear` for initially visible overlays. Dialogs retrace their entrance on close. List actions accept a ref for focus restoration.
+- Aligned list and dialog headings with the theme display type. Board tiles respond to presses and `--wp-state-duration` supports reduced motion for small state changes.
+
+- Pivot now slides between committed selections by default, with a moving indicator, reversible travel and reduced motion support. Set `duration={0}` for instant changes.
+
+- Added `PageHeader`, `Stack` and `Text` with responsive headings, page widths, spacing and text variants in the base stylesheet.
+- Added theme tokens for page insets, gaps, display weight and letter spacing. The API manifest exposes the base CSS values in `themeDefaults`.
 - Added independent group sizes and responsive stacking, optional spatial navigation and badges. Added `useSpatialNavigation` for custom groups.
 - Added `applyTileEdit`, `placeTiles` and `restoreTileLayout` for controlled tile editing.
 - Added `useTileActivity` and offscreen pausing for LiveTile and TileMotion. LiveTile supports content sizing for short advisories.

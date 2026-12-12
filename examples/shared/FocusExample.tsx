@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import {
+  PageHeader,
   BoardButton,
   Button,
   Field,
   Progress,
+  Reflow,
+  Text,
   TextField,
   Theme,
   TileBoard,
@@ -81,11 +84,21 @@ export function FocusExample() {
   return (
     <Theme className={s.studio}>
       <div className={s.timer}>
-        <p role="status">{status}</p>
-        <h2>{task.trim() || preset.label}</h2>
-        <div role="timer" aria-label="Time remaining" className={s.clock}>
+        <PageHeader
+          level={2}
+          context={<span role="status">{status}</span>}
+          heading={task.trim() || preset.label}
+          size="compact"
+        />
+        <Text
+          as="div"
+          variant="metric"
+          role="timer"
+          aria-label="Time remaining"
+          className={s.clock}
+        >
           {time(left)}
-        </div>
+        </Text>
         <Progress label="Elapsed seconds" max={total} value={total - left} />
         <div className={s.commands}>
           <Button variant="accent" onClick={toggle}>
@@ -144,16 +157,22 @@ export function FocusExample() {
             },
           ]}
         />
-        <h3>Completed here · {sessions.length}</h3>
-        {sessions.length ? (
-          <ol>
-            {sessions.map((item, i) => (
-              <li key={sessions.length - i}>{item}</li>
-            ))}
-          </ol>
-        ) : (
-          <p>Finish a timer to add your first session.</p>
-        )}
+        <h3>
+          <Text variant="title">Completed here · {sessions.length}</Text>
+        </h3>
+        <Reflow>
+          {sessions.length ? (
+            <ol>
+              {sessions.map((item, i) => (
+                <li key={sessions.length - i} data-reflow={sessions.length - i}>
+                  {item}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p>Finish a timer to add your first session.</p>
+          )}
+        </Reflow>
       </div>
     </Theme>
   );

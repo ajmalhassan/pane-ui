@@ -27,12 +27,15 @@ it("filters products, adjusts quantities, confirms a simulated receipt and reset
   const user = userEvent.setup();
   render(<ShopExample />);
   const filter = screen.getByRole("combobox", { name: "Category" });
+  const tray = screen.getByRole("button", { name: "Add Pebble Tray to cart" });
   await user.selectOptions(filter, "Storage");
+  expect(filter).toHaveFocus();
+  expect(screen.getByRole("button", { name: "Add Pebble Tray to cart" })).toBe(
+    tray,
+  );
 
   expect(screen.queryByRole("heading", { name: "Arc Lamp" })).toBeNull();
-  await user.click(
-    screen.getByRole("button", { name: "Add Pebble Tray to cart" }),
-  );
+  await user.click(tray);
   await user.click(
     screen.getByRole("button", { name: "Add Loop Cup to cart" }),
   );
@@ -45,6 +48,9 @@ it("filters products, adjusts quantities, confirms a simulated receipt and reset
     within(cart).getByRole("button", { name: "Increase Pebble Tray quantity" }),
   );
   expect(within(cart).getByRole("status")).toHaveTextContent("Subtotal $60.00");
+  expect(
+    within(cart).getByRole("button", { name: "Increase Pebble Tray quantity" }),
+  ).toHaveFocus();
   await user.click(
     within(cart).getByRole("button", { name: "Decrease Pebble Tray quantity" }),
   );
@@ -52,6 +58,9 @@ it("filters products, adjusts quantities, confirms a simulated receipt and reset
     within(cart).getByRole("button", { name: "Remove Loop Cup" }),
   );
   expect(within(cart).getByRole("status")).toHaveTextContent("Subtotal $18.00");
+  expect(
+    within(cart).getByRole("button", { name: "Continue shopping" }),
+  ).toHaveFocus();
 
   await user.click(
     within(cart).getByRole("button", { name: "Place demo order" }),

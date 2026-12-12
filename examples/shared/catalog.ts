@@ -13,7 +13,7 @@ export const catalog = {
     title: "selected work.",
     description:
       "Step inside a design studio. Explore the brief and artwork behind a radio identity, a night bus map and an exhibition guide.",
-    uses: "Pressable, Dialog, Button, SVG",
+    uses: "PageHeader, Stack, Text, Pressable, Dialog, Button, SVG",
     files: ["PortfolioExample.tsx", "Portfolio.module.css"],
   },
   dashboard: {
@@ -21,7 +21,7 @@ export const catalog = {
     title: "arrange your day.",
     description:
       "Pin, resize and reorder tiles. Undo an edit or save your layout on this device.",
-    uses: "TileBoard, BoardButton, Checkbox, placeTiles, applyTileEdit, restoreTileLayout",
+    uses: "TileBoard, BoardButton, Reflow, ViewTransition, Checkbox, placeTiles, applyTileEdit, restoreTileLayout",
     files: ["DashboardExample.tsx", "Dashboard.module.css"],
   },
   shop: {
@@ -29,7 +29,7 @@ export const catalog = {
     title: "the desk shop.",
     description:
       "Browse desk objects, fill a cart and try a simulated checkout. No personal or payment details required.",
-    uses: "Field, Select, Button, IconButton, Dialog, EmptyState",
+    uses: "PageHeader, Stack, Reflow, ViewTransition, Field, Select, Button, IconButton, Dialog, EmptyState",
     files: ["ShopExample.tsx", "Shop.module.css"],
   },
   blog: {
@@ -37,7 +37,7 @@ export const catalog = {
     title: "a journal for the curious.",
     description:
       "Find a story, settle in for a short read and save a favorite to return to during this visit.",
-    uses: "Field, TextField, Button, BackButton, EmptyState",
+    uses: "PageHeader, Stack, Text, Pivot, ViewTransition, Field, TextField, Button, BackButton, EmptyState",
     files: ["BlogExample.tsx", "Blog.module.css"],
   },
   beats: {
@@ -46,7 +46,7 @@ export const catalog = {
     description:
       "Build a beat with four sounds and eight steps. Change the tempo or remix a preset while it plays.",
     uses: "TileBoard, BoardButton, Field, Slider, Web Audio",
-    files: ["BeatExample.tsx", "Beat.module.css"],
+    files: ["BeatExample.tsx", "resumeAudio.ts", "Beat.module.css"],
   },
 
   analytics: {
@@ -54,15 +54,23 @@ export const catalog = {
     title: "follow the numbers.",
     description:
       "Compare completed and late deliveries across a week or a month. Inspect each point or read the underlying table.",
-    uses: "Theme, Button, accessible SVG charts",
+    uses: "PageHeader, Stack, Text, Reflow, Theme, Button, accessible SVG charts",
     files: ["AnalyticsExample.tsx", "Analytics.module.css"],
+  },
+  station: {
+    name: "Coast Rail",
+    title: "catch the next train.",
+    description:
+      "Switch stations, compare departures and save trains on this device. The timetable uses sample data.",
+    uses: "PageHeader, Stack, Text, Pivot, Field, Select, Button, EmptyState",
+    files: ["StationExample.tsx", "Station.module.css"],
   },
   departures: {
     name: "Departures",
     title: "find your flight.",
     description:
       "Filter a simulated flight board, follow changes at the gate and recover from a service interruption.",
-    uses: "LiveTile, useTileActivity, Button, Field, TextField",
+    uses: "LiveTile, useTileActivity, ProgressDots, Reflow, Stack, Button, Field, TextField",
     files: ["DeparturesExample.tsx", "Departures.module.css"],
   },
   music: {
@@ -70,15 +78,15 @@ export const catalog = {
     title: "put on a record.",
     description:
       "Choose an album and listen to original electronic miniatures synthesized in your browser.",
-    uses: "BoardButton, Transition, BackButton, Progress, Web Audio",
-    files: ["MusicExample.tsx", "Music.module.css"],
+    uses: "PageHeader, Stack, BoardButton, Transition, ViewTransition, BackButton, Progress, Web Audio",
+    files: ["MusicExample.tsx", "resumeAudio.ts", "Music.module.css"],
   },
   projects: {
     name: "Field Atlas",
     title: "from idea to print.",
     description:
       "Plan a pocket guide with a project board. Assign a task, move it through production and undo a change.",
-    uses: "Field, TextField, Select, List, Progress, Button",
+    uses: "Field, TextField, Select, List, Progress, Button, Transition, Reflow",
     files: ["ProjectsExample.tsx", "Projects.module.css"],
   },
   pack: {
@@ -86,7 +94,7 @@ export const catalog = {
     title: "pack a little lighter.",
     description:
       "Choose a destination, add what you need and check it off. Undo a removal or switch trips without losing your list.",
-    uses: "TileBoard, BoardButton, Checkbox, Field, Progress",
+    uses: "TileBoard, BoardButton, IconButton, Checkbox, Field, Progress, Reflow, ViewTransition",
     files: ["PackExample.tsx", "Pack.module.css"],
   },
   focus: {
@@ -94,7 +102,7 @@ export const catalog = {
     title: "one thing at a time.",
     description:
       "Name a task and pick a timer. Pause, resume or finish a session to add it to your list.",
-    uses: "TileBoard, BoardButton, TextField, Progress",
+    uses: "TileBoard, BoardButton, TextField, Progress, Reflow",
     files: ["FocusExample.tsx", "Focus.module.css"],
   },
   start: {
@@ -124,7 +132,7 @@ export const catalog = {
     title: "make it yours.",
     description:
       "Edit your profile, preview a theme and restore your last saved preferences. Try an invalid email to see validation in action.",
-    uses: "Field, Switch, RadioGroup, Select, MessageBanner",
+    uses: "SectionHeader, Stack, Field, Switch, RadioGroup, Select, MessageBanner",
     files: ["SettingsExample.tsx", "formValidation.ts", "Examples.module.css"],
   },
   inbox: {
@@ -132,7 +140,7 @@ export const catalog = {
     title: "your people.",
     description:
       "Search your inbox, open a conversation and compose a message. Sent mail stays in this tab.",
-    uses: "List, Dialog, TextArea, EmptyState, Switch",
+    uses: "PageHeader, Pivot, ViewTransition, BackButton, List, Dialog, TextArea, EmptyState, Switch",
     files: ["InboxExample.tsx", "formValidation.ts", "Examples.module.css"],
   },
 } as const;

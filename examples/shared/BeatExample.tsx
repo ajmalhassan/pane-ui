@@ -1,10 +1,14 @@
 "use client";
+import { resumeAudio } from "./resumeAudio";
 import { useEffect, useId, useRef, useState } from "react";
 import {
+  PageHeader,
   BoardButton,
   Button,
   Field,
   Slider,
+  Stack,
+  Text,
   Theme,
   TileBoard,
 } from "@pane-ui/react";
@@ -104,7 +108,7 @@ export function BeatExample() {
   function stop() {
     const ctx = audio.current;
     audio.current = null;
-    if (ctx) void ctx.close();
+    if (ctx) void ctx.close().catch(() => {});
     setPlaying(false);
     setPlayhead(-1);
   }
@@ -114,12 +118,16 @@ export function BeatExample() {
       return;
     }
     setError("");
+    let ctx: AudioContext | undefined;
     try {
-      const ctx = new AudioContext();
+      ctx = new AudioContext();
       audio.current = ctx;
-      await ctx.resume();
-      if (audio.current === ctx) setPlaying(true);
+      await resumeAudio(ctx);
+      if (audio.current !== ctx) return;
+      if (document.hidden) stop();
+      else setPlaying(true);
     } catch {
+      if (ctx && audio.current !== ctx) return;
       stop();
       setError(
         "Audio couldn’t start. Enable sound in your browser and try again.",
@@ -128,7 +136,7 @@ export function BeatExample() {
   }
   useEffect(
     () => () => {
-      if (audio.current) void audio.current.close();
+      if (audio.current) void audio.current.close().catch(() => {});
       audio.current = null;
     },
     [],
@@ -204,81 +212,89 @@ export function BeatExample() {
 
   return (
     <Theme className={s.machine}>
-      <div className={s.top}>
-        <div>
-          <p className={s.kicker}>08 STEPS / 04 VOICES</p>
-          <h2>pocket beats</h2>
-        </div>
-        <Button variant="accent" onClick={play}>
-          {playing ? "Stop loop" : "Play loop"}
-        </Button>
-      </div>
-      <div className={s.voices}>
-        {voices.map((voice, i) => (
-          <span key={voice} data-voice={i}>
-            {voice}
-          </span>
-        ))}
-      </div>
-      <TileBoard
-        navigation="spatial"
-        role="group"
-        aria-label="Drum pattern"
-        aria-describedby={hint}
-        groups={[{ rows, items }]}
-      />
-      <div className={s.beats} aria-hidden="true">
-        {steps.map((i) => (
-          <span key={i} data-playing={playhead === i}>
-            {i + 1}
-          </span>
-        ))}
-      </div>
-      <div className={s.controls}>
-        <Field label="Tempo" description={tempo + " BPM"}>
-          <Slider
-            aria-valuetext={tempo + " beats per minute"}
-            min={70}
-            max={160}
-            value={tempo}
-            onChange={(e) => setTempo(Number(e.target.value))}
-          />
-        </Field>
-        <div className={s.presets}>
-          {Object.entries(grooves).map(([name, value]) => (
-            <Button
-              key={name}
-              aria-pressed={pattern.join() === value.join()}
-              onClick={() => setPattern(value)}
-            >
-              {name}
+      <Stack inset width="app" className={s.surface}>
+        <PageHeader
+          level={2}
+          context="8 steps · 4 voices"
+          heading="pocket beats"
+          actions={
+            <Button variant="accent" onClick={play}>
+              {playing ? "Stop loop" : "Play loop"}
             </Button>
+          }
+        />
+        <div className={s.voices}>
+          {voices.map((voice, i) => (
+            <span key={voice} data-voice={i}>
+              {voice}
+            </span>
           ))}
-          <Button
-            variant="subtle"
-            onClick={() => setPattern(voices.map(() => "00000000"))}
-          >
-            Clear
-          </Button>
         </div>
-      </div>
-      <p id={hint}>
-        Each row plays one sound. Toggle a pad to edit the loop, or move with
-        the arrow keys and press Space. Leaving this tab stops playback.
-      </p>
-      <Button onClick={shareBeat}>Copy loop link</Button>
-      <span role="status">
-        {" "}
-        {share &&
-          (share.startsWith("http") ? (
-            <a href={share} style={{ overflowWrap: "anywhere" }}>
-              Open or copy this loop link
-            </a>
-          ) : (
-            share
+        <TileBoard
+          navigation="spatial"
+          role="group"
+          aria-label="Drum pattern"
+          aria-describedby={hint}
+          groups={[{ rows, items }]}
+        />
+        <div className={s.beats} aria-hidden="true">
+          {steps.map((i) => (
+            <span key={i} data-playing={playhead === i}>
+              {i + 1}
+            </span>
           ))}
-      </span>
-      {error && <p role="alert">{error}</p>}
+        </div>
+        <div className={s.controls}>
+          <Field label="Tempo" description={tempo + " BPM"}>
+            <Slider
+              aria-valuetext={tempo + " beats per minute"}
+              min={70}
+              max={160}
+              value={tempo}
+              onChange={(e) => setTempo(Number(e.target.value))}
+            />
+          </Field>
+          <div className={s.presets}>
+            {Object.entries(grooves).map(([name, value]) => (
+              <Button
+                key={name}
+                aria-pressed={pattern.join() === value.join()}
+                onClick={() => setPattern(value)}
+              >
+                {name}
+              </Button>
+            ))}
+            <Button
+              variant="subtle"
+              onClick={() => setPattern(voices.map(() => "00000000"))}
+            >
+              Clear
+            </Button>
+          </div>
+        </div>
+        <Text as="p" variant="caption" id={hint}>
+          Each row plays one sound. Toggle a pad to edit the loop, or move with
+          the arrow keys and press Space. Leaving this tab stops playback.
+        </Text>
+        <div className={s.share}>
+          <Button onClick={shareBeat}>Copy loop link</Button>
+          <Text role="status" variant="caption">
+            {share &&
+              (share.startsWith("http") ? (
+                <a href={share} style={{ overflowWrap: "anywhere" }}>
+                  Open or copy this loop link
+                </a>
+              ) : (
+                share
+              ))}
+          </Text>
+        </div>
+        {error && (
+          <Text as="p" role="alert">
+            {error}
+          </Text>
+        )}
+      </Stack>
     </Theme>
   );
 }

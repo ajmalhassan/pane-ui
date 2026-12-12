@@ -48,18 +48,17 @@
   overflow-wrap: anywhere;
 }
 .wp-list-title {
-  font-size: clamp(22px, 3vw, 30px);
-  font-weight: 300;
+  font-size: clamp(1.375rem, 3vw, 1.875rem);
   line-height: 1.15;
-  letter-spacing: -0.5px;
 }
 .wp-list-description {
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--wp-muted, #b5b7bd);
+  font-size: 0.875rem;
 }
 .wp-list-meta {
-  font-size: 12px;
+  font-size: 0.75rem;
+}
+.wp-list-meta,
+.wp-list-description {
   line-height: 1.5;
   color: var(--wp-muted, #b5b7bd);
 }
@@ -93,14 +92,12 @@
   flex-wrap: wrap;
   gap: 8px 24px;
   margin: 32px 0 8px;
-  font-size: 32px;
-  font-weight: 300;
+  font-size: 2rem;
   line-height: 1.2;
-  letter-spacing: -0.7px;
   overflow-wrap: anywhere;
 }
 .wp-section-meta {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 400;
   letter-spacing: 0;
   color: var(--wp-muted, #b5b7bd);
@@ -114,10 +111,8 @@
 .wp-empty-state h3,
 .wp-empty-state h4 {
   margin: 0 0 16px;
-  font-size: clamp(28px, 4vw, 40px);
-  font-weight: 300;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
   line-height: 1.15;
-  letter-spacing: -1px;
 }
 .wp-empty-description {
   max-width: 36rem;

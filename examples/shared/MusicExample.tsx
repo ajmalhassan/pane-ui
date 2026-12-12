@@ -1,13 +1,17 @@
 "use client";
+import { resumeAudio } from "./resumeAudio";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
+  PageHeader,
+  Stack,
   BackButton,
   BoardButton,
   Button,
   Progress,
   Theme,
   Transition,
+  ViewTransition,
 } from "@pane-ui/react";
 import s from "./Music.module.css";
 
@@ -268,7 +272,11 @@ export function MusicExample() {
   const current = useRef<Playback | null>(null);
   const buffer = useRef<{ track: Track; audio: AudioBuffer } | null>(null);
   const albumOrigin = useRef<HTMLButtonElement | null>(null);
-  const title = useRef<HTMLHeadingElement>(null);
+  const [direction, setDirection] = useState<"forward" | "backward">("forward");
+  const headings = useRef(new Map<Album["id"], HTMLHeadingElement>());
+  useEffect(() => {
+    if (detailOpen) headings.current.get(album.id)?.focus();
+  }, [album, detailOpen]);
   const detailId = useId();
   const track = album.tracks[trackIndex];
   const total = duration(track);
@@ -340,7 +348,7 @@ export function MusicExample() {
       current.current = session;
       setPhase("starting");
       // Resume under the Play gesture before doing any synthesis.
-      await context.resume();
+      await resumeAudio(context);
       if (current.current !== session) return;
       if (buffer.current?.track !== track)
         buffer.current = { track, audio: synthesize(context, track) };
@@ -377,16 +385,15 @@ export function MusicExample() {
 
   return (
     <Theme className={s.frame} mode="dark" accent="green">
-      <div className={s.collection}>
-        <header className={s.intro}>
-          <div>
-            <p className={s.kicker}>Listening room</p>
-            <h2>Nearfield</h2>
-          </div>
-          <p className={s.introCopy}>
-            Six original synth previews across three records.
-          </p>
-        </header>
+      <Stack inset gap="normal" className={s.collection}>
+        <PageHeader
+          level={2}
+          context="Listening room"
+          heading="nearfield"
+          size="hero"
+          className={s.intro}
+          description="Six original synth previews across three records."
+        />
         <div role="group" aria-label="Records" className={s.sleeves}>
           {albums.map((entry) => (
             <BoardButton
@@ -404,6 +411,11 @@ export function MusicExample() {
                   return;
                 }
                 reset();
+                setDirection(
+                  albums.indexOf(entry) < albums.indexOf(album)
+                    ? "backward"
+                    : "forward",
+                );
                 setAlbum(entry);
                 setTrackIndex(0);
                 setDetailOpen(true);
@@ -418,91 +430,102 @@ export function MusicExample() {
           preset="slide"
           direction={detailOpen ? "forward" : "backward"}
           id={detailId}
-          onEntered={() => title.current?.focus()}
         >
-          <section className={s.detail} aria-label={album.title + " album"}>
-            <header className={s.detailHeader}>
-              <BackButton label="Back to records" onClick={closeAlbum} />
-              <div>
-                <p className={s.kicker}>{album.style}</p>
-                <h3 ref={title} tabIndex={-1}>
-                  {album.title}
-                </h3>
-              </div>
-            </header>
-            <div className={s.player}>
-              <ul role="list" className={s.tracks} aria-label="Select a track">
-                {album.tracks.map((entry, index) => (
-                  <li key={entry.title}>
-                    <Button
-                      variant="subtle"
-                      aria-pressed={trackIndex === index}
-                      onClick={() => {
-                        if (trackIndex === index) return;
-                        reset();
-                        setTrackIndex(index);
-                      }}
-                    >
-                      <span className={s.trackTitle}>{entry.title}</span>
-                      <span className={s.time}>
-                        {stamp(duration(entry), Math.ceil)}
-                      </span>
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-              <div className={s.transport}>
-                <div className={s.commands}>
-                  <Button
-                    variant="accent"
-                    loading={phase === "starting"}
-                    onClick={() => void play()}
+          <ViewTransition viewKey={album.id} direction={direction}>
+            <section className={s.detail} aria-label={album.title + " album"}>
+              <header className={s.detailHeader}>
+                <BackButton label="Back to records" onClick={closeAlbum} />
+                <div>
+                  <p className={s.kicker}>{album.style}</p>
+                  <h3
+                    ref={(node) => {
+                      if (node) headings.current.set(album.id, node);
+                      else headings.current.delete(album.id);
+                    }}
+                    tabIndex={-1}
                   >
-                    {phase === "playing"
-                      ? "Pause"
-                      : phase === "paused"
-                        ? "Resume"
-                        : "Play"}
-                  </Button>
-                  <Button onClick={reset} disabled={phase === "ready"}>
-                    Stop
-                  </Button>
+                    {album.title}
+                  </h3>
                 </div>
-                <Progress
-                  label="Track progress"
-                  aria-valuetext={
-                    stamp(
-                      elapsed,
-                      phase === "finished" ? Math.ceil : Math.floor,
-                    ) +
-                    " of " +
-                    stamp(total, Math.ceil)
-                  }
-                  value={elapsed}
-                  max={total}
-                />
-                <p role="status" className={s.status}>
-                  {phase === "starting"
-                    ? "Preparing"
-                    : phase === "playing"
-                      ? "Playing"
-                      : phase === "paused"
-                        ? "Paused"
-                        : phase === "finished"
-                          ? "Finished"
-                          : "Selected"}{" "}
-                  <span>{track.title}</span>
-                </p>
-                {error && (
-                  <p role="alert" className={s.error}>
-                    {error}
+              </header>
+              <div className={s.player}>
+                <ul
+                  role="list"
+                  className={s.tracks}
+                  aria-label="Select a track"
+                >
+                  {album.tracks.map((entry, index) => (
+                    <li key={entry.title}>
+                      <Button
+                        variant="subtle"
+                        aria-pressed={trackIndex === index}
+                        onClick={() => {
+                          if (trackIndex === index) return;
+                          reset();
+                          setTrackIndex(index);
+                        }}
+                      >
+                        <span className={s.trackTitle}>{entry.title}</span>
+                        <span className={s.time}>
+                          {stamp(duration(entry), Math.ceil)}
+                        </span>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+                <div className={s.transport}>
+                  <div className={s.commands}>
+                    <Button
+                      variant="accent"
+                      loading={phase === "starting"}
+                      onClick={() => void play()}
+                    >
+                      {phase === "playing"
+                        ? "Pause"
+                        : phase === "paused"
+                          ? "Resume"
+                          : "Play"}
+                    </Button>
+                    <Button onClick={reset} disabled={phase === "ready"}>
+                      Stop
+                    </Button>
+                  </div>
+                  <Progress
+                    label="Track progress"
+                    aria-valuetext={
+                      stamp(
+                        elapsed,
+                        phase === "finished" ? Math.ceil : Math.floor,
+                      ) +
+                      " of " +
+                      stamp(total, Math.ceil)
+                    }
+                    value={elapsed}
+                    max={total}
+                  />
+                  <p role="status" className={s.status}>
+                    {phase === "starting"
+                      ? "Preparing"
+                      : phase === "playing"
+                        ? "Playing"
+                        : phase === "paused"
+                          ? "Paused"
+                          : phase === "finished"
+                            ? "Finished"
+                            : "Selected"}{" "}
+                    <span>{track.title}</span>
                   </p>
-                )}
+                  {error && (
+                    <p role="alert" className={s.error}>
+                      {error}
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          </ViewTransition>
         </Transition>
-      </div>
+      </Stack>
     </Theme>
   );
 }

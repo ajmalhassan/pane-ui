@@ -1,11 +1,15 @@
 .home[data-mode] {
+  --wp-muted: var(--home-accent);
+  --wp-foreground: var(--home-ink);
+  --wp-accent: #784c27;
+  --wp-accent-text: var(--home-accent);
   --home-ink: #f8f0de;
   --home-muted: #c4bbaa;
   --home-line: #4b4438;
   --home-accent: #ffd599;
   container: home / inline-size;
   min-width: 0;
-  padding: clamp(12px, 3.2%, 32px);
+  padding: var(--wp-page-inset);
   color: var(--home-ink);
   color-scheme: dark;
   border: 1px solid var(--home-line);
@@ -19,24 +23,6 @@
   gap: 16px;
   padding-block-end: 18px;
   border-block-end: 1px solid var(--home-line);
-}
-
-.hero h2 {
-  margin: 0;
-  color: var(--home-ink);
-  font:
-    400 clamp(2rem, 6cqi, 4.5rem) / 0.99 Georgia,
-    serif;
-}
-
-.eyebrow {
-  margin: 0 0 12px;
-  color: var(--home-accent);
-  text-transform: uppercase;
-  font:
-    0.7rem/1.3 ui-monospace,
-    monospace;
-  letter-spacing: 0.1em;
 }
 
 .summary {
@@ -54,13 +40,11 @@
 .summary dt,
 .note {
   color: var(--home-muted);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 
 .summary dd {
   margin: 0;
-  font-variant-numeric: tabular-nums;
-  font-size: 1.25rem;
 }
 
 .plan {
@@ -87,6 +71,12 @@
 .furniture {
   stroke: #9f8062;
 }
+.roomFill,
+.fixture {
+  transition:
+    fill var(--wp-state-duration) ease-out,
+    stroke var(--wp-state-duration) ease-out;
+}
 .roomFill {
   fill: #282620;
 }
@@ -103,10 +93,8 @@
 }
 .plan text {
   fill: #ead9bc;
-  font:
-    8px ui-monospace,
-    monospace;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.025em;
+  font-size: 8px;
 }
 
 .scenes {
@@ -116,8 +104,6 @@
 .scenes h3 {
   margin: 0 0 8px;
   color: var(--home-ink);
-  font-size: 1rem;
-  font-weight: 500;
 }
 
 .sceneButtons {
@@ -147,7 +133,7 @@
 }
 
 .scene small {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   line-height: 1.3;
 }
 
@@ -158,6 +144,7 @@
 
 .board {
   --wp-board-gap: 6px;
+  --wp-tile-label-inset-inline: clamp(7px, 2cqi, 12px);
   --wp-board-spacer: 9px;
   --wp-board-caption: var(--home-muted);
   --wp-board-ink: var(--home-ink);
@@ -184,11 +171,12 @@
   display: grid;
   align-content: end;
   gap: 4px;
-  padding: 8px 7px;
+  padding: 8px var(--wp-tile-label-inset-inline);
   line-height: 1.15;
 }
 .deviceBody svg {
   width: clamp(19px, 3.4cqi, 36px);
+  transition: color var(--wp-state-duration) ease-out;
   color: var(--home-muted);
 }
 .device[data-active="true"] svg {
@@ -199,8 +187,7 @@
   font-size: 0.75rem;
 }
 .deviceLabel {
-  margin: 0 7px 7px;
-  font-size: clamp(0.75rem, 1.8cqi, 1.05rem);
+  font-size: clamp(0.8125rem, 1.8cqi, 1.05rem);
   text-shadow: none;
 }
 .thermostat {
@@ -208,20 +195,17 @@
   background: linear-gradient(100deg, #4f3928, #352a23);
 }
 .thermal {
-  position: absolute;
-  width: 72%;
-  max-width: 140px;
-  inset-inline-end: -13%;
-  inset-block-start: -34%;
+  display: block;
   stroke: #cc91566e;
 }
 .temperature strong {
   display: block;
   margin-block-start: 2px;
   color: var(--home-accent);
-  font:
-    400 clamp(1.4rem, 4cqi, 2.85rem) / 1 Georgia,
-    serif;
+  font-size: clamp(1.4rem, 4cqi, 2.85rem);
+  line-height: 1.12;
+  font-weight: var(--wp-display-weight);
+  letter-spacing: var(--wp-display-spacing);
 }
 .note {
   margin: 14px 0 0;

@@ -4,17 +4,18 @@ A developer should be able to reproduce Start, then build a completely different
 
 ## Acceptance checks
 
-| Dimension | Evidence required |
-| --- | --- |
-| Utility | Each example has a complete user journey, meaningful data, and an interaction test. Label local, simulated and persistent data accurately. No dead controls. |
-| Composition | Public React 19 exports and optional CSS work in a clean, typed consumer and in Vite. No Next.js, deep imports, demo assets, router or storage policy in library code. Keep existing callers working. |
-| Visual fidelity | Review actual narrow and wide renders. Preserve Start tile geometry and the shared perspective. Test text enlargement, long labels, wrapping, and no document overflow at 320 CSS pixels. |
-| Motion | Back retraces entry. Focus returns to the origin. Respect reduced motion, pause repeating movement, avoid replaying entrances on content updates, and clean up background work. |
-| Accessibility | Native semantics first. Every action works by keyboard, with visible focus and a non-drag alternative. Test RTL, contrast, zoom, reduced motion, disabled and empty states. Run axe and browser journeys across Chromium, WebKit and Firefox. Check real screen readers, touch and high contrast before release. |
-| Reliability | Validate invalid layouts and saved data. Handle interruption, empty results, recovery and reload. Test SSR, hydration and Strict Mode. Run unit and integration tests for regressions. |
-| Performance | Keep core imports tree-shakeable. Measure gzip sizes against versioned budgets, justify new costs, defer heavy examples, and avoid new runtime dependencies where platform APIs suffice. |
-| Developer and agent experience | One typed catalog, working copy controls, complete source plus setup, generated public API data, runnable recipes and a documented agent workflow. Compile examples outside the checkout and try a fresh build from the guides alone. |
-| Stewardship | Record compatibility decisions, asset provenance and release limits. Run type checking, lint, production builds, package checks and browser tests. Never treat an unverified manual check as passed. |
+| Dimension                      | Evidence required                                                                                                                                                                                                                                                                                                |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Utility                        | Each example has a complete user journey, meaningful data, and an interaction test. Label local, simulated and persistent data accurately. No dead controls.                                                                                                                                                     |
+| Composition                    | Public React 19 exports and optional CSS work in a clean, typed consumer and in Vite. No Next.js, deep imports, demo assets, router or storage policy in library code. Keep existing callers working.                                                                                                            |
+| Visual fidelity                | Review actual narrow and wide renders. Preserve Start tile geometry and the shared perspective. Test text enlargement, long labels, wrapping, and no document overflow at 320 CSS pixels.                                                                                                                        |
+| Design consistency             | A fresh consumer can build a screen from the agent guide and API manifest alone. Use a native page heading, shared spacing and the Theme font. Verify first render before hydration, theme overrides, 320px layouts and 200% text. Preserve each app’s identity through content, color and artwork.              |
+| Motion                         | Back retraces entry. When switching tabs, inspect the outgoing and incoming panels together, reverse mid-slide and check the selection indicator. Focus returns to the origin. Respect reduced motion, pause repeating movement, avoid replaying entrances on content updates, and clean up background work.     |
+| Accessibility                  | Native semantics first. Every action works by keyboard, with visible focus and a non-drag alternative. Test RTL, contrast, zoom, reduced motion, disabled and empty states. Run axe and browser journeys across Chromium, WebKit and Firefox. Check real screen readers, touch and high contrast before release. |
+| Reliability                    | Validate invalid layouts and saved data. Handle interruption, empty results, recovery and reload. Test SSR, hydration and Strict Mode. Run unit and integration tests for regressions.                                                                                                                           |
+| Performance                    | Keep core imports tree-shakeable. Measure gzip sizes against versioned budgets, justify new costs, defer heavy examples, and avoid new runtime dependencies where platform APIs suffice.                                                                                                                         |
+| Developer and agent experience | One typed catalog, working copy controls, complete source plus setup, generated public API data, runnable recipes and a documented agent workflow. Compile examples outside the checkout and try a fresh build from the guides alone.                                                                            |
+| Stewardship                    | Record compatibility decisions, asset provenance and release limits. Run type checking, lint, production builds, package checks and browser tests. Never treat an unverified manual check as passed.                                                                                                             |
 
 ## Roadmap in execution order
 
@@ -27,4 +28,4 @@ A developer should be able to reproduce Start, then build a completely different
 
 ## Current status
 
-All six implementation steps have working examples in the checkout. See [decisions 09–16](example-decisions.md#2026-12-12--fifteen-examples-and-a-second-consumer) for results, costs and remaining manual release checks. Revisit each criterion when a new example exposes a limitation.
+All six implementation steps have working examples in the checkout. See [decisions 09–22](example-decisions.md#2026-12-12--fifteen-examples-and-a-second-consumer) for results, costs and remaining manual release checks. Revisit each criterion when a new example exposes a limitation.

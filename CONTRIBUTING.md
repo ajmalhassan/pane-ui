@@ -21,7 +21,7 @@ Open `/` for the interactive Start homepage, `/about` for the project introducti
 
 Nextra 4 renders `content/docs` through the documentation route group. `npm run build` builds the library and Next.js site, then runs `scripts/index-docs.mjs` through `postbuild`. Pagefind indexes only generated docs HTML into ignored `public/_pagefind/`; it excludes legacy portfolio pages. Development does not rebuild this index. Verify search against a fresh production build, and rebuild after docs edits to refresh its results.
 
-For the standalone React consumer, follow [examples/vite/README.md](examples/vite/README.md). All fifteen examples share source with the site. The starter uses a local package dependency, not a public registry package.
+For the standalone React consumer, follow [examples/vite/README.md](examples/vite/README.md). All sixteen examples share source with the site. The starter uses a local package dependency, not a public registry package.
 
 ## Where code belongs
 
@@ -44,8 +44,8 @@ Keep React as a peer dependency. Core components must not import Next.js, applic
 ## Add an example
 
 1. Pick a real task and define a successful outcome using the [quality standard](docs/quality-standard.md). Record API gaps and tradeoffs in the [decision log](docs/example-decisions.md).
-2. Keep the example and styles in `examples/shared`. Use React and public Pane UI imports. Own the demo data, storage and routing in the application.
-3. Register the entry point and every source file in [catalog.ts](examples/shared/catalog.ts), add a lazy loader in [Demo.tsx](examples/shared/Demo.tsx) and provide gallery artwork. Check the gallery, Markdown source and standalone Vite route.
+2. Keep the example and styles in `examples/shared`. Use React and public Pane UI imports. Own the demo data, storage and routing in the application. Start with the [screen recipe](skills/pane-ui/SKILL.md#build-the-screen-before-styling-it). Use a single PageHeader at level 2 inside the gallery and inherit the Theme font. Check the first render with JavaScript off and at 320px with enlarged text.
+3. Register the entry point and every source file in [catalog.ts](examples/shared/catalog.ts), register the lazy entry in [Vite](examples/shared/Demo.tsx) and [Next](components/site/SiteDemo.tsx) and provide gallery artwork. Check the gallery, Markdown source and standalone Vite route.
 4. Add interaction coverage in [start-examples.spec.ts](tests/e2e/start-examples.spec.ts). Check narrow layouts, keyboard use, reduced motion, focus after closing, empty states and recovery. Run the package verifier to catch hidden dependencies.
 
 ## Verify changes

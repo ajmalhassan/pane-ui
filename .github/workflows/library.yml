@@ -24,7 +24,17 @@ jobs:
       - run: npm run test:bundle
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:library:cross-browser
-      - run: LIBRARY_PRODUCTION=1 LIBRARY_CROSS_BROWSER=1 npm run test:site:browser
+      - name: Run site checks with a virtual audio output for Firefox
+        env:
+          LIBRARY_PRODUCTION: "1"
+          LIBRARY_CROSS_BROWSER: "1"
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=pane_ci
+          pactl set-default-sink pane_ci
+          pactl list short sinks
+          npm run test:site:browser
       - run: LIBRARY_PRODUCTION=1 LIBRARY_CROSS_BROWSER=1 npx playwright test tests/e2e/site-accessibility.spec.ts
       - run: npm ci --prefix examples/vite
       - run: npm --prefix examples/vite run typecheck

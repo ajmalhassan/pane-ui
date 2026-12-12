@@ -8,9 +8,10 @@
     "gzip": 1850
   },
   "motion": {
-    "bytes": 6900,
-    "gzip": 2750
+    "bytes": 7000,
+    "gzip": 2800
   },
+  "views": { "bytes": 4800, "gzip": 2300 },
   "floating": {
     "bytes": 72000,
     "gzip": 26500
@@ -18,14 +19,14 @@
   "board": { "bytes": 15600, "gzip": 6250 },
   "spatial": { "bytes": 2500, "gzip": 1350 },
   "editor": { "bytes": 2150, "gzip": 1050 },
-  "tiles-css": { "bytes": 6000, "gzip": 1800 },
+  "tiles-css": { "bytes": 6000, "gzip": 1850 },
   "full": {
-    "bytes": 117000,
-    "gzip": 40960
+    "bytes": 121000,
+    "gzip": 42496
   },
   "styles": {
     "bytes": 29000,
-    "gzip": 6400
+    "gzip": 6450
   },
   "motion-css": {
     "bytes": 800,

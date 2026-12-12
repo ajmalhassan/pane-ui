@@ -8,47 +8,20 @@
   --wp-surface: #202d2d;
 }
 
-.collection {
-  padding: clamp(0.875rem, 4cqi, 2.75rem);
-}
-
 .collection :is(h2, h3, p) {
   margin: 0;
 }
 
 .intro {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 0.875rem 1.5rem;
-  margin-block-end: clamp(1.25rem, 5cqi, 2.75rem);
-  padding-block: 0.875rem 1.25rem;
-  border-block: 1px solid #52726a;
+  margin-block-end: var(--wp-space-normal);
+  --wp-muted: #b6d1c5;
 }
 
 .kicker,
 .time {
   color: #b6d1c5;
-  font:
-    500 0.75rem / 1.5 ui-monospace,
-    monospace;
-  letter-spacing: 0.085em;
-  text-transform: uppercase;
-}
-
-.intro h2 {
-  font:
-    650 clamp(2.25rem, 12cqi, 6.5rem) / 0.98 system-ui,
-    sans-serif;
-  letter-spacing: -0.055em;
-  overflow-wrap: anywhere;
-}
-
-.introCopy {
-  max-inline-size: 24ch;
-  color: #c9dbd3;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .sleeves {
@@ -80,10 +53,9 @@
   text-shadow: none;
   padding: 0.6rem clamp(0.25rem, 1.4cqi, 0.875rem);
   color: #e8f6ed;
-  font:
-    600 clamp(0.6875rem, 2.65cqi, 1.25rem) / 1.25 system-ui,
-    sans-serif;
-  letter-spacing: -0.035em;
+  font-size: clamp(0.75rem, 2.65cqi, 1.375rem);
+  font-weight: 400;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
@@ -127,11 +99,11 @@
 }
 
 .detail h3 {
-  font:
-    650 clamp(1.375rem, 5cqi, 2.5rem) / 1.1 system-ui,
-    sans-serif;
-  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
+  font-size: clamp(1.5rem, 5cqi, 2.5rem);
+  font-weight: var(--wp-display-weight);
+  line-height: 1.12;
+  letter-spacing: var(--wp-display-spacing);
 }
 
 .player {

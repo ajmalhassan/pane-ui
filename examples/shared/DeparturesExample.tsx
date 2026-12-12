@@ -2,6 +2,11 @@
 
 import { useEffect, useId, useReducer, useRef, useState } from "react";
 import {
+  PageHeader,
+  Text,
+  Stack,
+  Reflow,
+  ProgressDots,
   Button,
   Field,
   LiveTile,
@@ -157,158 +162,194 @@ export function DeparturesExample() {
 
   return (
     <Theme ref={feedRoot} className={s.board} mode="dark" accent="orange">
-      <header className={s.header}>
-        <div className={s.identity}>
-          <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-            <path d="M5 32 34 8M13 31l20-17m-4-7 7-1-1 7M6 26v11h12" />
-          </svg>
-          <div>
-            <p>Simulated airport feed</p>
-            <h2>Departures</h2>
+      <Stack inset>
+        <header className={s.header}>
+          <div className={s.identity}>
+            <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+              <path d="M5 32 34 8M13 31l20-17m-4-7 7-1-1 7M6 26v11h12" />
+            </svg>
+            <PageHeader
+              level={2}
+              context="Simulated airport feed"
+              heading="departures"
+              size="compact"
+            />
           </div>
-        </div>
-        <p className={s.time}>
-          <span>Local time</span>
-          <strong>{clock(minute)}</strong>
-        </p>
-      </header>
-
-      <div className={s.connection}>
-        <p role="status" data-feed={feed.phase}>
-          {status}
-        </p>
-        <div className={s.commands}>
-          <Button
-            className={s.control}
-            onClick={() => dispatch("pause")}
-            disabled={ended}
-          >
-            {feed.paused
-              ? "Resume automatic updates"
-              : "Pause automatic updates"}
-          </Button>
-          <Button
-            className={s.control}
-            disabled={feed.phase === "loading"}
-            loading={feed.phase === "updating"}
-            onClick={() => dispatch(ended ? "replay" : "refresh")}
-          >
-            {ended
-              ? "Replay schedule"
-              : feed.phase === "stale"
-                ? "Retry feed"
-                : "Refresh now"}
-          </Button>
-        </div>
-      </div>
-
-      <div className={s.search}>
-        <Field label="Find a flight" className={s.field}>
-          <TextField
-            ref={searchInput}
-            type="search"
-            placeholder="Flight or destination"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </Field>
-        <div
-          className={s.filters}
-          role="group"
-          aria-label="Flight status filter"
-        >
-          {filters.map((value) => (
-            <Button
-              key={value}
-              className={s.control}
-              aria-pressed={filter === value}
-              onClick={() => setFilter(value)}
-            >
-              {value}
-            </Button>
-          ))}
-        </div>
-      </div>
-
-      <section aria-labelledby={id + "flights"} className={s.schedule}>
-        <div className={s.listHeader}>
-          <h3 id={id + "flights"}>Flight schedule</h3>
-          <p aria-live="polite">
-            {feed.phase === "loading"
-              ? ""
-              : visible.length +
-                (visible.length === 1 ? " flight" : " flights")}
+          <p className={s.time}>
+            <Text variant="caption">Local time</Text>
+            <Text variant="metric">{clock(minute)}</Text>
           </p>
-        </div>
-        {feed.phase === "loading" ? (
-          <p className={s.empty}>Waiting for the first update.</p>
-        ) : visible.length === 0 ? (
-          <div className={s.empty}>
-            <p>No flights match your filters.</p>
+        </header>
+
+        <div className={s.connection}>
+          <Text as="p" variant="caption" role="status" data-feed={feed.phase}>
+            {status}
+          </Text>
+          <div className={s.commands}>
             <Button
               className={s.control}
-              onClick={() => {
-                setSearch("");
-                setFilter("All flights");
-                searchInput.current?.focus();
-              }}
+              onClick={() => dispatch("pause")}
+              disabled={ended}
             >
-              Clear filters
+              {feed.paused
+                ? "Resume automatic updates"
+                : "Pause automatic updates"}
+            </Button>
+            <Button
+              className={s.control}
+              disabled={feed.phase === "loading"}
+              loading={feed.phase === "updating"}
+              onClick={() => dispatch(ended ? "replay" : "refresh")}
+            >
+              {ended
+                ? "Replay schedule"
+                : feed.phase === "stale"
+                  ? "Retry feed"
+                  : "Refresh now"}
             </Button>
           </div>
-        ) : (
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Time</th>
-                <th scope="col">Destination</th>
-                <th scope="col">Gate</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((flight) => {
-                const status = flightStatus(flight, minute);
-                return (
-                  <tr key={flight.flight}>
-                    <td className={s.flightTime}>
-                      <time>{clock(flight.scheduled)}</time>
-                      {flight.delayed && (
-                        <small>Est. {clock(flight.delayed)}</small>
-                      )}
-                    </td>
-                    <th scope="row" className={s.destination}>
-                      <span>{flight.city}</span>
-                      <small>
-                        {flight.code} · {flight.flight}
-                      </small>
-                    </th>
-                    <td className={s.gate}>
-                      {flight.cancelled ? "—" : flight.gate}
-                    </td>
-                    <td className={s.flightStatus} data-status={status}>
-                      {status}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-      </section>
+        </div>
 
-      <LiveTile
-        className={s.advisory}
-        sizing="content"
-        label="Airport advisory"
-        accessibleLabel="Keep boarding documents at hand. Gates A and B share the same security entrance."
-        items={[
-          "Keep boarding documents at hand.",
-          "Gates A and B share the same security entrance.",
-        ]}
-        defaultPaused={false}
-        intervalMs={7_000}
-      />
+        <div className={s.search}>
+          <Field label="Find a flight" className={s.field}>
+            <TextField
+              ref={searchInput}
+              type="search"
+              placeholder="Flight or destination"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </Field>
+          <div
+            className={s.filters}
+            role="group"
+            aria-label="Flight status filter"
+          >
+            {filters.map((value) => (
+              <Button
+                key={value}
+                className={s.control}
+                aria-pressed={filter === value}
+                onClick={() => setFilter(value)}
+              >
+                {value}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <section aria-labelledby={id + "flights"} className={s.schedule}>
+          <div className={s.listHeader}>
+            <h3 id={id + "flights"}>
+              <Text variant="title">Flight schedule</Text>
+            </h3>
+            <Text as="p" variant="caption" aria-live="polite">
+              {feed.phase === "loading"
+                ? ""
+                : visible.length +
+                  (visible.length === 1 ? " flight" : " flights")}
+            </Text>
+          </div>
+          {feed.phase === "loading" ? (
+            <div className={s.empty}>
+              <ProgressDots decorative />
+              <Text as="p" variant="caption">
+                Waiting for the first update.
+              </Text>
+            </div>
+          ) : visible.length === 0 ? (
+            <div className={s.empty}>
+              <p>No flights match your filters.</p>
+              <Button
+                className={s.control}
+                onClick={() => {
+                  setSearch("");
+                  setFilter("All flights");
+                  searchInput.current?.focus();
+                }}
+              >
+                Clear filters
+              </Button>
+            </div>
+          ) : (
+            <Reflow duration={query ? 0 : undefined}>
+              <table role="table" aria-labelledby={id + "flights"}>
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader" scope="col">
+                      Time
+                    </th>
+                    <th role="columnheader" scope="col">
+                      Destination
+                    </th>
+                    <th role="columnheader" scope="col">
+                      Gate
+                    </th>
+                    <th role="columnheader" scope="col">
+                      Status
+                    </th>
+                  </tr>
+                </thead>
+                <tbody role="rowgroup">
+                  {visible.map((flight) => {
+                    const status = flightStatus(flight, minute);
+                    return (
+                      <tr
+                        key={flight.flight}
+                        role="row"
+                        data-reflow={flight.flight}
+                      >
+                        <td role="cell" className={s.flightTime}>
+                          <time>{clock(flight.scheduled)}</time>
+                          {flight.delayed && (
+                            <small>Est. {clock(flight.delayed)}</small>
+                          )}
+                        </td>
+                        <th
+                          role="rowheader"
+                          scope="row"
+                          className={s.destination}
+                        >
+                          <span>{flight.city}</span>
+                          <small>
+                            {flight.code} · {flight.flight}
+                          </small>
+                        </th>
+                        <td role="cell" className={s.gate}>
+                          <span aria-hidden="true" className={s.gateLabel}>
+                            Gate{" "}
+                          </span>
+                          {flight.cancelled ? "—" : flight.gate}
+                        </td>
+                        <td
+                          role="cell"
+                          className={s.flightStatus}
+                          data-status={status}
+                        >
+                          {status}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </Reflow>
+          )}
+        </section>
+
+        <LiveTile
+          className={s.advisory}
+          sizing="content"
+          label="Airport advisory"
+          accessibleLabel="Keep boarding documents at hand. Gates A and B share the same security entrance."
+          items={[
+            "Keep boarding documents at hand.",
+            "Gates A and B share the same security entrance.",
+          ]}
+          defaultPaused={false}
+          intervalMs={7_000}
+        />
+      </Stack>
     </Theme>
   );
 }

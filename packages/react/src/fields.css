@@ -1,14 +1,3 @@
-.wp-theme {
-  --wp-error-text: #ff9d9d;
-}
-.wp-theme[data-mode="light"] {
-  --wp-error-text: #9c1424;
-}
-@media (prefers-color-scheme: light) {
-  .wp-theme[data-mode="system"] {
-    --wp-error-text: #9c1424;
-  }
-}
 .wp-field {
   display: flex;
   flex-direction: column;

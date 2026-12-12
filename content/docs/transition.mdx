@@ -1,11 +1,11 @@
 ---
 title: "Transition and Stagger"
-description: "Animate presence for one surface, or cascade the entrance of direct children."
+description: "Slide between screens with ViewTransition, move items with Reflow and coordinate entrances and exits with Transition and Stagger."
 ---
 
 # Transition and Stagger
 
-Animate presence for one surface, or cascade the entrance of direct children.
+Use Transition for a single surface and Stagger for a sequence of entrances. Use [ViewTransition](#moving-between-screens) to slide between screens and [Reflow](#moving-items-within-a-view) when items change position.
 
 import { ComponentPreview } from "@/components/docs/ComponentPreview";
 
@@ -30,22 +30,73 @@ export function Details({ visible }: { visible: boolean }) {
 }
 ```
 
+## Moving between screens
+
+Use [Pivot](/docs/pivot) for tabs. Use `ViewTransition` when a selection replaces a region, as in [Mail](/examples/inbox) or the [packing list](/examples/pack). Keep shared controls outside. Give the region a stable key for each destination. Edits, progress updates and re-renders with the same key stay in place.
+
+```tsx
+import { useState } from "react";
+import { Button, ViewTransition, Reflow } from "@pane-ui/react";
+
+export function Agenda() {
+  const [today, setToday] = useState(true);
+  const [tasks, setTasks] = useState(["Plan route", "Pack camera"]);
+  return (
+    <>
+      <Button onClick={() => setToday(!today)}>
+        {today ? "Show tomorrow" : "Back to today"}
+      </Button>
+      <ViewTransition
+        viewKey={today ? "today" : "tomorrow"}
+        direction={today ? "backward" : "forward"}
+      >
+        {today ? (
+          <Reflow>
+            <Button onClick={() => setTasks([...tasks].reverse())}>
+              Reverse order
+            </Button>
+            <ol>
+              {tasks.map((task) => (
+                <li key={task} data-reflow={task}>
+                  {task}
+                </li>
+              ))}
+            </ol>
+          </Reflow>
+        ) : (
+          <p>Meet at the station</p>
+        )}
+      </ViewTransition>
+    </>
+  );
+}
+```
+
+`ViewTransition` slides both screens and adjusts the height together over 420 ms. Travel follows the reading direction. Set `direction="backward"` for Back or an earlier selection. The outgoing screen becomes inert immediately and unmounts after travel. Give each screen distinct IDs and refs. Keep any state that should survive the trip in the parent. If a trigger disappears, move focus to the incoming heading and restore focus on return.
+
+## Moving items within a view
+
+Use `Reflow` for a reorder, resize or insertion, as in the [dashboard](/examples/dashboard). Mark each moving descendant with a unique, stable `data-reflow` value. Keep the React key stable too. Update the layout from the parent that renders Reflow. It compares positions immediately before and after that commit. Removed items disappear immediately. Changes confined to a child, scrolling and window resizing do not trigger a run. Animate a wrapper if the content already owns a transform.
+
+Both components render a div and forward its ref. Their `duration` prop accepts milliseconds. Reflow defaults to 240 ms. Set zero for instant changes such as restoring saved state. Both honor reduced motion and settle if Web Animations is unavailable.
+
 ## API
 
 | Prop / export           | Type / default                                                           | Purpose                                                    |
 | ----------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| `Transition.appear`     | `boolean`, default `false`                                               | Animate an initially visible surface on mount.             |
 | `Transition.show`       | `boolean`; required                                                      | Desired visibility.                                        |
 | `preset`                | `"turnstile"`, `"slide"`, `"continuum"`, `"fade"`; default `"turnstile"` | Entrance/exit motion.                                      |
 | `direction`             | `"forward"`, `"backward"`; default `"forward"`                           | Leading edge and movement direction.                       |
 | `duration`              | `number`; default `260` ms                                               | Zero disables motion; finite negative clamps to zero.      |
-| `onEntered`, `onExited` | `() => void`                                                             | Completion of a changed visibility run, not initial mount. |
+| `onEntered`, `onExited` | `() => void`                                                             | Completion of a visibility change or an opted-in entrance. |
 | `Stagger.show`          | `boolean`; required                                                      | Entrance when visible; immediate hide when false.          |
 | `Stagger.interval`      | `number`; default `35` ms                                                | Cumulative entrance delay is capped at 240ms.              |
 | Native props / refs     | `div` / `HTMLDivElement` on both                                         | Native restrictions such as hidden/inert remain respected. |
 
 ## Behavior and composition
 
-Transition renders initial visible content immediately. On exit, children remain painted but become inert and hidden from accessibility APIs immediately; after completion, children unmount and the hidden wrapper remains. Inspect `data-state` for entering, entered, exiting or exited. Keep the wrapper mounted to allow exit animation.
+Transition renders initial visible content immediately by default. Use `appear` for a newly mounted overlay. On exit, children remain painted but become inert and hidden from accessibility APIs immediately; after completion, children unmount and the hidden wrapper remains. Inspect `data-state` for entering, entered, exiting or exited. Keep the wrapper mounted to allow exit animation.
 
 Reversing a run resumes from the displayed frame. Stale callbacks are ignored. Reduced motion, zero duration and unavailable Web Animations settle the state without an animation. Callbacks observe the committed terminal DOM.
 

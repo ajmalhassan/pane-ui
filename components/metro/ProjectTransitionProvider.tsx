@@ -137,16 +137,20 @@ export function ProjectTransitionProvider({
     else motion.dispose();
   }, []);
 
+  const stopMotion = useCallback(() => {
+    generation.current++;
+    clearWatchdog();
+    clearLayoutWait();
+    clearMotion(true);
+  }, [clearLayoutWait, clearMotion, clearWatchdog]);
+
   const cancelTransition = useCallback(
     (discardPending = true) => {
-      generation.current++;
-      clearWatchdog();
-      clearLayoutWait();
-      clearMotion(true);
+      stopMotion();
       if (discardPending) pending.current = null;
       changeState("idle");
     },
-    [changeState, clearLayoutWait, clearMotion, clearWatchdog],
+    [changeState, stopMotion],
   );
 
   const waitForPanorama = useCallback((run: () => void) => {
@@ -536,13 +540,10 @@ export function ProjectTransitionProvider({
       window.removeEventListener("popstate", traverse);
       window.removeEventListener("hashchange", hashChanged);
       document.removeEventListener("click", clicked, true);
-      generation.current++;
-      clearWatchdog();
-      clearLayoutWait();
-      clearMotion(true);
+      stopMotion();
       pending.current = null;
     };
-  }, [cancelTransition, clearLayoutWait, clearMotion, clearWatchdog]);
+  }, [cancelTransition, stopMotion]);
 
   const value: ProjectTransitionValue = {
     openProject,

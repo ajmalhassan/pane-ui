@@ -1,10 +1,17 @@
 "use client";
-import { useId, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useId, useEffect, useRef, useState } from "react";
 import {
+  PageHeader,
   applyTileEdit,
   BoardButton,
   Button,
   Checkbox,
+  Field,
+  Reflow,
+  Select,
+  Text,
+  TextArea,
+  ViewTransition,
   placeTiles,
   restoreTileLayout,
   Theme,
@@ -20,10 +27,25 @@ const compact: TileSpan = { columns: 2, rows: 2 };
 const wide: TileSpan = { columns: 4, rows: 2 };
 const sizes = [compact, wide];
 const tiles = [
-  { id: "agenda", label: "Agenda", glyph: "◷", sizes: [wide, compact] },
-  { id: "tasks", label: "Tasks", glyph: "✓", sizes },
-  { id: "notes", label: "Scratchpad", glyph: "≡", sizes },
-  { id: "reading", label: "Reading list", glyph: "↗", sizes },
+  {
+    id: "agenda",
+    label: "Agenda",
+    glyph: "M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z",
+    sizes: [wide, compact],
+  },
+  { id: "tasks", label: "Tasks", glyph: "m3 12 6 6L21 6", sizes },
+  {
+    id: "notes",
+    label: "Scratchpad",
+    glyph: "M4 3h16v18H4zM8 8h8M8 12h8M8 16h4",
+    sizes,
+  },
+  {
+    id: "reading",
+    label: "Reading list",
+    glyph: "M5 3h14v18l-7-5-7 5z",
+    sizes,
+  },
 ];
 const initial: TileLayout = tiles.slice(0, 3).map(({ id, sizes }) => ({
   id,
@@ -80,53 +102,21 @@ export function DashboardExample() {
     }
   }, []);
 
-  // Remember the actual positions immediately before a user edit. Measurements
-  // from a previous render would be stale after resize, scrolling or zoom.
-  const buttons = useRef(new Map<string, HTMLButtonElement>());
-  const before = useRef(new Map<string, DOMRect>());
-  const moving = useRef<Animation[]>([]);
-  function arrange(next: TileLayout) {
-    for (const [id, node] of buttons.current)
-      before.current.set(id, node.getBoundingClientRect());
-    moving.current.forEach((animation) => animation.cancel());
-    moving.current = [];
-    setLayout(next);
-  }
-  useLayoutEffect(() => {
-    if (!before.current.size) return;
-    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      const positions = Array.from(buttons.current, ([id, node]) => ({
-        node,
-        from: before.current.get(id),
-        to: node.getBoundingClientRect(),
-      }));
-      for (const { node, from, to } of positions) {
-        if (!from || !to.width || !to.height || !node.animate) continue;
-        const x = from.x - to.x,
-          y = from.y - to.y;
-        if (!x && !y && from.width === to.width && from.height === to.height)
-          continue;
-        moving.current.push(
-          node.animate(
-            [
-              {
-                transformOrigin: "top left",
-                transform: `translate(${x}px,${y}px) scale(${from.width / to.width},${from.height / to.height})`,
-              },
-              { transformOrigin: "top left", transform: "none" },
-            ],
-            { duration: 220, easing: "cubic-bezier(.2,.7,.25,1)" },
-          ),
-        );
-      }
+  // Restoring a saved layout is initial content, not a navigation step.
+  const [direction, setDirection] = useState<"forward" | "backward">();
+
+  function selectTile(id: string, index: number) {
+    if (!editing) {
+      const origin = layout.findIndex((item) => item.id === detail?.id);
+      setDirection(index < origin ? "backward" : "forward");
     }
-    before.current.clear();
-  }, [layout]);
+    setSelected(id);
+  }
 
   function change(next: TileLayout) {
     if (next === layout) return;
     setHistory((previous) => [...previous, layout]);
-    arrange(next);
+    setLayout(next);
   }
 
   function edit(action: TileEditAction) {
@@ -146,7 +136,7 @@ export function DashboardExample() {
   function undo() {
     const previous = history.at(-1);
     if (!previous) return;
-    arrange(previous);
+    setLayout(previous);
     setHistory((snapshots) => snapshots.slice(0, -1));
     setStatus("Layout change undone.");
   }
@@ -184,21 +174,26 @@ export function DashboardExample() {
   }
 
   return (
-    <Theme mode="dark" className={s.dashboard}>
-      <header className={s.header}>
-        <div>
-          <p>Saturday · 16 May</p>
-          <h2>Daybook</h2>
-        </div>
-        <Button
-          variant={editing ? "accent" : "outlined"}
-          onClick={() => setEditing(!editing)}
-        >
-          {editing ? "Done editing" : "Edit layout"}
-        </Button>
-      </header>
+    <Theme mode="dark" accent="violet" className={s.dashboard}>
+      <PageHeader
+        level={2}
+        context="Saturday · 16 May"
+        heading="daybook"
+        className={s.header}
+        actions={
+          <Button
+            variant={editing ? "accent" : "outlined"}
+            onClick={() => {
+              setDirection(editing ? "backward" : "forward");
+              setEditing(!editing);
+            }}
+          >
+            {editing ? "Done editing" : "Edit layout"}
+          </Button>
+        }
+      />
       <div className={s.workspace}>
-        <div className={s.stage}>
+        <Reflow className={s.stage} duration={editing ? undefined : 0}>
           {layout.length ? (
             <TileBoard
               role="group"
@@ -215,10 +210,7 @@ export function DashboardExample() {
                       id,
                       content: (
                         <BoardButton
-                          ref={(node) => {
-                            if (node) buttons.current.set(id, node);
-                            else buttons.current.delete(id);
-                          }}
+                          data-reflow={id}
                           label={item.label}
                           aria-describedby={prefix + id}
                           badge={
@@ -234,7 +226,7 @@ export function DashboardExample() {
                           data-drop-target={dropTarget === id || undefined}
                           aria-pressed={current}
                           draggable={editing}
-                          onClick={() => setSelected(id)}
+                          onClick={() => selectTile(id, index)}
                           onDragStart={(event) => {
                             if (!editing) return;
                             dragSource.current = id;
@@ -274,9 +266,16 @@ export function DashboardExample() {
                             setDropTarget(undefined);
                           }}
                         >
-                          <span aria-hidden="true" className={s.glyph}>
-                            {item.glyph}
-                          </span>
+                          <svg
+                            className={s.glyph}
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.75"
+                          >
+                            <path d={item.glyph} />
+                          </svg>
                           <span id={prefix + id} className={s.metric}>
                             {id === "agenda" && "10:30"}
                             {id === "tasks" &&
@@ -301,159 +300,174 @@ export function DashboardExample() {
                 : "Edit the layout to pin a tile."}
             </p>
           )}
-        </div>
+        </Reflow>
 
         <section
           className={s.panel}
           aria-label={editing ? "Layout controls" : "Tile details"}
         >
-          {editing ? (
-            <>
-              <h3>Arrange tiles</h3>
-              <p>
-                Drag a tile onto another, or use the move buttons to change its
-                position.
-              </p>
-              <label className={s.picker}>
-                Tile
-                <select
-                  value={selected}
-                  onChange={(event) => setSelected(event.target.value)}
-                >
-                  {tiles.map(({ id, label }) => (
-                    <option key={id} value={id}>
-                      {label}
-                      {layout.some((item) => item.id === id)
-                        ? ""
-                        : " (unpinned)"}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className={s.actions}>
-                <Button
-                  onClick={() =>
-                    edit({ type: selectedItem ? "unpin" : "pin", id: selected })
-                  }
-                >
-                  {selectedItem ? "Unpin tile" : "Pin tile"}
-                </Button>
-                {selectedItem && (
-                  <>
-                    <Button
-                      onClick={() =>
-                        edit({
-                          type: "resize",
-                          id: selected,
-                          span:
-                            selectedItem.span.columns === wide.columns
-                              ? compact
-                              : wide,
-                        })
-                      }
-                    >
-                      {selectedItem.span.columns === wide.columns
-                        ? "Make square"
-                        : "Make wide"}
-                    </Button>
-                    <Button
-                      aria-disabled={selectedIndex === 0}
-                      onClick={() =>
-                        edit({
-                          type: "reorder",
-                          id: selected,
-                          index: selectedIndex - 1,
-                        })
-                      }
-                    >
-                      Move earlier
-                    </Button>
-                    <Button
-                      aria-disabled={selectedIndex === layout.length - 1}
-                      onClick={() =>
-                        edit({
-                          type: "reorder",
-                          id: selected,
-                          index: selectedIndex + 1,
-                        })
-                      }
-                    >
-                      Move later
-                    </Button>
-                  </>
-                )}
-              </div>
-              <div className={s.storage}>
-                <p>Save a layout on this device to keep it after reloading.</p>
+          <ViewTransition
+            viewKey={editing ? "editor" : detail?.id ?? "empty"}
+            direction={direction}
+            duration={direction ? undefined : 0}
+          >
+            {editing ? (
+              <>
+                <h3>
+                  <Text variant="title">Arrange tiles</Text>
+                </h3>
+                <p>
+                  Drag a tile onto another, or use the move buttons to change
+                  its position.
+                </p>
+                <Field className={s.picker} label="Tile">
+                  <Select
+                    value={selected}
+                    onChange={(event) => setSelected(event.target.value)}
+                  >
+                    {tiles.map(({ id, label }) => (
+                      <option key={id} value={id}>
+                        {label}
+                        {layout.some((item) => item.id === id)
+                          ? ""
+                          : " (unpinned)"}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
                 <div className={s.actions}>
-                  <Button aria-disabled={!history.length} onClick={undo}>
-                    Undo
+                  <Button
+                    onClick={() =>
+                      edit({
+                        type: selectedItem ? "unpin" : "pin",
+                        id: selected,
+                      })
+                    }
+                  >
+                    {selectedItem ? "Unpin tile" : "Pin tile"}
                   </Button>
-                  <Button variant="accent" onClick={save}>
-                    Save layout
-                  </Button>
-                  <Button onClick={reset}>Reset layout</Button>
+                  {selectedItem && (
+                    <>
+                      <Button
+                        onClick={() =>
+                          edit({
+                            type: "resize",
+                            id: selected,
+                            span:
+                              selectedItem.span.columns === wide.columns
+                                ? compact
+                                : wide,
+                          })
+                        }
+                      >
+                        {selectedItem.span.columns === wide.columns
+                          ? "Make square"
+                          : "Make wide"}
+                      </Button>
+                      <Button
+                        aria-disabled={selectedIndex === 0}
+                        onClick={() =>
+                          edit({
+                            type: "reorder",
+                            id: selected,
+                            index: selectedIndex - 1,
+                          })
+                        }
+                      >
+                        Move earlier
+                      </Button>
+                      <Button
+                        aria-disabled={selectedIndex === layout.length - 1}
+                        onClick={() =>
+                          edit({
+                            type: "reorder",
+                            id: selected,
+                            index: selectedIndex + 1,
+                          })
+                        }
+                      >
+                        Move later
+                      </Button>
+                    </>
+                  )}
                 </div>
-              </div>
-            </>
-          ) : detail ? (
-            <>
-              <h3>{detail.label}</h3>
-              {detail.id === "agenda" && (
-                <dl className={s.agenda}>
-                  <div>
-                    <dt>10:30</dt>
-                    <dd>Meet Jun at the ferry terminal</dd>
+                <div className={s.storage}>
+                  <p>
+                    Save a layout on this device to keep it after reloading.
+                  </p>
+                  <div className={s.actions}>
+                    <Button aria-disabled={!history.length} onClick={undo}>
+                      Undo
+                    </Button>
+                    <Button variant="accent" onClick={save}>
+                      Save layout
+                    </Button>
+                    <Button onClick={reset}>Reset layout</Button>
                   </div>
-                  <div>
-                    <dt>12:15</dt>
-                    <dd>Lunch at the old harbor</dd>
-                  </div>
-                  <div>
-                    <dt>17:45</dt>
-                    <dd>Photo walk along the seawall</dd>
-                  </div>
-                </dl>
-              )}
-              {detail.id === "tasks" &&
-                tasks.map((task) => (
-                  <Checkbox
-                    key={task}
-                    label={task}
-                    checked={completed.includes(task)}
-                    onChange={() => toggleItem(task, setCompleted)}
-                  />
-                ))}
-              {detail.id === "notes" && (
-                <label className={s.picker}>
-                  Trip note
-                  <textarea
-                    value={note}
-                    onChange={(event) => setNote(event.target.value)}
-                    rows={4}
-                    maxLength={300}
-                  />
-                </label>
-              )}
-              {detail.id === "reading" &&
-                reading.map((article) => (
-                  <Checkbox
-                    key={article}
-                    label={`Finished: ${article}`}
-                    checked={read.includes(article)}
-                    onChange={() => toggleItem(article, setRead)}
-                  />
-                ))}
-              <p className={s.hint}>
-                Sample day. Content changes last for this session.
-              </p>
-            </>
-          ) : (
-            <>
-              <h3>Tile details</h3>
-              <p>Pin a tile to see its details here.</p>
-            </>
-          )}
+                </div>
+              </>
+            ) : detail ? (
+              <>
+                <h3>
+                  <Text variant="title">{detail.label}</Text>
+                </h3>
+                {detail.id === "agenda" && (
+                  <dl className={s.agenda}>
+                    <div>
+                      <dt>10:30</dt>
+                      <dd>Meet Jun at the ferry terminal</dd>
+                    </div>
+                    <div>
+                      <dt>12:15</dt>
+                      <dd>Lunch at the old harbor</dd>
+                    </div>
+                    <div>
+                      <dt>17:45</dt>
+                      <dd>Photo walk along the seawall</dd>
+                    </div>
+                  </dl>
+                )}
+                {detail.id === "tasks" &&
+                  tasks.map((task) => (
+                    <Checkbox
+                      key={task}
+                      label={task}
+                      checked={completed.includes(task)}
+                      onChange={() => toggleItem(task, setCompleted)}
+                    />
+                  ))}
+                {detail.id === "notes" && (
+                  <Field className={s.picker} label="Trip note">
+                    <TextArea
+                      value={note}
+                      onChange={(event) => setNote(event.target.value)}
+                      rows={4}
+                      maxLength={300}
+                    />
+                  </Field>
+                )}
+                {detail.id === "reading" &&
+                  reading.map((article) => (
+                    <Checkbox
+                      key={article}
+                      label={`Finished: ${article}`}
+                      checked={read.includes(article)}
+                      onChange={() => toggleItem(article, setRead)}
+                    />
+                  ))}
+                <p className={s.hint}>
+                  Sample day. Content changes last for this session.
+                </p>
+              </>
+            ) : (
+              <>
+                <h3>
+                  <Text variant="title">Tile details</Text>
+                </h3>
+                <p>Pin a tile to see its details here.</p>
+              </>
+            )}
+          </ViewTransition>
         </section>
       </div>
       <p role="status" className={s.status}>

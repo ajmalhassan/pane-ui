@@ -28,6 +28,7 @@ for (const path of [
   "dist/api.json",
   "dist/index.d.ts",
   "dist/styles.css",
+  "dist/typography.css",
   "dist/tiles.css",
   "dist/motion.css",
   "README.md",
@@ -49,9 +50,12 @@ for (const path of files.filter((path) => path.endsWith(".js"))) {
   );
 }
 for (const name of [
+  "Typography",
   "Pressable",
   "Tile",
   "Transition",
+  "ViewTransition",
+  "Reflow",
   "Stagger",
   "Button",
   "AppBar",
@@ -182,6 +186,8 @@ const snippets = [];
 for (const guide of [
   "skills/pane-ui/SKILL.md",
   "content/docs/installation.mdx",
+  "content/docs/transition.mdx",
+  "content/docs/typography.mdx",
   "content/docs/tile-editor.mdx",
   "content/docs/tiles.mdx",
   "content/docs/tile-sequence.mdx",
@@ -194,7 +200,7 @@ for (const guide of [
     snippets.push(path);
   }
 }
-assert(snippets.length >= 7, "Missing documented examples");
+assert(snippets.length >= 11, "Missing documented examples");
 // Compile every recipe against the installed tarball, outside the workspace.
 cpSync(join(root, "examples/shared"), join(temp, "shared"), {
   recursive: true,
@@ -213,6 +219,13 @@ const noHref = <BoardLink label="mail" />;
 // @ts-expect-error Icon buttons need a name.
 const noLabel = <BoardButton iconOnly>+</BoardButton>;
 import { Theme, TileLink, RevealTile, Transition, Panorama, TileSequence, Button, IconButton, AppBarLink, AppBarOverflow, ProgressDots, Field, TextField, TextArea, Checkbox, Switch, RadioGroup, Select, Slider, Progress, ProgressRing, MessageBanner, Dialog, AlertDialog, Menu, Popover, List, ListItem, SectionHeader, EmptyState } from '@pane-ui/react';
+import {PageHeader, Text, Stack} from '@pane-ui/react';
+// @ts-expect-error Visual sizes do not select the native heading level.
+const badHeader = <PageHeader level="hero" heading="library" />;
+// @ts-expect-error Use one of the supported type roles.
+const badText = <Text variant="large" />;
+// @ts-expect-error Use named spacing steps.
+const badGap = <Stack gap={7} />;
 const link = createRef<HTMLAnchorElement>();
 const valid = <Theme mode="light"><Transition show preset="turnstile"><TileLink ref={link} href="/hello" label="hello">world</TileLink><RevealTile label="details" front="front" back="back" /></Transition></Theme>;
 // @ts-expect-error Unsupported appearance must fail at the consumer boundary.

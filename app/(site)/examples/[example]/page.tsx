@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteHeader";
 import { ExampleSource } from "@/components/site/ExampleSource";
 import { catalog, exampleIds, isExample } from "@/examples/shared/catalog";
-import { Demo } from "@/examples/shared/Demo";
+import { SiteDemo } from "@/components/site/SiteDemo";
 import styles from "@/components/site/site.module.css";
 
 export const dynamicParams = false;
@@ -41,7 +41,7 @@ export default async function ExamplePage({ params }: Props) {
         </div>
         {example !== "start" ? (
           <div className={styles.demoSurface}>
-            <Demo id={example} />
+            <SiteDemo id={example} />
           </div>
         ) : (
           <div className={styles.gallery}>

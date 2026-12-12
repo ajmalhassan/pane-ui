@@ -1,6 +1,6 @@
 # Pane UI examples
 
-[Run the Vite starter](vite/README.md) with Node 24 and React 19. All fifteen examples use the local build of `@pane-ui/react`. Start from the matching source revision when copying a recipe. The board API is unreleased.
+[Run the Vite starter](vite/README.md) with Node 24 and React 19. All sixteen examples use the local build of `@pane-ui/react`. Start from the matching source revision when copying a recipe. The board and typography APIs require this build.
 
 | Example            | Source                                            | Try this                                                              | Components worth studying                                         |
 | ------------------ | ------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -9,6 +9,7 @@
 | Field Notes        | [BlogExample](shared/BlogExample.tsx)             | Search the journal, open a story and save it for later                | TextField, EmptyState, BackButton                                 |
 | Studio Nila        | [PortfolioExample](shared/PortfolioExample.tsx)   | Read a design brief, then close it and return to the project          | Pressable, Dialog                                                 |
 | Delivery analytics | [AnalyticsExample](shared/AnalyticsExample.tsx)   | Compare periods and inspect the underlying data table                 | Theme, Button, native SVG and table                               |
+| Coast Rail         | [StationExample](shared/StationExample.tsx)       | Switch stations, save a departure and reload the timetable            | PageHeader, Stack, Text, Pivot, Field, Select                     |
 | Departures         | [DeparturesExample](shared/DeparturesExample.tsx) | Filter flights, simulate a failed update and retry                    | LiveTile, useTileActivity                                         |
 | Nearfield          | [MusicExample](shared/MusicExample.tsx)           | Browse records and play a synthesized preview                         | Transition, Progress, BackButton                                  |
 | Counterform        | [ShopExample](shared/ShopExample.tsx)             | Adjust basket quantities and complete a simulated order               | Dialog, Select, IconButton                                        |
@@ -20,7 +21,7 @@
 | Settings           | [SettingsExample](shared/SettingsExample.tsx)     | Enter an invalid email, save, then reset a draft                      | Field, Switch, RadioGroup, Select                                 |
 | Inbox              | [InboxExample](shared/InboxExample.tsx)           | Filter mail, compose a message and find it in Sent                    | List, Dialog, TextArea, EmptyState                                |
 
-Changes stay in the current page unless you explicitly save a dashboard layout to local storage or share a Pocket Beats loop in a URL. Audio starts only on request. The examples send no messages or user data to a server. Start uses the repo's [demo artwork](../public/images/start/README.md). Substitute your own artwork before distributing an adaptation.
+Changes stay in the current page unless you explicitly save a dashboard layout or a train to local storage or share a Pocket Beats loop in a URL. Audio starts only on request. The examples send no messages or user data to a server. Start uses the repo's [demo artwork](../public/images/start/README.md). Substitute your own artwork before distributing an adaptation.
 
 ## Copy an example
 
@@ -33,3 +34,7 @@ Changes stay in the current page unless you explicitly save a dashboard layout t
 The Next site serves `/llms.txt` and `/examples/<id>/source.md`. The latter includes setup, an entry point and all listed files as fenced code. Find all IDs in [the catalog](shared/catalog.ts). Read the [agent guide](../skills/pane-ui/SKILL.md) at `/agent.md` and the generated API manifest at `/api.json`. The endpoints read a fixed allowlist at build time. External imports in shared examples must come from React or public Pane UI exports. The [decision log](../docs/example-decisions.md) explains which concerns belong in the host.
 
 Check changes with `npm run test:package`, `npm --prefix examples/vite run build`, `npm run build` and `LIBRARY_PRODUCTION=1 npm run test:site:browser` from the root. Install the Playwright browsers first.
+
+## Motion in the examples
+
+Compare the fixed toolbar and sliding folders in Mail with its list-to-reader transition. The former uses Pivot and the latter uses ViewTransition. The packing list keeps the input still while the trip changes. Dashboard, Field Atlas and the shop use Reflow to move individual items. See [the decision log](../docs/example-decisions.md) for the checks to repeat when adding another example.

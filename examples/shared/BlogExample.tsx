@@ -2,6 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  PageHeader,
+  ViewTransition,
+  Pivot,
+  PivotList,
+  PivotPanel,
+  PivotTrigger,
+  Stack,
+  Text,
   BackButton,
   Button,
   EmptyState,
@@ -69,7 +77,7 @@ const stories = [
 ] as const;
 
 const filters = ["All", "Places", "Design", "Practice", "Saved"] as const;
-type Filter = (typeof filters)[number];
+
 type Story = (typeof stories)[number];
 
 function Cover({ story }: { story: Story["id"] }) {
@@ -150,9 +158,8 @@ function Cover({ story }: { story: Story["id"] }) {
 }
 
 export function BlogExample() {
-  const [filter, setFilter] = useState<Filter>("All");
+  const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
-  const [hasOpenedStory, setHasOpenedStory] = useState(false);
   const [selected, setSelected] = useState<Story | null>(null);
   const [saved, setSaved] = useState<Story["id"][]>([]);
   const returnId = useRef<Story["id"] | null>(null);
@@ -160,17 +167,19 @@ export function BlogExample() {
   const search = useRef<HTMLInputElement>(null);
   const openers = useRef(new Map<Story["id"], HTMLButtonElement>());
   const normalizedQuery = query.trim().toLowerCase();
-  const visible = stories.filter(
-    (story) =>
-      (filter === "All" ||
-        (filter === "Saved"
-          ? saved.includes(story.id)
-          : story.topic === filter)) &&
-      [story.title, story.summary, story.topic, ...story.paragraphs]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalizedQuery),
-  );
+  function resultsFor(category: string) {
+    return stories.filter(
+      (story) =>
+        (category === "All" ||
+          (category === "Saved"
+            ? saved.includes(story.id)
+            : story.topic === category)) &&
+        [story.title, story.summary, story.topic, ...story.paragraphs]
+          .join(" ")
+          .toLowerCase()
+          .includes(normalizedQuery),
+    );
+  }
 
   useEffect(() => {
     if (selected) articleTitle.current?.focus();
@@ -182,142 +191,158 @@ export function BlogExample() {
 
   return (
     <Theme mode="dark" accent="orange" className={s.frame}>
-      <div className={s.journal}>
-        <header className={s.masthead}>
-          <div>
-            <p className={s.eyebrow}>The observation journal</p>
-            <h2>Field Notes</h2>
-          </div>
-          <p className={s.issue}>Autumn 2026</p>
-        </header>
-        {selected ? (
-          <article className={s.reader}>
-            <div className={s.readerBar}>
-              <BackButton
-                label="Back to stories"
-                onClick={() => setSelected(null)}
-              />
-              <Button
-                onClick={() =>
-                  setSaved((current) =>
-                    current.includes(selected.id)
-                      ? current.filter((id) => id !== selected.id)
-                      : [...current, selected.id],
-                  )
-                }
-                aria-pressed={saved.includes(selected.id)}
-              >
-                Save story
-              </Button>
-            </div>
-            <p className={s.meta}>
-              {selected.topic} <span aria-hidden="true">·</span>{" "}
-              <time dateTime={selected.date}>{selected.label}</time>
-            </p>
-            <h3 ref={articleTitle} tabIndex={-1}>
-              {selected.title}
-            </h3>
-            <p className={s.dek}>{selected.summary}</p>
-            <Cover story={selected.id} />
-            <div className={s.copy}>
-              {selected.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-          </article>
-        ) : (
-          <div className={hasOpenedStory ? s.returning : undefined}>
-            <div className={s.tools}>
-              <div
-                role="group"
-                aria-label="Filter stories"
-                className={s.filters}
-              >
-                {filters.map((entry) => (
-                  <Button
-                    key={entry}
-                    variant="subtle"
-                    aria-pressed={entry === filter}
-                    onClick={() => setFilter(entry)}
-                  >
-                    {entry}
-                  </Button>
-                ))}
-              </div>
-              <Field label="Search stories" className={s.search}>
-                <TextField
-                  ref={search}
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
+      <Stack inset gap="normal" className={s.journal}>
+        <PageHeader
+          level={2}
+          context="The observation journal"
+          heading="field notes"
+          size="hero"
+          className={s.masthead}
+          actions={<Text variant="caption">Autumn 2026</Text>}
+        />
+        <ViewTransition
+          viewKey={selected?.id ?? "stories"}
+          direction={selected ? "forward" : "backward"}
+        >
+          {selected ? (
+            <article className={s.reader}>
+              <div className={s.readerBar}>
+                <BackButton
+                  label="Back to stories"
+                  onClick={() => setSelected(null)}
                 />
-              </Field>
-            </div>
-            {filter === "Saved" && (
-              <p className={s.savedNote}>
-                Saved stories stay here until you reload this demo.
-              </p>
-            )}
-            <p role="status" className={s.count}>
-              {visible.length} {visible.length === 1 ? "story" : "stories"}
-            </p>
-            {visible.length ? (
-              <div className={s.stories}>
-                {visible.map((story) => (
-                  <article className={s.story} key={story.id}>
-                    <Cover story={story.id} />
-                    <div className={s.storyText}>
-                      <p className={s.meta}>
-                        {story.topic} <span aria-hidden="true">·</span>{" "}
-                        <time dateTime={story.date}>{story.label}</time>
-                      </p>
-                      <h3>
-                        <Button
-                          className={s.storyLink}
-                          variant="subtle"
-                          ref={(element) => {
-                            if (element) openers.current.set(story.id, element);
-                            else openers.current.delete(story.id);
-                          }}
-                          onClick={() => {
-                            returnId.current = story.id;
-                            setHasOpenedStory(true);
-                            setSelected(story);
-                          }}
-                        >
-                          {story.title}
-                          <span aria-hidden="true">↗</span>
-                        </Button>
-                      </h3>
-                      <p className={s.summary}>{story.summary}</p>
-                    </div>
-                  </article>
-                ))}
+                <Button
+                  onClick={() =>
+                    setSaved((current) =>
+                      current.includes(selected.id)
+                        ? current.filter((id) => id !== selected.id)
+                        : [...current, selected.id],
+                    )
+                  }
+                  aria-pressed={saved.includes(selected.id)}
+                >
+                  Save story
+                </Button>
               </div>
-            ) : (
-              <EmptyState
-                title={
-                  filter === "Saved" && !query
-                    ? "No saved stories"
-                    : "No matching stories"
-                }
-                description="Browse all stories to find something to read."
-                actions={
-                  <Button
-                    onClick={() => {
-                      setFilter("All");
-                      setQuery("");
-                      search.current?.focus();
-                    }}
-                  >
-                    Show all stories
-                  </Button>
-                }
-              />
-            )}
-          </div>
-        )}
-      </div>
+              <p className={s.meta}>
+                {selected.topic} <span aria-hidden="true">·</span>{" "}
+                <time dateTime={selected.date}>{selected.label}</time>
+              </p>
+              <h3 ref={articleTitle} tabIndex={-1}>
+                {selected.title}
+              </h3>
+              <Text as="p" variant="lead" className={s.dek}>
+                {selected.summary}
+              </Text>
+              <Cover story={selected.id} />
+              <Stack className={s.copy}>
+                {selected.paragraphs.map((paragraph) => (
+                  <Text as="p" key={paragraph}>
+                    {paragraph}
+                  </Text>
+                ))}
+              </Stack>
+            </article>
+          ) : (
+            <Pivot value={filter} onValueChange={setFilter}>
+              <div className={s.tools}>
+                <PivotList aria-label="Filter stories" className={s.filters}>
+                  {filters.map((entry) => (
+                    <PivotTrigger key={entry} value={entry}>
+                      {entry}
+                    </PivotTrigger>
+                  ))}
+                </PivotList>
+                <Field label="Search stories" className={s.search}>
+                  <TextField
+                    ref={search}
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                  />
+                </Field>
+              </div>
+              {filters.map((entry) => {
+                const visible = resultsFor(entry);
+                return (
+                  <PivotPanel key={entry} value={entry} className={s.results}>
+                    {entry === "Saved" && (
+                      <p className={s.savedNote}>
+                        Saved stories stay here until you reload this demo.
+                      </p>
+                    )}
+                    <p role="status" className={s.count}>
+                      {visible.length}{" "}
+                      {visible.length === 1 ? "story" : "stories"}
+                    </p>
+                    {visible.length ? (
+                      <div className={s.stories}>
+                        {visible.map((story) => (
+                          <article className={s.story} key={story.id}>
+                            <Cover story={story.id} />
+                            <div className={s.storyText}>
+                              <p className={s.meta}>
+                                {story.topic} <span aria-hidden="true">·</span>{" "}
+                                <time dateTime={story.date}>{story.label}</time>
+                              </p>
+                              <h3>
+                                <Button
+                                  className={s.storyLink}
+                                  variant="subtle"
+                                  ref={
+                                    entry === filter
+                                      ? (element) => {
+                                          if (element)
+                                            openers.current.set(
+                                              story.id,
+                                              element,
+                                            );
+                                          else openers.current.delete(story.id);
+                                        }
+                                      : undefined
+                                  }
+                                  onClick={() => {
+                                    returnId.current = story.id;
+                                    setSelected(story);
+                                  }}
+                                >
+                                  {story.title}
+                                  <span aria-hidden="true">↗</span>
+                                </Button>
+                              </h3>
+                              <p className={s.summary}>{story.summary}</p>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    ) : (
+                      <EmptyState
+                        title={
+                          entry === "Saved" && !query
+                            ? "No saved stories"
+                            : "No matching stories"
+                        }
+                        description="Browse all stories to find something to read."
+                        actions={
+                          <Button
+                            onClick={() => {
+                              setFilter("All");
+                              setQuery("");
+                              search.current?.focus();
+                            }}
+                          >
+                            Show all stories
+                          </Button>
+                        }
+                      />
+                    )}
+                  </PivotPanel>
+                );
+              })}
+            </Pivot>
+          )}
+        </ViewTransition>
+      </Stack>
     </Theme>
   );
 }

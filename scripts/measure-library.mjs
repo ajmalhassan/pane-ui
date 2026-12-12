@@ -12,6 +12,7 @@ const scenarios = {
   button: ["Button"],
   fields: ["Field", "TextField", "Checkbox", "Select"],
   motion: ["Transition", "Stagger", "TileSequence"],
+  views: ["ViewTransition", "Reflow"],
   board: [
     "TileBoard",
     "BoardButton",
@@ -82,9 +83,15 @@ for (const row of rows) {
 }
 // Catch lost tree-shaking even before it grows past a byte budget.
 for (const row of rows.filter((row) =>
-  ["button", "fields", "motion", "board", "editor", "spatial"].includes(
-    row.name,
-  ),
+  [
+    "button",
+    "fields",
+    "motion",
+    "views",
+    "board",
+    "editor",
+    "spatial",
+  ].includes(row.name),
 )) {
   if (row.includesFloatingUI) {
     console.error(`${row.name} unexpectedly includes Floating UI`);

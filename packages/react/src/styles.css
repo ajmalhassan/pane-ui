@@ -1,3 +1,4 @@
+@import "./typography.css";
 @import "./list.css";
 @import "./floating.css";
 @import "./dialog.css";
@@ -14,6 +15,7 @@
 /* Every token belongs to a theme subtree. Importing this file does not reset the page. */
 .wp-theme {
   --wp-background: #101114;
+  --wp-error-text: #ff9d9d;
   --wp-foreground: #f7f7f8;
   --wp-muted: #b5b7bd;
   --wp-surface: #25272c;
@@ -24,33 +26,18 @@
   --wp-tile-label-inset-inline: 12px;
   --wp-tile-label-inset-bottom: 8px;
   --wp-font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --wp-page-inset: clamp(1rem, 4%, 2.75rem);
+  --wp-space-tight: 0.375rem;
+  --wp-space-normal: 1rem;
+  --wp-space-loose: 2rem;
+  --wp-display-weight: 300;
+  --wp-state-duration: 160ms;
+  --wp-display-spacing: -0.04em;
   color-scheme: dark;
   color: var(--wp-foreground);
   background: var(--wp-background);
   font-family: var(--wp-font);
   line-height: 1.4;
-}
-.wp-theme[data-mode="light"] {
-  --wp-background: #fafafa;
-  --wp-foreground: #151619;
-  --wp-muted: #575960;
-  --wp-surface: #e5e6e9;
-  --wp-border: #737680;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: light) {
-  .wp-theme[data-mode="system"] {
-    --wp-background: #fafafa;
-    --wp-foreground: #151619;
-    --wp-muted: #575960;
-    --wp-surface: #e5e6e9;
-    --wp-border: #737680;
-    color-scheme: light;
-  }
-}
-.wp-theme[data-accent="blue"] {
-  --wp-accent-text: #52b5ff;
-  --wp-accent: #0063b1;
 }
 .wp-theme[data-accent="violet"] {
   --wp-accent-text: #bd9aff;
@@ -70,11 +57,25 @@
 }
 
 .wp-theme[data-mode="light"] {
+  --wp-background: #fafafa;
+  --wp-error-text: #9c1424;
   --wp-accent-text: var(--wp-accent);
+  --wp-foreground: #151619;
+  --wp-muted: #575960;
+  --wp-surface: #e5e6e9;
+  --wp-border: #737680;
+  color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
   .wp-theme[data-mode="system"] {
+    --wp-background: #fafafa;
+    --wp-error-text: #9c1424;
     --wp-accent-text: var(--wp-accent);
+    --wp-foreground: #151619;
+    --wp-muted: #575960;
+    --wp-surface: #e5e6e9;
+    --wp-border: #737680;
+    color-scheme: light;
   }
 }
 
@@ -334,6 +335,9 @@
   height: 1.2rem;
 }
 @media (prefers-reduced-motion: reduce) {
+  .wp-theme {
+    --wp-state-duration: 0ms;
+  }
   .wp-pressable,
   .wp-reveal-faces > span {
     transition: none;

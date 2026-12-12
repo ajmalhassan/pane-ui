@@ -50,8 +50,14 @@ it("pauses the simulator, filters flights and clears an empty search", () => {
   expect(screen.getByRole("status")).toHaveTextContent(
     "14:00 local time. Automatic updates paused.",
   );
-  fireEvent.click(screen.getByRole("button", { name: "Disrupted" }));
-  expect(screen.getByRole("row", { name: /Helsinki/ })).toBeInTheDocument();
+  const helsinki = screen.getByRole("row", { name: /Helsinki/ });
+  const list = screen.getByRole("table", { name: "Flight schedule" });
+  const disrupted = screen.getByRole("button", { name: "Disrupted" });
+  disrupted.focus();
+  fireEvent.click(disrupted);
+  expect(disrupted).toHaveFocus();
+  expect(screen.getByRole("table")).toBe(list);
+  expect(screen.getByRole("row", { name: /Helsinki/ })).toBe(helsinki);
   expect(screen.queryByRole("row", { name: /Dublin/ })).not.toBeInTheDocument();
   fireEvent.change(screen.getByRole("searchbox", { name: "Find a flight" }), {
     target: { value: "Oslo" },
@@ -60,6 +66,9 @@ it("pauses the simulator, filters flights and clears an empty search", () => {
     screen.getByText("No flights match your filters."),
   ).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect(
+    screen.getByRole("searchbox", { name: "Find a flight" }),
+  ).toHaveFocus();
   expect(screen.getByRole("row", { name: /Dublin/ })).toBeInTheDocument();
   fireEvent.click(
     screen.getByRole("button", { name: "Resume automatic updates" }),

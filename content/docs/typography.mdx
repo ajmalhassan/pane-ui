@@ -1,0 +1,79 @@
+---
+title: "Typography and spacing"
+description: "Compose a responsive page with PageHeader, Stack and Text in React."
+---
+
+# Typography and spacing
+
+Start with one heading, group the content beneath it and keep labels close to their values. These components require the [local package build](/docs/installation) until the next release.
+
+import { ComponentPreview } from "@/components/docs/ComponentPreview";
+
+<ComponentPreview name="typography" />
+
+## A complete screen
+
+This example uses only the base stylesheet. Put it inside your application’s main landmark.
+
+```tsx
+import { PageHeader, Stack, Text, Theme } from "@pane-ui/react";
+import "@pane-ui/react/styles.css";
+
+export function StationBoard() {
+  return (
+    <Theme mode="dark">
+      <Stack inset width="app" gap="loose">
+        <PageHeader heading="next train" context="Port Azure" />
+        <Stack gap="tight">
+          <Text variant="metric">
+            <time dateTime="08:18">08:18</time>
+          </Text>
+          <Text as="p" variant="lead">
+            Westhaven
+          </Text>
+          <Text as="p" variant="caption">
+            Express · Platform 4
+          </Text>
+        </Stack>
+      </Stack>
+    </Theme>
+  );
+}
+```
+
+[Try the interactive railway app](/examples/station) or [copy its source](/examples/station/source.md).
+
+## PageHeader
+
+Use the required `heading` for a short title. Put a place, date or app name in `context`. Use `description` for a sentence and `actions` for buttons or fields. Each slot accepts a React node. Actions wrap below the title when space runs out.
+
+| Prop    | Default  | Choose                                                                                                       |
+| ------- | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `level` | 1        | Heading level 1–4. Use 2 for an example inside a page with its own h1.                                       |
+| `size`  | standard | Compact for a panel, standard for an app or hero for an introduction. The title scales with container width. |
+
+The root is a div. Its ref and native props land on that div. For section headings with metadata, see [SectionHeader](/docs/list).
+
+## Text
+
+Use `as="p"` for a paragraph, `as="div"` for a block or the default span for inline content. The ref points to the selected element. A variant changes appearance only. Use a native heading for a new section.
+
+| Variant | Role                                          | Default size  |
+| ------- | --------------------------------------------- | ------------- |
+| body    | Reading and interface copy                    | 1rem          |
+| caption | Dates, labels and supporting detail           | 0.875rem      |
+| lead    | Introductory text                             | 1.125rem      |
+| title   | Secondary title inside a heading or action    | 1.5–2rem      |
+| metric  | Time or a numerical value with aligned digits | 1.375–2.75rem |
+
+## Stack
+
+A vertical flex container with a div root and div ref. The default fills the available width without padding. The optional `inset` adds responsive page padding. Use `width="reading"` for a centered column up to 44rem or `width="app"` for up to 64rem. Width includes the inset. Child margins still apply.
+
+| Gap    | Use                | Default  |
+| ------ | ------------------ | -------- |
+| tight  | Label and value    | 0.375rem |
+| normal | Rows or paragraphs | 1rem     |
+| loose  | Sections           | 2rem     |
+
+Keep the [Theme font](/docs/theme) for the whole page. Let words wrap at narrow widths. Check with enlarged text and long names before shipping. See [Field Notes](/examples/blog) for reading copy and [Delivery analytics](/examples/analytics) for metrics.

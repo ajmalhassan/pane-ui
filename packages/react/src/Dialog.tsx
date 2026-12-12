@@ -289,6 +289,8 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean }>(
       >
         <Transition
           show={open}
+          appear
+          direction={open ? "forward" : "backward"}
           preset="continuum"
           duration={duration}
           className="wp-dialog-panel"

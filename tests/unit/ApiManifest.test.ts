@@ -45,6 +45,39 @@ it("covers the declaration exports and the actual runtime API", () => {
 
 it("identifies React components, inherited props, functions and type exports", () => {
   const api = manifest.exports;
+  expect(manifest.themeDefaults).toMatchObject({
+    "--wp-display-weight": "300",
+    "--wp-state-duration": "160ms",
+    "--wp-space-normal": "1rem",
+    "--wp-font": expect.stringContaining("Segoe UI"),
+    "--wp-surface": "#25272c",
+  });
+  for (const [name, duration] of [
+    ["ViewTransition", "420"],
+    ["Reflow", "240"],
+  ]) {
+    expect(api[name]).toMatchObject({
+      kind: "component",
+      client: true,
+      ref: "HTMLDivElement",
+      props: expect.arrayContaining([
+        expect.objectContaining({ name: "duration", default: duration }),
+      ]),
+    });
+  }
+  expect(api.ViewTransition.props).toContainEqual(
+    expect.objectContaining({ name: "viewKey", required: true }),
+  );
+  expect(api.Transition.props).toContainEqual(
+    expect.objectContaining({ name: "appear", default: "false" }),
+  );
+  expect(api.PageHeader).toMatchObject({
+    kind: "component",
+    props: expect.arrayContaining([
+      expect.objectContaining({ name: "heading", required: true }),
+      expect.objectContaining({ name: "level", default: "1" }),
+    ]),
+  });
   expect(api.TileBoard).toMatchObject({
     kind: "component",
     client: true,

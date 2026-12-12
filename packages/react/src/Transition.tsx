@@ -14,6 +14,8 @@ export type TransitionPreset = "turnstile" | "slide" | "continuum" | "fade";
 export type TransitionDirection = "forward" | "backward";
 export interface TransitionProps extends HTMLAttributes<HTMLDivElement> {
   show: boolean;
+  /** Animate an initially visible surface on mount. @default false */
+  appear?: boolean;
   preset?: TransitionPreset;
   direction?: TransitionDirection;
   /** Duration in milliseconds. Zero disables motion. */
@@ -55,6 +57,7 @@ export const Transition = forwardRef<HTMLDivElement, TransitionProps>(
   function Transition(
     {
       show,
+      appear = false,
       preset = "turnstile",
       direction = "forward",
       duration = 260,
@@ -68,7 +71,10 @@ export const Transition = forwardRef<HTMLDivElement, TransitionProps>(
   ) {
     const node = useRef<HTMLDivElement>(null);
     const [state, setState] = useState<{ target: boolean; phase: Phase }>(
-      () => ({ target: show, phase: show ? "entered" : "exited" }),
+      () => ({
+        target: show,
+        phase: show ? (appear ? "entering" : "entered") : "exited",
+      }),
     );
     // Synchronize during render so a closing subtree becomes inert in the same commit.
     if (state.target !== show)

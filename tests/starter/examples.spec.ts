@@ -18,7 +18,30 @@ for (const id of exampleIds) {
       await expect(nav.locator('a[aria-current="page"]')).toHaveText(
         catalog[id].name,
       );
-      await expect(page.locator("main .wp-theme").first()).toBeVisible();
+      const theme = page.locator("main > .wp-theme");
+      const title = theme.locator("h2.wp-page-heading");
+      await expect(title).toHaveCount(1);
+      await expect(title).toHaveCSS("font-weight", "300");
+      // Changing the Theme must reach text inside a copied example too.
+      await theme.evaluate((element) => {
+        element.style.setProperty("--wp-font", "PaneProbe, sans-serif");
+        element.style.setProperty("--wp-display-weight", "400");
+      });
+      await expect(title).toHaveCSS("font-weight", "400");
+      const overrides = await theme.evaluate((element) =>
+        Array.from(
+          element.querySelectorAll("h2, h3, p, button, input, label, td, time"),
+        )
+          .filter(
+            (node) => !getComputedStyle(node).fontFamily.includes("PaneProbe"),
+          )
+          .map((node) => node.tagName + " " + node.textContent?.slice(0, 30)),
+      );
+      expect(overrides).toEqual([]);
+      await theme.evaluate((element) => {
+        element.style.removeProperty("--wp-font");
+        element.style.removeProperty("--wp-display-weight");
+      });
     }
 
     for (const width of [320, 768, 1440]) {

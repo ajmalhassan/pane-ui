@@ -29,10 +29,8 @@
 }
 .wp-dialog-title {
   margin: 0 0 16px;
-  font-size: clamp(28px, 5vw, 40px);
-  font-weight: 300;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
   line-height: 1.15;
-  letter-spacing: -1px;
   overflow-wrap: anywhere;
 }
 .wp-dialog-description {

@@ -2,6 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  PageHeader,
+  Stack,
+  Text,
+  Reflow,
+  ViewTransition,
   Button,
   Dialog,
   EmptyState,
@@ -279,26 +284,29 @@ export function ShopExample() {
 
   return (
     <Theme className={s.frame} mode="dark" accent="orange">
-      <div className={s.store}>
-        <header className={s.header}>
-          <div>
-            <p className={s.eyebrow}>Desk goods</p>
-            <h2>Counterform</h2>
-          </div>
-          <Button
-            ref={cartButton}
-            className={s.cartButton}
-            aria-haspopup="dialog"
-            onClick={() => {
-              setReceipt(null);
-              setOpen(true);
-            }}
-          >
-            Cart ({quantity})
-          </Button>
-        </header>
+      <Stack inset gap="normal" className={s.store}>
+        <PageHeader
+          level={2}
+          context="Desk goods"
+          heading="counterform"
+          size="hero"
+          className={s.header}
+          actions={
+            <Button
+              ref={cartButton}
+              className={s.cartButton}
+              aria-haspopup="dialog"
+              onClick={() => {
+                setReceipt(null);
+                setOpen(true);
+              }}
+            >
+              Cart ({quantity})
+            </Button>
+          }
+        />
         <div className={s.toolbar}>
-          <p>Everyday objects in good colour.</p>
+          <Text as="p">Everyday objects in good colour.</Text>
           <Field className={s.category} label="Category">
             <Select
               value={category}
@@ -315,40 +323,51 @@ export function ShopExample() {
         <p className={s.announcement} role="status">
           {announcement}
         </p>
-        <ul role="list" className={s.grid} aria-label="Products">
-          {visible.map((product) => (
-            <li key={product.id} className={s.product}>
-              <Illustration id={product.id} />
-              <div className={s.description}>
-                <h3>{product.title}</h3>
-                <p className={s.detail}>{product.detail}</p>
-                <p className={s.price}>
-                  {formatPrice(product.price)}
-                  {!!cart[product.id] && (
-                    <span>{cart[product.id]} in cart</span>
-                  )}
-                </p>
-                <Button
-                  variant="outlined"
-                  aria-label={`Add ${product.title} to cart`}
-                  aria-disabled={(cart[product.id] ?? 0) >= maxQuantity}
-                  onClick={() => {
-                    const count = cart[product.id] ?? 0;
-                    if (count < maxQuantity) changeQuantity(product, count + 1);
-                  }}
-                >
-                  {(cart[product.id] ?? 0) >= maxQuantity
-                    ? "Limit reached"
-                    : "Add to cart"}
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <p className={s.local}>
-          Demo shop. Cart contents reset when you reload.
-        </p>
-      </div>
+        <Reflow className={s.inventory}>
+          <ul role="list" className={s.grid} aria-label="Products">
+            {visible.map((product) => (
+              <li
+                key={product.id}
+                className={s.product}
+                data-reflow={product.id}
+              >
+                <Illustration id={product.id} />
+                <div className={s.description}>
+                  <h3>
+                    <Text variant="title">{product.title}</Text>
+                  </h3>
+                  <Text as="p" variant="caption">
+                    {product.detail}
+                  </Text>
+                  <p className={s.price}>
+                    {formatPrice(product.price)}
+                    {!!cart[product.id] && (
+                      <span>{cart[product.id]} in cart</span>
+                    )}
+                  </p>
+                  <Button
+                    variant="outlined"
+                    aria-label={`Add ${product.title} to cart`}
+                    aria-disabled={(cart[product.id] ?? 0) >= maxQuantity}
+                    onClick={() => {
+                      const count = cart[product.id] ?? 0;
+                      if (count < maxQuantity)
+                        changeQuantity(product, count + 1);
+                    }}
+                  >
+                    {(cart[product.id] ?? 0) >= maxQuantity
+                      ? "Limit reached"
+                      : "Add to cart"}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <Text as="p" variant="caption" className={s.local} data-reflow="note">
+            Demo shop. Cart contents reset when you reload.
+          </Text>
+        </Reflow>
+      </Stack>
       <Dialog
         className={s.dialog}
         open={open}
@@ -370,83 +389,92 @@ export function ShopExample() {
         initialFocusRef={closeButton}
         finalFocusRef={cartButton}
       >
-        {!receipt && (
-          <Button
-            className={s.close}
-            ref={closeButton}
-            onClick={() => setOpen(false)}
-          >
-            Continue shopping
-          </Button>
-        )}
-        {displayedItems.length ? (
-          <>
-            <ul
-              role="list"
-              className={s.cartItems}
-              aria-label={receipt ? "Receipt items" : "Cart items"}
+        <ViewTransition
+          viewKey={receipt ? "receipt" : "cart"}
+          direction="forward"
+        >
+          {!receipt && (
+            <Button
+              className={s.close}
+              ref={closeButton}
+              onClick={() => setOpen(false)}
             >
-              {displayedItems.map(({ product, quantity: count }) => (
-                <li key={product.id}>
-                  <div>
-                    <strong>{product.title}</strong>
-                    <p className={s.lineDetail}>
-                      {count} × {formatPrice(product.price)}
-                    </p>
-                  </div>
-                  {!receipt && (
-                    <div
-                      className={s.adjust}
-                      role="group"
-                      aria-label={product.title + " quantity"}
-                    >
-                      <IconButton
-                        label={`Decrease ${product.title} quantity`}
-                        icon="−"
-                        aria-disabled={count <= 1}
-                        onClick={() => {
-                          if (count > 1) changeQuantity(product, count - 1);
-                        }}
-                      />
-                      <span aria-hidden="true">{count}</span>
-                      <IconButton
-                        label={`Increase ${product.title} quantity`}
-                        icon="+"
-                        aria-disabled={count >= maxQuantity}
-                        onClick={() => {
-                          if (count < maxQuantity)
-                            changeQuantity(product, count + 1);
-                        }}
-                      />
-                      <Button
-                        variant="subtle"
-                        aria-label={`Remove ${product.title}`}
-                        onClick={() => {
-                          changeQuantity(product, 0);
-                          closeButton.current?.focus();
-                        }}
-                      >
-                        Remove
-                      </Button>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <p className={s.subtotal} role="status">
-              <span>{receipt ? "Order total" : "Subtotal"}</span>{" "}
-              <strong>{formatPrice(subtotal(displayedItems))}</strong>
-            </p>
-            <Button variant="accent" onClick={receipt ? reset : order}>
-              {receipt ? "Start over" : "Place demo order"}
+              Continue shopping
             </Button>
-          </>
-        ) : (
-          <EmptyState
-            title="Your cart is empty"
-            description="Add an item from the shop to start your cart."
-          />
-        )}
+          )}
+          <Reflow>
+            {displayedItems.length ? (
+              <>
+                <ul
+                  role="list"
+                  className={s.cartItems}
+                  aria-label={receipt ? "Receipt items" : "Cart items"}
+                >
+                  {displayedItems.map(({ product, quantity: count }) => (
+                    <li key={product.id} data-reflow={product.id}>
+                      <div>
+                        <Text>{product.title}</Text>
+                        <Text as="p" variant="caption">
+                          {count} × {formatPrice(product.price)}
+                        </Text>
+                      </div>
+                      {!receipt && (
+                        <div
+                          className={s.adjust}
+                          role="group"
+                          aria-label={product.title + " quantity"}
+                        >
+                          <IconButton
+                            label={`Decrease ${product.title} quantity`}
+                            icon="−"
+                            aria-disabled={count <= 1}
+                            onClick={() => {
+                              if (count > 1) changeQuantity(product, count - 1);
+                            }}
+                          />
+                          <span aria-hidden="true">{count}</span>
+                          <IconButton
+                            label={`Increase ${product.title} quantity`}
+                            icon="+"
+                            aria-disabled={count >= maxQuantity}
+                            onClick={() => {
+                              if (count < maxQuantity)
+                                changeQuantity(product, count + 1);
+                            }}
+                          />
+                          <Button
+                            variant="subtle"
+                            aria-label={`Remove ${product.title}`}
+                            onClick={() => {
+                              changeQuantity(product, 0);
+                              closeButton.current?.focus();
+                            }}
+                          >
+                            Remove
+                          </Button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <div data-reflow="checkout">
+                  <p className={s.subtotal} role="status">
+                    <span>{receipt ? "Order total" : "Subtotal"}</span>{" "}
+                    <strong>{formatPrice(subtotal(displayedItems))}</strong>
+                  </p>
+                  <Button variant="accent" onClick={receipt ? reset : order}>
+                    {receipt ? "Start over" : "Place demo order"}
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <EmptyState
+                title="Your cart is empty"
+                description="Add an item from the shop to start your cart."
+              />
+            )}
+          </Reflow>
+        </ViewTransition>
       </Dialog>
     </Theme>
   );

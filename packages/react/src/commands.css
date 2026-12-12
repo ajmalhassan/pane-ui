@@ -42,15 +42,15 @@
   width: 48px;
   height: 48px;
   min-width: 48px;
-  padding: 0.6rem;
+  padding: 10px;
   border-radius: 50%;
 }
 .wp-icon-button > span:first-child {
   display: grid;
   place-items: center;
-  width: 1.4rem;
-  height: 1.4rem;
-  font-size: 1.4rem;
+  width: 1em;
+  height: 1em;
+  font-size: 22px;
   line-height: 1;
 }
 .wp-icon-button svg {

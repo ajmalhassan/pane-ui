@@ -35,15 +35,31 @@ import { Theme, Button } from "@pane-ui/react";
 
 Themes can nest and coexist. Each Theme establishes its own tokens; changing the documentation shell theme does not change these dark preview surfaces. Explicit `mode="system"` follows the operating system, not a site-specific theme switch.
 
-| Token                                | Meaning                               |
-| ------------------------------------ | ------------------------------------- |
-| `--wp-background`, `--wp-foreground` | Page surface and primary text         |
-| `--wp-muted`                         | Secondary text                        |
-| `--wp-surface`, `--wp-border`        | Control surfaces and outlines         |
-| `--wp-accent`                        | Filled accent surfaces                |
-| `--wp-accent-text`                   | Accent text adapted to the theme mode |
-| `--wp-on-accent`                     | Text drawn on an accent surface       |
-| `--wp-font`                          | Installed font stack                  |
+| Token                                | Meaning                                                |
+| ------------------------------------ | ------------------------------------------------------ |
+| `--wp-background`, `--wp-foreground` | Page surface and primary text                          |
+| `--wp-muted`                         | Secondary text                                         |
+| `--wp-surface`, `--wp-border`        | Control surfaces and outlines                          |
+| `--wp-accent`                        | Filled accent surfaces                                 |
+| `--wp-accent-text`                   | Accent text adapted to the theme mode                  |
+| `--wp-on-accent`                     | Text drawn on an accent surface                        |
+| `--wp-state-duration`                | Small state changes, 160ms or zero with reduced motion |
+| `--wp-font`                          | Installed font stack                                   |
+| `--wp-display-weight`                | Light display text, 300 by default                     |
+| `--wp-display-spacing`               | Display letter spacing, -0.04em                        |
+
+Start with [PageHeader, Stack and Text](/docs/typography) for a complete type scale. The generated [manifest](/api.json) lists base values in `themeDefaults`. Use `--wp-space-tight`, `--wp-space-normal`, `--wp-space-loose` and `--wp-page-inset` to adjust Stack spacing.
+
+Let headings and controls inherit the Theme font family. Use the display tokens on large headings, keep reading text at regular weight and use tabular numerals for aligned times and totals. The tokens are opt-in. Theme leaves native heading styles alone.
+
+```css
+.appTitle {
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-weight: var(--wp-display-weight);
+  letter-spacing: var(--wp-display-spacing);
+  line-height: 1.12;
+}
+```
 
 The default font stack is Segoe UI, Helvetica Neue, Arial, sans-serif. No font files are bundled. Override tokens on a Theme using CSS custom properties and review the resulting contrast, including focus indicators and disabled/error states. Theme has no keyboard behavior.
 

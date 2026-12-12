@@ -190,7 +190,7 @@ export function ExampleArt({ id }: { id: Cover }) {
         </>
       )}
       {id === "departures" && (
-        <g fontFamily="monospace" fontSize="19" fill="#ffd177">
+        <g fontSize="19" fill="#ffd177" textAnchor="middle">
           {[
             "08:05   CPH   A04",
             "08:09   LIS   A08",
@@ -201,7 +201,7 @@ export function ExampleArt({ id }: { id: Cover }) {
               {[...line].map((c, j) => (
                 <g key={j}>
                   <rect fill="#2e3031" x={j * 17.5} width="16" height="31" />
-                  <text x={j * 17.5 + 2} y="22">
+                  <text x={j * 17.5 + 8} y="22">
                     {c}
                   </text>
                 </g>

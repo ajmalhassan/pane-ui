@@ -1,5 +1,34 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+
+test("Back aligns with the first line of the Start app title, including wrapped titles", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?app=phone");
+  const heading = page.getByRole("heading", { name: "my first phone" });
+  const back = page.getByRole("button", { name: "Back to Start" });
+  await expect(heading).toBeVisible();
+  for (const width of [1320, 390, 320]) {
+    await page.setViewportSize({ width, height: 820 });
+    const center = await heading.evaluate((title) => {
+      // An inline box one x-height tall sits on the first text baseline.
+      const probe = document.createElement("span");
+      probe.style.cssText =
+        "display:inline-block;width:0;height:1ex;vertical-align:baseline";
+      title.prepend(probe);
+      const rect = probe.getBoundingClientRect();
+      probe.remove();
+      return rect.y + rect.height / 2;
+    });
+    const ring = await back.locator("svg").boundingBox();
+    expect(
+      Math.abs(ring!.y + ring!.height / 2 - center),
+      String(width),
+    ).toBeLessThan(1);
+  }
+});
+
 for (const reducedMotion of ["reduce", "no-preference"] as const) {
   test(`Start screen opens and retraces app navigation (${reducedMotion})`, async ({
     page,

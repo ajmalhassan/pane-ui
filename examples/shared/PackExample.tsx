@@ -1,11 +1,16 @@
 "use client";
 import { useId, useRef, useState } from "react";
 import {
+  PageHeader,
   BoardButton,
   Button,
   Checkbox,
+  IconButton,
   Field,
   Progress,
+  Reflow,
+  Text,
+  ViewTransition,
   TextField,
   Theme,
   TileBoard,
@@ -89,6 +94,7 @@ export function Landscape({ trip }: { trip: string }) {
 type Item = { id: number; name: string; packed: boolean };
 export function PackExample() {
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState<"forward" | "backward">("forward");
   const [lists, setLists] = useState<Item[][]>(() =>
     trips.map((trip) =>
       trip.items.map((name, id) => ({ id, name, packed: false })),
@@ -128,8 +134,12 @@ export function PackExample() {
   return (
     <Theme className={s.pack}>
       <section className={s.trips} aria-label="Trips">
-        <p>WEEKEND PLANNER</p>
-        <h2>ready to go?</h2>
+        <PageHeader
+          level={2}
+          context="Weekend planner"
+          heading="ready to go?"
+          className={s.header}
+        />
         <TileBoard
           groups={[
             {
@@ -146,6 +156,7 @@ export function PackExample() {
                     artwork={<Landscape trip={trip.id} />}
                     onClick={() => {
                       if (i === index) return;
+                      setDirection(i < index ? "backward" : "forward");
                       setIndex(i);
                       setDraft("");
                       setError("");
@@ -157,11 +168,11 @@ export function PackExample() {
             },
           ]}
         />
-        <p className={s.count} role="status">
+        <Text as="p" variant="metric" className={s.count} role="status">
           {list.length && packed === list.length
             ? "All packed!"
             : `${packed} of ${list.length} packed`}
-        </p>
+        </Text>
         <Progress
           label="Packing progress"
           value={packed}
@@ -175,38 +186,55 @@ export function PackExample() {
         className={s.list}
         aria-label={trips[index].name + " packing list"}
       >
-        <h3>{trips[index].name}</h3>
-        <ul>
-          {list.map((item, at) => (
-            <li key={item.id} data-packed={item.packed}>
-              <Checkbox
-                checked={item.packed}
-                label={item.name}
-                onChange={() =>
-                  update(
-                    list.map((entry) =>
-                      entry.id === item.id
-                        ? { ...entry, packed: !entry.packed }
-                        : entry,
-                    ),
-                  )
-                }
-              />
-              <Button
-                variant="subtle"
-                aria-label={"Remove " + item.name}
-                onClick={() => {
-                  setRemoved({ item, at });
-                  update(list.filter((entry) => entry.id !== item.id));
-                  input.current?.focus();
-                }}
-              >
-                ×
-              </Button>
-            </li>
-          ))}
-        </ul>
-        {!list.length && <p>Nothing here yet. Add your first item below.</p>}
+        <ViewTransition viewKey={trips[index].id} direction={direction}>
+          <h3>
+            <Text variant="title">{trips[index].name}</Text>
+          </h3>
+          <Reflow>
+            <ul>
+              {list.map((item, at) => (
+                <li
+                  key={item.id}
+                  data-reflow={item.id}
+                  data-packed={item.packed}
+                >
+                  <Checkbox
+                    checked={item.packed}
+                    label={item.name}
+                    onChange={() =>
+                      update(
+                        list.map((entry) =>
+                          entry.id === item.id
+                            ? { ...entry, packed: !entry.packed }
+                            : entry,
+                        ),
+                      )
+                    }
+                  />
+                  <IconButton
+                    variant="subtle"
+                    label={"Remove " + item.name}
+                    icon={
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <path
+                          d="M5 5 19 19M19 5 5 19"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        />
+                      </svg>
+                    }
+                    onClick={() => {
+                      setRemoved({ item, at });
+                      update(list.filter((entry) => entry.id !== item.id));
+                      input.current?.focus();
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+          </Reflow>
+          {!list.length && <p>Nothing here yet. Add your first item below.</p>}
+        </ViewTransition>
         <form
           onSubmit={(event) => {
             event.preventDefault();

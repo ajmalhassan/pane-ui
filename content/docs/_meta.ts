@@ -2,6 +2,7 @@ export default {
   index: "Pane UI",
   installation: "Installation",
   theme: "Theme and tokens",
+  typography: "Typography and spacing",
   motion: "Motion principles",
   "accessibility-support": "Accessibility and support",
   composition: "Composition patterns",

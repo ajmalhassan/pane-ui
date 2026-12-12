@@ -1,7 +1,15 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { BoardButton, Button, Dialog, Theme, TileBoard } from "@pane-ui/react";
+import {
+  PageHeader,
+  BoardButton,
+  Button,
+  Dialog,
+  Theme,
+  Text,
+  TileBoard,
+} from "@pane-ui/react";
 import s from "./Home.module.css";
 
 const devices = {
@@ -204,23 +212,32 @@ export function HomeExample() {
     <Theme className={s.home} mode="dark">
       <header className={s.hero}>
         <div>
-          <p className={s.eyebrow}>Simulated home</p>
-          <h2>Maple House</h2>
+          <PageHeader
+            level={2}
+            context="Simulated home"
+            heading="maple house"
+          />
           <dl className={s.summary}>
             <div>
               <dt>Indoors</dt>
-              <dd>{ambient} °C</dd>
+              <dd>
+                <Text variant="metric">{ambient} °C</Text>
+              </dd>
             </div>
             <div>
               <dt>Estimated load</dt>
-              <dd>{watts} W</dd>
+              <dd>
+                <Text variant="metric">{watts} W</Text>
+              </dd>
             </div>
           </dl>
         </div>
         <FloorPlan state={state} />
       </header>
       <section className={s.scenes} aria-labelledby={id + "scenes"}>
-        <h3 id={id + "scenes"}>Scenes</h3>
+        <h3 id={id + "scenes"}>
+          <Text variant="title">Scenes</Text>
+        </h3>
         <div className={s.sceneButtons}>
           {scenes.map(({ name, settings, description }) => (
             <Button
@@ -272,12 +289,13 @@ export function HomeExample() {
                     artwork={
                       <svg
                         className={s.thermal}
-                        viewBox="0 0 120 120"
+                        width="100%"
+                        height="100%"
                         fill="none"
                       >
-                        <circle cx="60" cy="60" r="31" />
-                        <circle cx="60" cy="60" r="43" />
-                        <circle cx="60" cy="60" r="55" />
+                        <circle cx="86%" cy="15%" r="21%" />
+                        <circle cx="86%" cy="15%" r="30%" />
+                        <circle cx="86%" cy="15%" r="39%" />
                       </svg>
                     }
                     onClick={() => {

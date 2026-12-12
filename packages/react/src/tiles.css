@@ -226,7 +226,6 @@ a:focus-visible .wp-flip-rotor {
   text-align: start;
   text-decoration: none;
   overflow: hidden;
-  transition: filter 0.15s;
   cursor: pointer;
 }
 .wp-board-tile {
@@ -241,6 +240,16 @@ a:focus-visible .wp-flip-rotor {
 }
 .wp-board-tile:hover:not(:disabled) {
   filter: brightness(1.13);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.wp-board-tile) {
+    transition:
+      filter 150ms,
+      scale 120ms ease-out;
+  }
+  .wp-board-tile:active:not(:disabled) {
+    scale: 0.97;
+  }
 }
 .wp-board-tile:focus-visible {
   outline: 3px solid var(--wp-tile-focus, white);
@@ -298,10 +307,5 @@ a:focus-visible .wp-flip-rotor {
   }
   :where(.wp-board-tile) {
     --wp-board-label-size: var(--wp-tile-label-size, 14px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wp-board-tile {
-    transition: none;
   }
 }

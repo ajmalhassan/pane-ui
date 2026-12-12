@@ -21,12 +21,17 @@ Reduced motion may remove the travel, but must preserve navigation order, comple
 
 ## Choose the right owner
 
-| Component    | Owns                                            | Application still owns                  |
-| ------------ | ----------------------------------------------- | --------------------------------------- |
-| Transition   | Presence of one surface; enter/exit completion  | Route changes and destination focus     |
-| Stagger      | Cascading entrance; immediate hiding            | Exit coordination                       |
-| TileSequence | Grid wrappers and shared-perspective tile turns | Selected item and destination           |
-| Panorama     | Gesture intent and spatial tab movement         | Accepted selection and application data |
+Keep the header and controls that belong to both screens still. Give a change of place a direction. Let search terms, playback ticks, text edits and new values update in place. See [moving between screens](/docs/transition#moving-between-screens).
+
+| Component            | Owns                                            | Application still owns                  |
+| -------------------- | ----------------------------------------------- | --------------------------------------- |
+| Transition           | Presence of one surface; enter/exit completion  | Route changes and destination focus     |
+| ViewTransition       | Keyed screen changes and height                 | Stable keys, direction and focus        |
+| Reflow               | Moving and resizing marked descendants          | Stable IDs and committed layout         |
+| Stagger              | Cascading entrance; immediate hiding            | Exit coordination                       |
+| TileSequence         | Grid wrappers and shared-perspective tile turns | Selected item and destination           |
+| [Pivot](/docs/pivot) | Panel slide, selection line and height change   | Tab order and accepted selection        |
+| Panorama             | Gesture intent and spatial tab movement         | Accepted selection and application data |
 
 `turnstile` rotates around a leading edge, `slide` translates horizontally, `continuum` combines translation and scale, and `fade` changes opacity. Continuum is not shared-element morphing. These are web interpretations rather than frame-exact reproductions of a historical OS.
 
@@ -38,6 +43,6 @@ Initial `show={true}` renders an already-entered surface and does not call `onEn
 
 ## Respect the environment
 
-Transition and TileSequence settle immediately when duration is zero, reduced motion is requested, or supported animation APIs are unavailable. A runtime reduced-motion change also settles an active run. LiveTile pauses cycling under reduced motion and while backgrounded, hovered or focused; users can still advance it manually. Progress indicators retain static readable state.
+Pivot, ViewTransition, Reflow, Transition and TileSequence settle immediately when duration is zero, reduced motion is requested, or supported animation APIs are unavailable. A runtime reduced-motion change also settles an active run. LiveTile pauses cycling under reduced motion and while backgrounded, hovered or focused; users can still advance it manually. Progress indicators retain static readable state.
 
 Motion primitives do not move focus for you. Restore focus to a surviving source control when returning, and avoid placing focus into a subtree that is exiting. See [composition](/docs/composition) for native interaction boundaries.

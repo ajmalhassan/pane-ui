@@ -1427,6 +1427,12 @@
   display: block;
   margin-inline: 22px;
 }
+.gallery .exampleCards > a > .eyebrow {
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  margin-block: 1.125rem 0.375rem;
+}
 .gallery .exampleCards > a > p {
   max-width: none;
   margin-inline: 22px 58px;

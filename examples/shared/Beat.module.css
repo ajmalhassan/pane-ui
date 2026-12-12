@@ -1,16 +1,17 @@
 .machine[data-accent] {
-  --wp-board-gap: clamp(4px, 0.8vw, 10px);
+  --wp-board-gap: clamp(4px, 0.8cqi, 10px);
+  container: beats / inline-size;
   --wp-accent: #7541c7;
+  --wp-muted: #d4bdff;
   --wp-accent-text: #c49aff;
-  padding: clamp(12px, 4vw, 52px);
   background: #15111e;
 }
-.machine > * {
-  max-width: 760px;
-  margin-inline: auto;
+.machine .surface {
+  max-width: 53rem;
+  container-type: inline-size;
 }
-.top,
 .controls,
+.share,
 .presets,
 .voices {
   display: flex;
@@ -18,27 +19,13 @@
   flex-wrap: wrap;
   align-items: center;
 }
-.top,
 .controls {
   justify-content: space-between;
 }
-.top h2 {
-  font-weight: 300;
-  font-size: clamp(32px, 5vw, 60px);
-  letter-spacing: -0.045em;
-  line-height: 1.1;
-  margin: 0;
-}
-.kicker {
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  color: #d4bdff;
-  margin: 0 0 10px;
-}
 .voices {
-  margin-block: 30px 14px;
-  font-size: 14px;
-  gap: clamp(10px, 2vw, 24px);
+  margin-block-start: var(--wp-space-normal);
+  font-size: 0.875rem;
+  gap: clamp(10px, 2cqi, 24px);
 }
 .machine [data-voice="0"] {
   --sound: #bb8aff;
@@ -58,7 +45,7 @@
   background: var(--sound);
   width: 0.7em;
   height: 0.7em;
-  margin-right: 0.45em;
+  margin-inline-end: 0.45em;
 }
 .pad {
   background: #30293f;
@@ -82,7 +69,7 @@
 }
 .dot {
   display: block;
-  width: clamp(5px, 0.8vw, 10px);
+  width: clamp(5px, 0.8cqi, 10px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: #888099;
@@ -98,8 +85,7 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
   color: #bab1c9;
-  font-size: 13px;
-  margin-block: 10px 28px;
+  font-size: 0.875rem;
 }
 .beats [data-playing="true"] {
   background: white;
@@ -116,11 +102,9 @@
   background: #4b3076;
   border-color: #c9a9fc;
 }
-.machine > p {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #c9bfd9;
-  margin-block: 24px 0;
+.share a {
+  color: var(--wp-accent-text);
+  text-decoration: underline;
 }
 @media (forced-colors: active) {
   .pad[aria-pressed="true"] {
@@ -131,7 +115,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@container beats (max-width: 480px) {
   .presets {
     width: 100%;
     display: grid;

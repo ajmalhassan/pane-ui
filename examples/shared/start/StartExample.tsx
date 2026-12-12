@@ -311,11 +311,13 @@ export function StartExample({
           </div>
           <Transition {...transitionProps} className={s.app}>
             <div className={s.appHeading}>
-              <BackButton
-                onClick={back}
-                label="Back to Start"
-                disabled={phase !== "detail"}
-              />
+              <span className={s.backSlot}>
+                <BackButton
+                  onClick={back}
+                  label="Back to Start"
+                  disabled={phase !== "detail"}
+                />
+              </span>
               <h1 tabIndex={-1} ref={headingRef}>
                 {current ? appNames[current] : ""}
               </h1>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Button, Theme } from "@pane-ui/react";
+import { PageHeader, Reflow, Stack, Text, Button, Theme } from "@pane-ui/react";
 import s from "./Analytics.module.css";
 
 const days = [
@@ -62,195 +62,221 @@ export function AnalyticsExample() {
 
   return (
     <Theme className={s.dashboard} mode="dark" accent="green">
-      <header className={s.header}>
-        <div>
-          <p className={s.kicker}>Sample delivery data</p>
-          <h2>Dispatch report</h2>
-        </div>
-        <div className={s.periods} role="group" aria-label="Reporting period">
-          {(Object.keys(periods) as Period[]).map((value) => (
-            <Button
-              key={value}
-              className={s.toggle}
-              aria-pressed={period === value}
-              onClick={() => {
-                if (period === value) return;
-                setPeriod(value);
-                setSelection(null);
-              }}
+      <Stack inset>
+        <PageHeader
+          level={2}
+          context="Sample delivery data"
+          heading="dispatch report"
+          size="compact"
+          className={s.header}
+          actions={
+            <div
+              className={s.periods}
+              role="group"
+              aria-label="Reporting period"
             >
-              {periods[value].label}
-            </Button>
-          ))}
-        </div>
-      </header>
-      <p className={s.date}>{range}</p>
-      <dl className={s.stats}>
-        <div>
-          <dt>Completed</dt>
-          <dd>{number.format(completed)}</dd>
-        </div>
-        <div>
-          <dt>On time</dt>
-          <dd>{percent.format((completed - late) / completed)}</dd>
-        </div>
-        <div>
-          <dt>Late</dt>
-          <dd>{number.format(late)}</dd>
-        </div>
-      </dl>
-      <section className={s.report} aria-labelledby={id + "trend"}>
-        <div className={s.chartHeader}>
-          <h3 id={id + "trend"}>Delivery trend</h3>
-          <div className={s.metrics} role="group" aria-label="Chart metric">
-            {(Object.keys(metrics) as Metric[]).map((value) => (
-              <Button
-                key={value}
-                className={s.toggle}
-                aria-pressed={metric === value}
-                onClick={() => setMetric(value)}
-              >
-                {metrics[value]}
-              </Button>
-            ))}
-          </div>
-        </div>
-        <p className={s.readout} role="status">
-          <span>{active.label}</span>
-          <strong>
-            {number.format(active[metric])} {metrics[metric].toLowerCase()}
-          </strong>
-        </p>
-        <div className={s.chart}>
-          <div aria-hidden="true" className={s.axis}>
-            {[1, 0.75, 0.5, 0.25, 0].map((fraction) => (
-              <span key={fraction}>{number.format(chartMax * fraction)}</span>
-            ))}
-          </div>
-          <div
-            className={s.plot}
-            role="group"
-            aria-label="Inspect a delivery data point"
-          >
-            <svg
-              aria-hidden="true"
-              className={s.graph}
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-            >
-              <defs>
-                <linearGradient
-                  id={id + "area"}
-                  x1="0"
-                  x2="0"
-                  y1="0"
-                  y2="1"
-                  gradientUnits="objectBoundingBox"
+              {(Object.keys(periods) as Period[]).map((value) => (
+                <Button
+                  key={value}
+                  className={s.toggle}
+                  aria-pressed={period === value}
+                  onClick={() => {
+                    if (period === value) return;
+                    setPeriod(value);
+                    setSelection(null);
+                  }}
                 >
-                  <stop
-                    offset="0%"
-                    stopColor="currentColor"
-                    stopOpacity="0.24"
-                  />
-                  <stop
-                    offset="100%"
-                    stopColor="currentColor"
-                    stopOpacity="0.02"
-                  />
-                </linearGradient>
-              </defs>
-              {[0, 25, 50, 75, 100].map((y) => (
-                <line
-                  key={y}
-                  x1="0"
-                  x2="100"
-                  y1={y}
-                  y2={y}
-                  className={s.gridline}
-                />
+                  {periods[value].label}
+                </Button>
               ))}
-              <polygon
-                points={
-                  series +
-                  " " +
-                  coordinates.at(-1)!.x +
-                  ",100 " +
-                  coordinates[0].x +
-                  ",100"
-                }
-                fill={"url(#" + id + "area)"}
-              />
-              <line
-                className={s.marker}
-                x1={coordinates[activeIndex].x}
-                x2={coordinates[activeIndex].x}
-                y1="0"
-                y2="100"
-              />
-              <polyline
-                points={series}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-            <div className={s.points}>
-              {points.map((point, index) => (
-                <button
-                  key={point.label}
-                  type="button"
-                  className={s.point}
-                  aria-label={
-                    point.label +
-                    ", " +
-                    number.format(point[metric]) +
-                    " " +
-                    metrics[metric].toLowerCase()
-                  }
-                  aria-pressed={index === activeIndex}
-                  onClick={() => setSelection(index)}
+            </div>
+          }
+        />
+        <Text as="p" variant="caption" className={s.date}>
+          {range}
+        </Text>
+        <dl className={s.stats}>
+          <div>
+            <dt>
+              <Text variant="caption">Completed</Text>
+            </dt>
+            <dd>
+              <Text variant="metric">{number.format(completed)}</Text>
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Text variant="caption">On time</Text>
+            </dt>
+            <dd>
+              <Text variant="metric">
+                {percent.format((completed - late) / completed)}
+              </Text>
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Text variant="caption">Late</Text>
+            </dt>
+            <dd>
+              <Text variant="metric">{number.format(late)}</Text>
+            </dd>
+          </div>
+        </dl>
+        <section className={s.report} aria-labelledby={id + "trend"}>
+          <div className={s.chartHeader}>
+            <h3 id={id + "trend"}>
+              <Text variant="title">Delivery trend</Text>
+            </h3>
+            <div className={s.metrics} role="group" aria-label="Chart metric">
+              {(Object.keys(metrics) as Metric[]).map((value) => (
+                <Button
+                  key={value}
+                  className={s.toggle}
+                  aria-pressed={metric === value}
+                  onClick={() => setMetric(value)}
                 >
-                  <span
-                    className={s.dot}
-                    style={{ insetBlockStart: coordinates[index].y + "%" }}
-                  />
-                  <span className={s.pointLabel} aria-hidden="true">
-                    {point.label.replace("Nov ", "")}
-                  </span>
-                </button>
+                  {metrics[value]}
+                </Button>
               ))}
             </div>
           </div>
-        </div>
-        <p className={s.axisLabel}>
-          November {period === "week" ? "· by day" : "· by week"}
-        </p>
-      </section>
-      <details className={s.data}>
-        <summary>View delivery data</summary>
-        <table>
-          <caption>
-            {range}. Late deliveries are included in the completed total.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Completed</th>
-              <th scope="col">Late</th>
-            </tr>
-          </thead>
-          <tbody>
-            {points.map((point) => (
-              <tr key={point.label}>
-                <th scope="row">{point.label}</th>
-                <td>{number.format(point.completed)}</td>
-                <td>{number.format(point.late)}</td>
+          <p className={s.readout} role="status">
+            <Text variant="caption">{active.label}</Text>
+            <Text>
+              {number.format(active[metric])} {metrics[metric].toLowerCase()}
+            </Text>
+          </p>
+          <div className={s.chart}>
+            <div aria-hidden="true" className={s.axis}>
+              {[1, 0.75, 0.5, 0.25, 0].map((fraction) => (
+                <span key={fraction}>{number.format(chartMax * fraction)}</span>
+              ))}
+            </div>
+            <Reflow
+              className={s.plot}
+              role="group"
+              aria-label="Inspect a delivery data point"
+            >
+              <svg
+                aria-hidden="true"
+                className={s.graph}
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+              >
+                <defs>
+                  <linearGradient
+                    id={id + "area"}
+                    x1="0"
+                    x2="0"
+                    y1="0"
+                    y2="1"
+                    gradientUnits="objectBoundingBox"
+                  >
+                    <stop
+                      offset="0%"
+                      stopColor="currentColor"
+                      stopOpacity="0.24"
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor="currentColor"
+                      stopOpacity="0.02"
+                    />
+                  </linearGradient>
+                </defs>
+                {[0, 25, 50, 75, 100].map((y) => (
+                  <line
+                    key={y}
+                    x1="0"
+                    x2="100"
+                    y1={y}
+                    y2={y}
+                    className={s.gridline}
+                  />
+                ))}
+                <polygon
+                  points={
+                    series +
+                    " " +
+                    coordinates.at(-1)!.x +
+                    ",100 " +
+                    coordinates[0].x +
+                    ",100"
+                  }
+                  fill={"url(#" + id + "area)"}
+                />
+                <polyline
+                  points={series}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+              <span
+                aria-hidden="true"
+                className={s.marker}
+                data-reflow="cursor"
+                style={{ insetInlineStart: coordinates[activeIndex].x + "%" }}
+              />
+              <div className={s.points}>
+                {points.map((point, index) => (
+                  <button
+                    key={point.label}
+                    type="button"
+                    className={s.point}
+                    aria-label={
+                      point.label +
+                      ", " +
+                      number.format(point[metric]) +
+                      " " +
+                      metrics[metric].toLowerCase()
+                    }
+                    aria-pressed={index === activeIndex}
+                    onClick={() => setSelection(index)}
+                  >
+                    <span
+                      className={s.dot}
+                      style={{ insetBlockStart: coordinates[index].y + "%" }}
+                    />
+                    <span className={s.pointLabel} aria-hidden="true">
+                      {point.label.replace("Nov ", "")}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </Reflow>
+          </div>
+          <p className={s.axisLabel}>
+            November {period === "week" ? "· by day" : "· by week"}
+          </p>
+        </section>
+        <details className={s.data}>
+          <summary>View delivery data</summary>
+          <table>
+            <caption>
+              {range}. Late deliveries are included in the completed total.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Completed</th>
+                <th scope="col">Late</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
+            </thead>
+            <tbody>
+              {points.map((point) => (
+                <tr key={point.label}>
+                  <th scope="row">{point.label}</th>
+                  <td>{number.format(point.completed)}</td>
+                  <td>{number.format(point.late)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      </Stack>
     </Theme>
   );
 }

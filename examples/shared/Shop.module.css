@@ -1,57 +1,29 @@
 .frame.frame {
   container-type: inline-size;
   color-scheme: dark;
-  background: #211b21;
-  color: #f8f0ec;
   --wp-surface: #382a33;
   --wp-accent: #ad4b2e;
   --wp-accent-text: #ffb59e;
   --wp-background: #211b21;
   --wp-foreground: #f8f0ec;
   --wp-muted: #dccbd1;
-}
-
-.store {
-  padding: clamp(0.875rem, 3.5cqi, 2.75rem);
+  --wp-border: #70545c;
 }
 
 .store :is(h2, h3, p),
-.dialog :is(.lineDetail, .subtotal) {
+.dialog .subtotal {
   margin: 0;
 }
 
 .header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 1rem 1.25rem;
-  border-block-start: 3px solid #fcb79d;
-}
-
-.eyebrow {
-  font:
-    650 0.75rem / 1.4 ui-monospace,
-    monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: #fcb79d;
-}
-
-.header h2 {
-  font:
-    850 clamp(2.175rem, 9.2cqi, 6.7rem) / 1 system-ui,
-    sans-serif;
-  letter-spacing: -0.085em;
-  overflow-wrap: anywhere;
+  --wp-muted: #fcb79d;
 }
 
 .frame .cartButton {
   color: #2f1d20;
   background: #fcb79d;
   border-color: #fcb79d;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .frame .cartButton:hover {
@@ -65,12 +37,12 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
-  border-block-end: 1px solid #70545c;
-  padding-block-end: 1rem;
+  border-block-end: 1px solid var(--wp-border);
+  padding-block-end: var(--wp-space-normal);
 }
 
 .toolbar > p {
-  color: #dccbd1;
+  color: var(--wp-muted);
   line-height: 1.5;
 }
 
@@ -87,8 +59,12 @@
   white-space: nowrap;
 }
 
+.inventory {
+  overflow: clip;
+}
+
 .grid {
-  margin: 1.25rem 0 0;
+  margin: var(--wp-space-normal) 0 0;
   padding: 0;
   list-style: none;
   display: grid;
@@ -101,7 +77,7 @@
   flex-direction: column;
   min-inline-size: 0;
   background: #2e232c;
-  border: 1px solid #70545c;
+  border: 1px solid var(--wp-border);
 }
 
 .art {
@@ -131,23 +107,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.4rem;
+  gap: var(--wp-space-tight);
   padding: clamp(0.75rem, 2.2cqi, 1.25rem);
-}
-
-.description h3 {
-  font:
-    750 clamp(1.375rem, 3cqi, 2rem) / 1.1 system-ui,
-    sans-serif;
-  letter-spacing: -0.04em;
-  overflow-wrap: anywhere;
-}
-
-.description .detail,
-.lineDetail,
-.store .local {
-  font-size: 0.875rem;
-  color: #dccbd1;
 }
 
 .description .price {
@@ -159,11 +120,12 @@
   justify-content: space-between;
   gap: 0.5rem;
   color: #ffc4b1;
-  font-weight: 700;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .price span {
-  color: #dccbd1;
+  color: var(--wp-muted);
   font-size: 0.8125rem;
   font-weight: 400;
 }
@@ -188,7 +150,7 @@
 }
 
 .close {
-  margin-block-end: 1rem;
+  margin-block-end: var(--wp-space-normal);
 }
 
 .cartItems {
@@ -203,7 +165,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  border-block-start: 1px solid #70545c;
+  overflow-wrap: anywhere;
+  border-block-start: 1px solid var(--wp-border);
   padding-block: 0.875rem;
 }
 
@@ -215,7 +178,7 @@
 }
 
 .dialog .subtotal {
-  border-block: 1px solid #70545c;
+  border-block: 1px solid var(--wp-border);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -226,6 +189,7 @@
 
 .subtotal strong {
   color: #ffc4b1;
+  font-variant-numeric: tabular-nums;
 }
 
 .frame :is(button, select, [tabindex="-1"]):focus-visible {

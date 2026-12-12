@@ -15,7 +15,6 @@
   overflow-x: clip;
   display: flex;
   flex-direction: column;
-  font-family: "Segoe UI", Arial, sans-serif;
 }
 .header {
   display: flex;
@@ -449,13 +448,22 @@
 }
 .appHeading {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 25px;
   margin-bottom: 36px;
-}
-.appHeading h1 {
   font-size: clamp(42px, 6vw, 78px);
   font-weight: 300;
+}
+/* Keep the arrow centered on the first line's lowercase letters, even on wrap. */
+.backSlot {
+  flex: none;
+}
+.backSlot button {
+  vertical-align: middle;
+}
+.appHeading h1 {
+  font-size: inherit;
+  font-weight: inherit;
   letter-spacing: -3px;
   margin: 0;
   outline-offset: 8px;
@@ -608,9 +616,9 @@
 @media (max-width: 600px) {
   .appHeading {
     gap: 16px;
+    font-size: 43px;
   }
   .appHeading h1 {
-    font-size: 43px;
     letter-spacing: -2px;
     overflow-wrap: anywhere;
   }

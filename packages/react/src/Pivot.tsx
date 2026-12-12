@@ -16,9 +16,15 @@ import {
   type ReactNode,
 } from "react";
 
+import { useEnvironment } from "./useEnvironment.js";
+import type { SlideSnapshot } from "./slideViews.js";
+import { slidePanels } from "./pivotMotion.js";
+
 export interface PivotProps extends ComponentPropsWithoutRef<"div"> {
   value?: string;
   defaultValue?: string;
+  /** Slide between committed selections in tab order. Zero disables motion. @default 420 */
+  duration?: number;
   onValueChange?: (value: string) => void;
   activationMode?: "automatic" | "manual";
   orientation?: "horizontal" | "vertical";
@@ -34,15 +40,21 @@ export interface PivotPanelProps extends ComponentPropsWithoutRef<"div"> {
 }
 
 type Item = { value: string; disabled: boolean; node?: HTMLButtonElement };
+function inDomOrder(a: Item, b: Item) {
+  if (!a.node || !b.node) return 0;
+  return a.node.compareDocumentPosition(b.node) & 2 ? 1 : -1;
+}
+
 type PivotContextValue = {
   id: string;
   selected: string | undefined;
+  leaving?: string;
   tabStop: string | undefined;
   orientation: "horizontal" | "vertical";
   dir: "ltr" | "rtl";
   activationMode: "automatic" | "manual";
   select: (value: string) => void;
-  focus: (value: string) => void;
+  focus: (value: string | undefined) => void;
   register: (item: Item) => () => void;
   move: (value: string, key: string) => boolean;
 };
@@ -89,6 +101,7 @@ export const Pivot = forwardRef<HTMLDivElement, PivotProps>(function Pivot(
   {
     value,
     defaultValue,
+    duration = 420,
     onValueChange,
     activationMode = "automatic",
     orientation = "horizontal",
@@ -121,10 +134,7 @@ export const Pivot = forwardRef<HTMLDivElement, PivotProps>(function Pivot(
     };
   }, []);
   const items = registered.length
-    ? [...registered].sort((a, b) => {
-        if (!a.node || !b.node) return 0;
-        return a.node.compareDocumentPosition(b.node) & 2 ? 1 : -1;
-      })
+    ? [...registered].sort(inDomOrder)
     : initialItems;
   const enabled = items.filter((item) => !item.disabled);
   const requested = value === undefined ? internalValue : value;
@@ -135,6 +145,41 @@ export const Pivot = forwardRef<HTMLDivElement, PivotProps>(function Pivot(
       !items.some((item) => item.value === requested))
       ? requested
       : enabled[0]?.value;
+  const { reduced, hidden } = useEnvironment();
+  const ms =
+    reduced || hidden
+      ? 0
+      : Number.isFinite(duration)
+        ? Math.max(0, duration)
+        : 420;
+  // Keep the outgoing panel painted, but transfer accessibility and interaction
+  // to the new selection in the same commit. Never animate a rejected request.
+  const [pair, setPair] = useState<{ current?: string; from?: string }>({
+    current: selected,
+  });
+  if (selected !== pair.current) {
+    setPair({ current: selected, from: ms ? pair.current : undefined });
+  }
+  const interrupted = useRef<SlideSnapshot["current"]>(null);
+  const leaving = ms ? pair.from : undefined;
+  const from = enabled.find((item) => item.value === leaving)?.node;
+  const to = enabled.find((item) => item.value === selected)?.node;
+  useClientLayoutEffect(() => {
+    if (pair.from === undefined) {
+      interrupted.current = null;
+      return;
+    }
+    const settle = () =>
+      setPair((active) =>
+        active === pair ? { current: pair.current } : active,
+      );
+    if (!ms || !from || !to) {
+      settle();
+      return;
+    }
+    return slidePanels(from, to, orientation, dir, ms, settle, interrupted);
+  }, [pair, from, to, orientation, dir, ms]);
+
   const tabStop = enabled.some((item) => item.value === focused)
     ? focused
     : selected;
@@ -185,13 +230,7 @@ export const Pivot = forwardRef<HTMLDivElement, PivotProps>(function Pivot(
           : "ArrowRight";
     if (![previousKey, nextKey, "Home", "End"].includes(key) || !enabled.length)
       return false;
-    const ordered = [...enabled].sort((a, b) =>
-      a.node && b.node
-        ? a.node.compareDocumentPosition(b.node) & 2
-          ? 1
-          : -1
-        : 0,
-    );
+    const ordered = [...enabled].sort(inDomOrder);
     const index = ordered.findIndex((item) => item.value === from);
     const next =
       key === "Home"
@@ -212,6 +251,7 @@ export const Pivot = forwardRef<HTMLDivElement, PivotProps>(function Pivot(
       value={{
         id,
         selected,
+        leaving,
         tabStop,
         orientation,
         dir,
@@ -227,6 +267,7 @@ export const Pivot = forwardRef<HTMLDivElement, PivotProps>(function Pivot(
         ref={ref}
         dir={dir}
         className={`wp-pivot ${className}`}
+        data-sliding={leaving !== undefined || undefined}
         data-orientation={orientation}
       >
         {children}
@@ -259,6 +300,7 @@ export const PivotTrigger = forwardRef<HTMLButtonElement, PivotTriggerProps>(
       onClick,
       onKeyDown,
       onFocus,
+      onBlur,
       ...props
     },
     forwardedRef,
@@ -290,6 +332,10 @@ export const PivotTrigger = forwardRef<HTMLButtonElement, PivotTriggerProps>(
         disabled={disabled}
         tabIndex={!disabled && context.tabStop === value ? 0 : -1}
         className={`wp-pivot-trigger ${className}`}
+        onBlur={(event) => {
+          onBlur?.(event);
+          if (!event.defaultPrevented) context.focus(undefined);
+        }}
         onFocus={(event) => {
           onFocus?.(event);
           if (!event.defaultPrevented) context.focus(value);
@@ -311,7 +357,12 @@ export const PivotTrigger = forwardRef<HTMLButtonElement, PivotTriggerProps>(
           )
             event.preventDefault();
         }}
-      />
+      >
+        {props.children}
+        {context.selected === value && (
+          <span className="wp-pivot-line" aria-hidden="true" />
+        )}
+      </button>
     );
   },
 );
@@ -320,6 +371,7 @@ export const PivotPanel = forwardRef<HTMLDivElement, PivotPanelProps>(
   function PivotPanel({ value, className = "", ...props }, ref) {
     const context = usePivot();
     const active = context.selected === value;
+    const leaving = context.leaving === value;
     return (
       <div
         {...props}
@@ -328,7 +380,9 @@ export const PivotPanel = forwardRef<HTMLDivElement, PivotPanelProps>(
         id={panelId(context.id, value)}
         aria-labelledby={tabId(context.id, value)}
         tabIndex={props.tabIndex ?? 0}
-        hidden={!active || props.hidden}
+        hidden={(!active && !leaving) || props.hidden}
+        aria-hidden={!active || props["aria-hidden"]}
+        data-leaving={leaving || undefined}
         inert={!active || props.inert}
         className={`wp-pivot-panel ${className}`}
       />

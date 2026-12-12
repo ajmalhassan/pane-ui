@@ -50,6 +50,7 @@ export const FieldError = forwardRef<HTMLParagraphElement, FieldErrorProps>(
     return <p {...props} ref={ref} className={`wp-field-error ${className}`} />;
   },
 );
+/** Wrap one Pane form control. Field generates the label, input and message IDs. Set controlId on Field to choose the input ID. */
 export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
   {
     label,

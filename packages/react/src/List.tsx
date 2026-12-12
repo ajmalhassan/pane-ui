@@ -3,6 +3,7 @@ import {
   forwardRef,
   useId,
   type ComponentPropsWithoutRef,
+  type ComponentPropsWithRef,
   type ReactNode,
 } from "react";
 
@@ -28,11 +29,11 @@ export type ListItemAction =
   | {
       type: "link";
       href: string;
-      props?: Omit<ComponentPropsWithoutRef<"a">, "children" | "href">;
+      props?: Omit<ComponentPropsWithRef<"a">, "children" | "href">;
     }
   | {
       type: "button";
-      props?: Omit<ComponentPropsWithoutRef<"button">, "children">;
+      props?: Omit<ComponentPropsWithRef<"button">, "children">;
     };
 export interface ListItemProps
   extends Omit<ComponentPropsWithoutRef<"li">, "children" | "title"> {
@@ -43,7 +44,7 @@ export interface ListItemProps
   action?: ListItemAction;
   actions?: ReactNode;
 }
-/** Main action and secondary controls are siblings: never nest interactive elements. */
+/** Copy wraps without truncation. Leading artwork reserves 64px (48px on small screens). Actions wrap within 45% of the row and are siblings of the main action. */
 export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(
   function ListItem(
     {

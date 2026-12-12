@@ -330,3 +330,60 @@ it("preserves caller hidden and inert on the selected panel", () => {
   expect(panel).toHaveAttribute("hidden");
   expect(panel).toHaveAttribute("inert");
 });
+
+it.each([
+  ["horizontal", "ltr", "translateX(211px)"],
+  ["horizontal", "rtl", "translateX(-211px)"],
+  ["vertical", "rtl", "translateY(80px)"],
+] as const)(
+  "slides only accepted changes in %s %s order",
+  (orientation, dir, start) => {
+    const view = (value: string, duration = 360) => (
+      <Example
+        value={value}
+        duration={duration}
+        dir={dir}
+        orientation={orientation}
+      />
+    );
+    const { container, rerender } = render(view("a"));
+    const [a, c] = container.querySelectorAll<HTMLElement>('[role="tabpanel"]');
+    const cancel = vi.fn();
+    const startPanel = vi.fn(() => ({
+      cancel,
+      finished: new Promise(() => {}),
+    }));
+    for (const panel of [a, c]) {
+      Object.defineProperties(panel, {
+        offsetWidth: { value: 200 },
+        offsetHeight: { value: 80 },
+        animate: { value: startPanel },
+      });
+    }
+    fireEvent.click(screen.getByRole("tab", { name: "Charlie" }));
+    expect(startPanel).not.toHaveBeenCalled();
+    rerender(view("c"));
+    expect(startPanel).toHaveBeenCalledTimes(2);
+    expect(startPanel).toHaveBeenLastCalledWith(
+      [
+        expect.objectContaining({ transform: start }),
+        expect.objectContaining({
+          transform:
+            orientation === "vertical" ? "translateY(0px)" : "translateX(0px)",
+        }),
+      ],
+      expect.objectContaining({ duration: 360 }),
+    );
+    expect(a).toHaveAttribute("inert");
+    expect(a).toHaveAttribute("aria-hidden", "true");
+    expect(a).not.toHaveAttribute("hidden");
+    rerender(view("c"));
+    expect(startPanel).toHaveBeenCalledTimes(2);
+    rerender(view("c", 0));
+    expect(cancel).toHaveBeenCalledTimes(2);
+    expect(a).toHaveAttribute("hidden");
+    rerender(view("a", 0));
+    expect(startPanel).toHaveBeenCalledTimes(2);
+    expect(c).toHaveAttribute("hidden");
+  },
+);

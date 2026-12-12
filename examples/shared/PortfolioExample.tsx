@@ -1,7 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Button, Dialog, Pressable, Theme } from "@pane-ui/react";
+import {
+  PageHeader,
+  Stack,
+  Text,
+  Button,
+  Dialog,
+  Pressable,
+  Theme,
+} from "@pane-ui/react";
 import s from "./Portfolio.module.css";
 
 const projects = [
@@ -133,31 +141,26 @@ function ProjectArt({ project }: { project: Project["id"] }) {
 }
 
 export function PortfolioExample() {
-  const [active, setActive] = useState<number | null>(null);
+  const [project, setProject] = useState<(typeof projects)[number]>(
+    projects[0],
+  );
   const [open, setOpen] = useState(false);
   const closeButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLButtonElement | null>(null);
-  const project = active === null ? null : projects[active];
 
   return (
     <Theme mode="dark" className={s.frame}>
-      <div className={s.studio}>
-        <header className={s.intro}>
-          <div>
-            <p className={s.eyebrow}>Independent graphic design</p>
-            <h2>
-              Studio
-              <br />
-              Nila
-            </h2>
-          </div>
-          <p className={s.bio}>
-            Nila Patel’s concept projects in print, identity and public
-            information.
-          </p>
-        </header>
+      <Stack inset gap="normal" className={s.studio}>
+        <PageHeader
+          level={2}
+          context="Independent graphic design"
+          heading="studio nila"
+          size="hero"
+          className={s.intro}
+          description="Nila Patel’s concept projects in print, identity and public information."
+        />
         <section aria-label="Selected work" className={s.work}>
-          {projects.map((entry, index) => (
+          {projects.map((entry) => (
             <article key={entry.id} className={s.project}>
               <Pressable
                 className={s.projectButton}
@@ -165,15 +168,17 @@ export function PortfolioExample() {
                 aria-label={`View ${entry.name}`}
                 onClick={(event) => {
                   returnFocus.current = event.currentTarget;
-                  setActive(index);
+                  setProject(entry);
                   setOpen(true);
                 }}
               >
                 <ProjectArt project={entry.id} />
                 <span className={s.caption}>
                   <span>
-                    <span className={s.projectName}>{entry.name}</span>
-                    <span className={s.discipline}>{entry.discipline}</span>
+                    <Text variant="title">{entry.name}</Text>
+                    <Text variant="caption" className={s.discipline}>
+                      {entry.discipline}
+                    </Text>
                   </span>
                   <span className={s.arrow} aria-hidden="true">
                     ↗
@@ -183,35 +188,33 @@ export function PortfolioExample() {
             </article>
           ))}
         </section>
-      </div>
-      {project && (
-        <Dialog
-          className={s.detail}
-          open={open}
-          title={project.name}
-          description={project.description}
-          onOpenChange={setOpen}
-          initialFocusRef={closeButton}
-          finalFocusRef={returnFocus}
+      </Stack>
+      <Dialog
+        className={s.detail}
+        open={open}
+        title={project.name}
+        description={project.description}
+        onOpenChange={setOpen}
+        initialFocusRef={closeButton}
+        finalFocusRef={returnFocus}
+      >
+        <Button
+          className={s.close}
+          ref={closeButton}
+          onClick={() => setOpen(false)}
         >
-          <Button
-            className={s.close}
-            ref={closeButton}
-            onClick={() => setOpen(false)}
-          >
-            Close project
-          </Button>
-          <ProjectArt project={project.id} />
-          <dl className={s.caseStudy}>
-            <dt>Brief</dt>
-            <dd>{project.brief}</dd>
-            <dt>Approach</dt>
-            <dd>{project.approach}</dd>
-            <dt>Deliverables</dt>
-            <dd>{project.outcome}</dd>
-          </dl>
-        </Dialog>
-      )}
+          Close project
+        </Button>
+        <ProjectArt project={project.id} />
+        <dl className={s.caseStudy}>
+          <dt>Brief</dt>
+          <dd>{project.brief}</dd>
+          <dt>Approach</dt>
+          <dd>{project.approach}</dd>
+          <dt>Deliverables</dt>
+          <dd>{project.outcome}</dd>
+        </dl>
+      </Dialog>
     </Theme>
   );
 }

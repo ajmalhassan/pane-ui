@@ -1,4 +1,9 @@
-.project {
+.project[data-mode] {
+  --wp-accent: #50632b;
+  --wp-accent-text: #c5d989;
+  --wp-surface: #202119;
+  --wp-border: #858566;
+  --wp-foreground: #f7f1dc;
   container: atlas / inline-size;
   background: #181813;
   color: #f7f1dc;
@@ -12,7 +17,7 @@
   align-items: end;
   gap: 24px;
   border-bottom: 1px solid #5d5d42;
-  padding: clamp(16px, 5cqi, 54px);
+  padding: var(--wp-page-inset);
   background: linear-gradient(92deg, #202119 25%, #1d211af0 52%, #1b201aac 100%),
     repeating-radial-gradient(
       ellipse at 95% -42%,
@@ -21,37 +26,15 @@
     );
 }
 
-.intro .eyebrow {
-  margin: 0 0 10px;
-  color: #e1cb8d;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+.intro {
+  --wp-muted: #e1cb8d;
 }
-
-.intro h2 {
-  margin: 0;
-  font:
-    400 clamp(2.2rem, 8.5cqi, 5.3rem) / 0.98 Georgia,
-    serif;
-  letter-spacing: -0.06em;
-}
-
-.intro p:last-child {
-  max-width: 37ch;
-  line-height: 1.55;
-  margin: 13px 0 0;
-  color: #e0dcc4;
-}
-
 .summary {
   display: grid;
   gap: 10px;
   padding: 16px;
   border: 1px solid #64644b;
   background: #272820;
-  --wp-accent-text: #c5d989;
 }
 
 .summary p {
@@ -60,7 +43,8 @@
 }
 
 .workspace {
-  padding: clamp(12px, 3.5cqi, 35px);
+  padding: var(--wp-page-inset);
+  overflow: clip;
 }
 
 .toolbar,
@@ -89,14 +73,6 @@
   min-width: 0;
 }
 
-.actions button,
-.form button,
-.results button {
-  min-height: 44px;
-  max-width: 100%;
-  white-space: normal;
-}
-
 .actions [aria-disabled="true"] {
   opacity: 0.65;
   cursor: default;
@@ -109,10 +85,6 @@
   border: 1px solid #595942;
 }
 
-.form[hidden] {
-  display: none;
-}
-
 .results {
   align-items: center;
   margin-top: 12px;
@@ -123,11 +95,6 @@
 .note {
   color: #d9d6bd;
   font-size: 0.875rem;
-}
-
-.results p,
-.status,
-.note {
   margin: 0;
 }
 
@@ -168,8 +135,6 @@
 }
 
 .column h3 {
-  font-size: 1rem;
-  font-weight: 600;
   margin: 0;
 }
 
@@ -192,7 +157,8 @@
 
 .card h4 {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.125rem;
+  font-weight: 400;
   line-height: 1.35;
 }
 
@@ -222,21 +188,10 @@
   place-items: center;
   width: 23px;
   height: 23px;
-  border-radius: 50%;
   color: #181a14;
   background: var(--stage);
   font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.card select,
-.filters input,
-.filters select,
-.form input,
-.form select {
-  box-sizing: border-box;
-  min-width: 0;
-  width: 100%;
+  font-weight: 500;
 }
 
 .empty {

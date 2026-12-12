@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import postcss from "postcss";
 
 const packageDir = fileURLToPath(
   new URL("../packages/react/", import.meta.url),
@@ -218,8 +219,20 @@ export function generateApiManifest() {
     }
   }
 
+  // Expose the same base values a Theme applies, without duplicating the CSS.
+  const themeDefaults = {};
+  const sheet = postcss.parse(
+    readFileSync(resolve(dist, "styles.css"), "utf8"),
+  );
+  sheet.walkRules(".wp-theme", (rule) => {
+    if (rule.parent?.type !== "root") return;
+    rule.walkDecls(/^--wp-/, ({ prop, value }) => {
+      themeDefaults[prop] = value;
+    });
+  });
   return {
     schemaVersion: 1,
+    themeDefaults,
     package: pkg.name,
     version: pkg.version,
     styles: Object.keys(pkg.exports)

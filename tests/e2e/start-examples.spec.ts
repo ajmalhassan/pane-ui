@@ -277,6 +277,16 @@ test("read a story, browse a project and return to its trigger", async ({
   const title = "The city after the last train";
   await page.getByRole("searchbox").fill("bakery");
   await button(title).click();
+  const article = page.locator("article").filter({ has: button("Save story") });
+  const family = await page
+    .locator(".wp-theme h2")
+    .first()
+    .evaluate((node) => getComputedStyle(node).fontFamily);
+  await expect(article.getByRole("heading", { name: title })).toHaveCSS(
+    "font-weight",
+    "300",
+  );
+  await expect(article.locator("p").last()).toHaveCSS("font-family", family);
   await button("Save story").click();
   await button("Back to stories").click();
   await expect(button(title)).toBeFocused();
@@ -365,4 +375,363 @@ test("play a preview and reopen a shared beat without autoplay", async ({
   await page.goto(url!);
   await expect(button("Kick step 1")).toHaveAttribute("aria-pressed", "false");
   await expect(button("Play loop")).toBeVisible();
+});
+
+test("example titles have their theme on first render before hydration", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  try {
+    for (const id of exampleIds) {
+      if (id === "start") continue;
+      await page.goto("/examples/" + id);
+      const title = page.locator("main .wp-theme h2.wp-page-heading");
+      await expect(title, id).toBeVisible();
+      await expect(title, id).toHaveCSS("font-weight", "300");
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test("page titles and actions reflow with doubled text on narrow screens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const id of exampleIds.filter((id) => id !== "start")) {
+    await page.goto("/examples/" + id);
+    await page.addStyleTag({ content: "html { font-size: 200% !important }" });
+    const demo = page
+      .locator("main .wp-theme")
+      .filter({ has: page.locator("h2.wp-page-heading") })
+      .first();
+    await expect(demo.locator("h2.wp-page-heading")).toBeVisible();
+    const clipped = await demo.evaluate((root) =>
+      Array.from(root.querySelectorAll("h2, h3, p, button, .wp-text"))
+        .filter((el) => el.clientWidth && el.scrollWidth > el.clientWidth + 2)
+        .map((el) => el.textContent?.slice(0, 50)),
+    );
+    expect(clipped, id).toEqual([]);
+    if (id === "pack") {
+      const remove = demo.getByRole("button", { name: "Remove Trail shoes" });
+      await expect(remove).toHaveCSS("width", "48px");
+      await expect(remove.locator("svg")).toHaveCSS("width", "22px");
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      id,
+    ).toBeLessThanOrEqual(320);
+  }
+});
+
+test("Coast Rail keeps saved trains across station changes and reloads", async ({
+  page,
+}) => {
+  await page.goto("/examples/station");
+  const from = page.getByRole("combobox", { name: "From" });
+  await from.selectOption({ label: "North Pier" });
+  const save = page.getByRole("button", {
+    name: "Save 08:15 from North Pier to Beacon Hill",
+  });
+  await save.click();
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await from.selectOption({ label: "Westhaven" });
+  await page.reload();
+  const tab = page.getByRole("tab", { name: "saved (1)" });
+  await tab.click();
+  await save.click();
+  await expect(page.getByRole("tab", { name: "saved (0)" })).toBeFocused();
+  await expect(
+    page.getByRole("heading", { name: "No saved departures" }),
+  ).toBeVisible();
+});
+
+for (const id of ["station", "blog", "inbox"]) {
+  test(
+    id +
+      " slides panels and the selection line together and retraces a partial slide",
+    async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.goto("/examples/" + id);
+      const pivot = page.locator("main .wp-pivot");
+      const tabs = pivot.getByRole("tab");
+      await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+      await tabs.first().focus();
+      // Pause on a known frame, independent of frame rate and CI load.
+      const step = (index: number, ms: number) =>
+        pivot.evaluate(
+          async (root, [index, ms]) => {
+            const triggers =
+              root.querySelectorAll<HTMLButtonElement>("[role=tab]");
+            triggers[index].click();
+            await new Promise(requestAnimationFrame);
+            const panels =
+              root.querySelectorAll<HTMLElement>("[role=tabpanel]");
+            const animations = root
+              .getAnimations({ subtree: true })
+              .filter((a) => {
+                const target = (a.effect as KeyframeEffect).target;
+                return (
+                  target === root ||
+                  target?.matches(".wp-pivot-line,.wp-pivot-panel")
+                );
+              });
+            for (const animation of animations) {
+              animation.pause();
+              animation.currentTime = ms;
+            }
+            const a = panels[0].getBoundingClientRect();
+            const b = panels[1].getBoundingClientRect();
+            const line = root
+              .querySelector(".wp-pivot-line")!
+              .getBoundingClientRect();
+            const start = triggers[0].getBoundingClientRect();
+            const end = triggers[1].getBoundingClientRect();
+            return {
+              first: a.x,
+              second: b.x,
+              gap: b.left - a.right,
+              line: line.x,
+              start: start.x,
+              end: end.x,
+              height: root.getBoundingClientRect().height,
+              width: root.clientWidth,
+              origin: root.getBoundingClientRect().x,
+              outgoing:
+                panels[1 - index].inert &&
+                panels[1 - index].getAttribute("aria-hidden") === "true",
+              scroll: document.documentElement.scrollWidth - innerWidth,
+            };
+          },
+          [index, ms],
+        );
+      const forward = await step(1, 130);
+      expect(forward.first).toBeLessThan(forward.origin);
+      expect(forward.second).toBeGreaterThan(forward.origin);
+      expect(forward.second).toBeLessThan(forward.origin + forward.width);
+      expect(forward.gap).toBeGreaterThan(5);
+      expect(forward.line).toBeGreaterThan(forward.start);
+      expect(forward.line).toBeLessThan(forward.end);
+      expect(forward.outgoing).toBe(true);
+      expect(forward.scroll).toBeLessThanOrEqual(0);
+      await expect(pivot.getByRole("tabpanel")).toHaveCount(1);
+      const back = await step(0, 0);
+      expect(back.outgoing).toBe(true);
+      for (const key of ["first", "second", "height", "line"] as const)
+        expect(Math.abs(back[key] - forward[key]), key).toBeLessThan(2);
+      await pivot.evaluate((n) =>
+        n.getAnimations({ subtree: true }).forEach((a) => a.finish()),
+      );
+      await expect(
+        pivot.locator('[role="tabpanel"]:not([hidden])'),
+      ).toHaveCount(1);
+      await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+      await tabs.first().press("ArrowRight");
+      await expect(tabs.nth(1)).toBeFocused();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect(pivot).not.toHaveAttribute("data-sliding", "true");
+      await tabs.nth(1).press("ArrowLeft");
+      await expect(tabs.first()).toBeFocused();
+      await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+      await expect(pivot.locator("[data-leaving]")).toHaveCount(0);
+    },
+  );
+}
+
+for (const [id, open, back] of [
+  ["pack", "Seaside", "Highlands"],
+  ["dashboard", "Tasks", "Agenda"],
+  ["blog", "The city after the last train", "Back to stories"],
+  ["inbox", /Saturday by the water/, "Back to inbox"],
+  ["music", "Daybreak", "Transit"],
+] as const) {
+  test(
+    id + " keeps both screens aligned through a quick return",
+    async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.goto("/examples/" + id);
+      if (id === "music") {
+        await page
+          .getByRole("button", { name: "Transit", exact: true })
+          .click();
+        await expect(
+          page.locator("main .wp-transition:has(.wp-views)"),
+        ).toHaveAttribute("data-state", "entered");
+      }
+      const button = (name: string | RegExp) =>
+        page.getByRole("button", { name, exact: true });
+      await button(open).focus();
+      const sample = (name: string | RegExp, time: number) =>
+        button(name).evaluate(async (element, ms) => {
+          (element as HTMLElement).click();
+          await new Promise(requestAnimationFrame);
+          const root = document.querySelector<HTMLElement>(
+            "main .wp-views[data-sliding]",
+          )!;
+          const leaving = root.querySelector<HTMLElement>(
+            ":scope > [data-leaving]",
+          )!;
+          const next = root.querySelector<HTMLElement>(":scope > [data-view]")!;
+          const tracks = [root, leaving, next].flatMap((el) =>
+            el.getAnimations(),
+          );
+          for (const track of tracks) {
+            track.pause();
+            track.currentTime = ms;
+          }
+          const origin = root.getBoundingClientRect();
+          return {
+            oldX: leaving.getBoundingClientRect().x - origin.x,
+            newX: next.getBoundingClientRect().x - origin.x,
+            height: origin.height,
+            width: origin.width,
+            inert:
+              leaving.inert && leaving.getAttribute("aria-hidden") === "true",
+            focus: leaving.contains(document.activeElement),
+          };
+        }, time);
+      const forward = await sample(open, 130);
+      expect(forward.inert).toBe(true);
+      expect(forward.focus).toBe(false);
+      expect(forward.oldX).toBeLessThan(0);
+      expect(forward.newX).toBeGreaterThan(0);
+      expect(forward.newX - forward.oldX).toBeGreaterThan(forward.width);
+      const reverse = await sample(back, 0);
+      expect(reverse.inert).toBe(true);
+      expect(Math.abs(reverse.oldX - forward.newX)).toBeLessThan(2);
+      expect(Math.abs(reverse.newX - forward.oldX)).toBeLessThan(2);
+      expect(Math.abs(reverse.height - forward.height)).toBeLessThan(2);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect(page.locator("main .wp-views > [data-leaving]")).toHaveCount(
+        0,
+      );
+      if (id === "blog" || id === "inbox")
+        await expect(button(open)).toBeFocused();
+      await button(open).click();
+      await expect(page.locator("main .wp-views > [data-leaving]")).toHaveCount(
+        0,
+      );
+      await expect(button(back)).toBeVisible();
+    },
+  );
+}
+
+test("the report cursor moves from its previous point and respects a change in motion preference", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/examples/analytics");
+  const plot = page.getByRole("group", {
+    name: "Inspect a delivery data point",
+  });
+  await plot.getByRole("button").first().focus();
+  const position = await plot.evaluate(async (root) => {
+    const cursor = root.querySelector("[data-reflow=cursor]")!;
+    const x = () => cursor.getBoundingClientRect().x;
+    const start = x();
+    root.querySelector("button")!.click();
+    await new Promise(requestAnimationFrame);
+    const [motion] = cursor.getAnimations();
+    motion.pause();
+    motion.currentTime = 0;
+    const first = x();
+    motion.currentTime = 80;
+    const middle = x();
+    motion.currentTime = 240;
+    const end = x();
+    motion.currentTime = 80;
+    return { start, first, middle, end };
+  });
+  expect(Math.abs(position.start - position.first)).toBeLessThan(1);
+  expect(position.middle).toBeLessThan(position.start);
+  expect(position.middle).toBeGreaterThan(position.end);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const cursor = plot.locator("[data-reflow=cursor]");
+  await expect
+    .poll(() => cursor.evaluate((el) => el.getAnimations().length))
+    .toBe(0);
+  await plot.getByRole("button").last().click();
+  expect(await cursor.evaluate((el) => el.getAnimations().length)).toBe(0);
+});
+
+test("the project dialog leaves through its entrance and returns focus", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/examples/portfolio");
+  const trigger = page.getByRole("button", { name: "View Common Frequency" });
+  await trigger.focus();
+  const endpoint = (button: typeof trigger, exit: boolean) =>
+    button.evaluate(async (el, exit) => {
+      (el as HTMLElement).click();
+      await new Promise(requestAnimationFrame);
+      const panel = document.querySelector<HTMLElement>(
+        "dialog[open] .wp-dialog-panel",
+      )!;
+      const [motion] = panel.getAnimations();
+      const frames = (motion.effect as KeyframeEffect).getKeyframes();
+      const edge = frames[exit ? frames.length - 1 : 0];
+      motion.finish();
+      return {
+        transform: edge.transform,
+        origin: edge.transformOrigin,
+        inert: panel.inert,
+      };
+    }, exit);
+  const enter = await endpoint(trigger, false);
+  expect(enter.inert).toBe(false);
+  expect(enter.transform).toContain("scale");
+  const close = page.getByRole("button", { name: "Close project" });
+  await expect(close).toBeFocused();
+  expect(await endpoint(close, true)).toEqual({ ...enter, inert: true });
+  await expect(trigger).toBeFocused();
+});
+
+test("moving a tile and undoing mid-flight preserves its position", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/examples/dashboard");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await button("Edit layout").click();
+  await expect(page.locator("main .wp-views")).not.toHaveAttribute(
+    "data-sliding",
+    "true",
+  );
+  await button("Agenda").click();
+  const step = (label: string, ms: number) =>
+    button(label).evaluate(async (el, ms) => {
+      const tile = document.querySelector<HTMLElement>("[data-reflow=agenda]")!;
+      const position = () => {
+        const { x, y } = tile.getBoundingClientRect();
+        const root = tile
+          .closest("[data-reflow-root]")!
+          .getBoundingClientRect();
+        return { x: x - root.x, y: y - root.y };
+      };
+      const before = position();
+      (el as HTMLElement).click();
+      await new Promise(requestAnimationFrame);
+      const animation = tile
+        .getAnimations()
+        .find((a) => (a.effect as KeyframeEffect).getKeyframes()[0].transform)!;
+      animation.pause();
+      animation.currentTime = ms;
+      return { before, after: position() };
+    }, ms);
+  const move = await step("Move later", 90);
+  expect(Math.abs(move.before.y - move.after.y)).toBeGreaterThan(5);
+  const undo = await step("Undo", 0);
+  expect(Math.abs(undo.after.y - move.after.y)).toBeLessThan(2);
+  expect(Math.abs(undo.after.x - move.after.x)).toBeLessThan(2);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect
+    .poll(() =>
+      page
+        .locator("[data-reflow=agenda]")
+        .evaluate((el) => el.getAnimations().length),
+    )
+    .toBe(0);
 });

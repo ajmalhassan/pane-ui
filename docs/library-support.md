@@ -12,16 +12,16 @@
 
 ## Public API conventions
 
-| Concern | Contract |
-| --- | --- |
+| Concern          | Contract                                                                                                                                                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Native semantics | Buttons are buttons, destinations are anchors, fields are native inputs, lists retain ul/li. Native attributes, form ownership and supported events are forwarded. State-critical ARIA attributes are component-owned. |
-| Refs | A ref points to the documented native root/control. Menu/Popover refs target their trigger; Checkbox/Switch refs target the input; RadioGroup targets the fieldset; ListItem targets the li. |
-| State | Controlled values are owned by the application. Defaults initialize uncontrolled state. Do not switch a mounted component between these modes. Dialog is controlled only. |
-| Events | Consumer handlers run before internal behavior; cancellation is supported where documented. Callbacks request a state change; they do not perform application navigation or network mutation. |
-| Forms | Native browser constraint validation is the default. There is no required form-validation library. Consumers can use a form library through native props and refs; no third-party adapter is certified yet. |
-| Visibility | `hidden` removes layout and interaction. Inactive PivotPanel additionally enforces hidden/inert; caller restrictions on an active panel remain intact. |
-| Styling | Import `@pane-ui/react/styles.css` once and wrap a subtree in Theme. No global reset. Consumer className and style are extension points. |
-| Motion | Reduced motion, interruption, reversal, unmount and stale-completion prevention are contractual. Visual regression review still matters for timing and spatial character. |
+| Refs             | A ref points to the documented native root/control. Menu/Popover refs target their trigger; Checkbox/Switch refs target the input; RadioGroup targets the fieldset; ListItem targets the li.                           |
+| State            | Controlled values are owned by the application. Defaults initialize uncontrolled state. Do not switch a mounted component between these modes. Dialog is controlled only.                                              |
+| Events           | Consumer handlers run before internal behavior; cancellation is supported where documented. Callbacks request a state change; they do not perform application navigation or network mutation.                          |
+| Forms            | Native browser constraint validation is the default. There is no required form-validation library. Consumers can use a form library through native props and refs; no third-party adapter is certified yet.            |
+| Visibility       | `hidden` removes layout and interaction. Inactive PivotPanel additionally enforces hidden/inert; caller restrictions on an active panel remain intact.                                                                 |
+| Styling          | Import `@pane-ui/react/styles.css` once and wrap a subtree in Theme. No global reset. Consumer className and style are extension points.                                                                               |
+| Motion           | Reduced motion, interruption, reversal, unmount and stale-completion prevention are contractual. Visual regression review still matters for timing and spatial character.                                              |
 
 Some native behavior differs by platform. Safari does not normally focus clicked buttons. Supply Dialog `finalFocusRef` when a pointer-opened dialog must return to a particular trigger. The fallback returns to the previously focused element, which may not be the clicked trigger. If deleting a row removes its trigger, select a surviving destination. Safari radio arrow navigation stops at the last enabled option; Chromium/Firefox wrap. We retain native radio behavior rather than substitute a custom keyboard model.
 
@@ -60,21 +60,22 @@ See [verification history](library-verification.md) for exact results and known 
 
 `npm run test:bundle` bundles retained consumer exports using pinned esbuild, minification, tree shaking, production mode and an ES2022 target. React/React DOM are external; Floating UI and its runtime dependencies are included when used. CSS is measured separately. Reports go to `quality-results/library-bundles.json`.
 
-| Consumer import | Minified bytes | Gzip bytes | Gzip budget |
-| --- | ---: | ---: | ---: |
-| Button | 3,311 | 1,357 | 1,375 |
-| Field, TextField, Checkbox, Select | 4,690 | 1,641 | 1,850 |
-| Transition, Stagger, TileSequence | 6,859 | 2,747 | 2,750 |
-| Board with artwork and navigation | 14,789 | 5,886 | 6,250 |
-| applyTileEdit, placeTiles, restoreTileLayout | 1,918 | 936 | 1,050 |
-| useSpatialNavigation | 2,262 | 1,207 | 1,350 |
-| Menu, Popover | 65,826 | 24,008 | 26,500 |
-| All JavaScript exports | 113,855 | 39,605 | 40,960 |
-| Core stylesheet | 26,820 | 5,858 | 6,400 |
-| Standalone motion stylesheet | 711 | 341 | 400 |
-| Tile board stylesheet | 5,869 | 1,775 | 1,800 |
+| Consumer import                              | Minified bytes | Gzip bytes | Gzip budget |
+| -------------------------------------------- | -------------: | ---------: | ----------: |
+| Button                                       |          3,311 |      1,357 |       1,375 |
+| Field, TextField, Checkbox, Select           |          4,690 |      1,641 |       1,850 |
+| Transition, Stagger, TileSequence            |          6,884 |      2,765 |       2,800 |
+| ViewTransition, Reflow                       |          4,611 |      2,209 |       2,300 |
+| Board with artwork and navigation            |         14,814 |      5,917 |       6,250 |
+| applyTileEdit, placeTiles, restoreTileLayout |          1,918 |        936 |       1,050 |
+| useSpatialNavigation                         |          2,262 |      1,207 |       1,350 |
+| Menu, Popover                                |         65,826 |     24,008 |      26,500 |
+| All JavaScript exports                       |        120,081 |     41,885 |      42,496 |
+| Core stylesheet                              |         28,927 |      6,419 |       6,450 |
+| Standalone motion stylesheet                 |            711 |        341 |         400 |
+| Tile board stylesheet                        |          5,935 |      1,806 |       1,850 |
 
-Measured with esbuild 0.28.2 on Node 24.21.0. The [budgets](../scripts/library-budgets.json) also cap raw minified bytes. Check the [consumer imports](../scripts/measure-library.mjs) before comparing numbers. The core stylesheet includes motion. Import the board stylesheet separately for board layouts. Review growth against the [decision log](example-decisions.md) before changing a limit. The motion import has just three gzip bytes of headroom.
+Measured with esbuild 0.28.2 on Node 24.21.0. The [budgets](../scripts/library-budgets.json) also cap raw minified bytes. Check the [consumer imports](../scripts/measure-library.mjs) before comparing numbers. The core stylesheet includes motion. Import the board stylesheet separately for board layouts. Review growth against the [decision log](example-decisions.md) before changing a limit. The views import uses the same slide implementation as Pivot. Measurements of separate imports overlap.
 
 ## Latest accessibility audit
 
@@ -94,7 +95,6 @@ Nested menus/floating surfaces, shadow-root focus management, virtualization, da
 ## Benchmark
 
 Use [Radix accessibility](https://www.radix-ui.com/primitives/docs/overview/accessibility) and [React Aria quality](https://react-aria.adobe.com/quality) as references for keyboard, focus and assistive-technology rigor. Matching their maturity requires independent accessibility review, real-device evidence, stable APIs and ongoing maintenance; a component count or green test suite alone cannot establish it.
-
 
 ### Shared-perspective tile motion (2026-09-16)
 

@@ -5,7 +5,7 @@ description: "Switch related views with a compound tab interface and preserved p
 
 # Pivot
 
-Switch related views with a compound tab interface and preserved panel state.
+Use Pivot for related views like [departures and saved trains](/examples/station) or [journal sections](/examples/blog). The panels slide in tab order and the selection line moves with them. Keep shared controls like search outside the panels so they stay still.
 
 import { ComponentPreview } from "@/components/docs/ComponentPreview";
 
@@ -16,12 +16,7 @@ import { ComponentPreview } from "@/components/docs/ComponentPreview";
 The example assumes [the stylesheet and a Theme](/docs/installation) are already present.
 
 ```tsx
-import {
-  Pivot,
-  PivotList,
-  PivotTrigger,
-  PivotPanel,
-} from "@pane-ui/react";
+import { Pivot, PivotList, PivotTrigger, PivotPanel } from "@pane-ui/react";
 
 <Pivot defaultValue="recent">
   <PivotList aria-label="Messages">
@@ -40,6 +35,7 @@ import {
 | `value`, `defaultValue`                  | `string`; optional                           | Controlled selection or initial uncontrolled selection.       |
 | `onValueChange`                          | `(value: string) => void`                    | Requests a selection change.                                  |
 | `activationMode`                         | `"automatic"` (default) or `"manual"`        | Whether arrow focus also selects.                             |
+| `duration`                               | `number` (420 ms)                            | Set to zero for immediate changes.                            |
 | `orientation`                            | `"horizontal"` (default) or `"vertical"`     | Sets navigation axis and tablist orientation.                 |
 | `dir`                                    | `"ltr"` (default) or `"rtl"`                 | Horizontal reading/navigation direction.                      |
 | `PivotTrigger.value`, `PivotPanel.value` | `string`; required                           | Matching identity, unique per tab/panel pair.                 |
@@ -51,4 +47,8 @@ Keep all compound parts inside the same Pivot. Name PivotList with `aria-label` 
 
 Arrow keys move among enabled tabs and wrap. Home/End select the endpoints; vertical mode uses Up/Down, horizontal mode Left/Right with RTL reversal. Automatic activation selects on arrow navigation. Manual mode moves focus first and uses Enter/Space to select.
 
-Inactive panels remain mounted but hidden/inert, preserving input state. An active panel still respects caller hidden/inert restrictions. Panels default to `tabIndex={0}`. State-critical roles, IDs and ARIA relationships are component-owned. A controlled owner must accept a requested selection by updating `value`.
+## Motion
+
+Keep one mounted panel per trigger. A later tab enters from the right in LTR, from the left in RTL and from below in vertical mode. Selecting the previous tab retraces that path, even while the slide is moving. A controlled Pivot waits for the owner to change `value`. Initial render, editing a form, searching within a panel and selecting the current tab cause no slide. Reduced motion, a hidden document or unavailable Web Animations settle immediately.
+
+A departing panel becomes inert and leaves the accessibility tree immediately. It stays painted through the final frame, then becomes hidden. Inactive panels remain mounted, preserving input state. An active panel still respects caller hidden/inert restrictions. Panels default to `tabIndex={0}`. State-critical roles, IDs and ARIA relationships are component-owned. A controlled owner must accept a requested selection by updating `value`.

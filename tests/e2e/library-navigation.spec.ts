@@ -173,7 +173,9 @@ test("discovery exit and return use staggered planes with one shared camera", as
     Element.prototype.animate = function (...args) {
       const animation = original.apply(this, args);
       if (this.matches(".wp-tile-sequence, .wp-tile-sequence-item")) {
-        animation.pause();
+        // A prepared entrance calls play() after two paint frames. Freeze its
+        // clock so that play() cannot advance the sample under CI load.
+        animation.playbackRate = 0;
         animation.currentTime = 160;
       }
       return animation;
@@ -187,6 +189,10 @@ test("discovery exit and return use staggered planes with one shared camera", as
   await source.click();
   await expect(group).toHaveAttribute("data-state", "exiting");
   const checkSurface = async () => {
+    await group.evaluate(async () => {
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+    });
     expect(
       await group.evaluate((el) => {
         // Ignore ordinary button feedback; inspect the parent and tile wrappers
@@ -247,7 +253,10 @@ test("discovery exit and return use staggered planes with one shared camera", as
       expect(camera[1]).toBeCloseTo(cameras[0][1], 1);
     }
     await group.evaluate((el) =>
-      el.getAnimations({ subtree: true }).forEach((a) => a.finish()),
+      el.getAnimations({ subtree: true }).forEach((a) => {
+        a.playbackRate = 1;
+        a.finish();
+      }),
     );
   };
   await checkSurface();

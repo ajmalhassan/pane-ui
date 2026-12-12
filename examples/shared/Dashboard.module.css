@@ -3,34 +3,14 @@
   color: #f8f5ff;
   color-scheme: dark;
   background: #14121d;
-  padding: clamp(12px, 4%, 44px);
+  padding: var(--wp-page-inset);
   overflow-wrap: anywhere;
   --wp-board-gap: 6px;
 }
 
 .header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px 20px;
-  margin-bottom: 20px;
-}
-
-.header p {
-  margin: 0 0 3px;
-  color: #d0bafe;
-  font-size: 0.75rem;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.header h2 {
-  margin: 0;
-  font-size: clamp(2rem, 8cqi, 4.5rem);
-  font-weight: 350;
-  letter-spacing: -0.055em;
-  line-height: 1;
+  margin-block-end: var(--wp-space-loose);
+  --wp-muted: #d0bafe;
 }
 
 .workspace {
@@ -46,8 +26,7 @@
 
 .tile {
   isolation: isolate;
-  --wp-board-label-size: 0.92rem;
-  --wp-tile-label-inset-inline: 9px;
+  --wp-tile-label-inset-inline: clamp(8px, 3cqi, 12px);
 }
 
 .tile[data-tile="agenda"] {
@@ -116,21 +95,20 @@
   justify-items: start;
   align-content: space-between;
   gap: 6px;
-  padding: 9px;
+  padding: var(--wp-tile-label-inset-inline);
   font-variant-numeric: tabular-nums;
 }
 
 .glyph {
-  font-size: 1.15rem;
-  line-height: 1;
+  width: clamp(18px, 5cqi, 28px);
   color: #faf4ff;
 }
 
 .metric {
   font-size: clamp(1rem, 3.5cqi, 2.2rem);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.03em;
+  font-weight: var(--wp-display-weight);
+  line-height: 1.12;
+  letter-spacing: var(--wp-display-spacing);
 }
 
 .tile[data-wide] .metric {
@@ -151,9 +129,7 @@
 }
 
 .panel h3 {
-  margin: 0 0 0.5em;
-  font-size: 1.3rem;
-  font-weight: 500;
+  margin: 0 0 var(--wp-space-normal);
 }
 
 .panel p {
@@ -191,43 +167,15 @@
 }
 
 .picker {
-  display: grid;
-  gap: 6px;
-  margin-block: 0.9rem;
-}
-
-.picker select,
-.picker textarea {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  padding: 10px;
-  color: inherit;
-  background: #14121d;
-  border: 1px solid #9889ac;
-  font: inherit;
-}
-
-.picker textarea {
-  resize: vertical;
-}
-
-.picker :focus-visible {
-  outline: 2px solid #f8ecff;
-  outline-offset: 3px;
+  margin-block: var(--wp-space-normal);
+  --wp-surface: #14121d;
+  --wp-border: #9889ac;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.actions button {
-  max-width: 100%;
-  white-space: normal;
-  min-height: 44px;
 }
 
 .actions button[aria-disabled="true"] {

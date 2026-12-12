@@ -53,7 +53,7 @@ The CSS is explicit and scoped to component classes. It does not reset your appl
 | `Pressable`    | Native button with press feedback                  | Native button props, default `type="button"`                                                                     |
 | `AppBar`       | Composable action strip                            | Children, native div props                                                                                       |
 | `AppBarAction` | Circular icon action with visible text             | `icon`, `label`, native button props                                                                             |
-| `Transition`   | Interruptible presence animation                   | `show`, `preset`, `direction`, `duration`, `onEntered`, `onExited`, native div props                             |
+| `Transition`   | Interruptible presence animation                   | `show`, `appear`, `preset`, `direction`, `duration`, `onEntered`, `onExited`, native div props                   |
 | `Stagger`      | Cascading entrance of direct children              | `show`, `interval`, native div props                                                                             |
 
 All components forward their native element ref. Appearance props are `size="small|wide|large|hero"` and `accent="accent|subtle|strong"`. Theme accents name colors; tile accents name semantic surface treatments.
@@ -74,11 +74,11 @@ All components forward their native element ref. Appearance props are `size="sma
 
 Presets: `turnstile` rotates around the leading edge; `slide` moves horizontally; `continuum` combines translation and scale; `fade` changes opacity. These are web interpretations, not claims of frame-exact historical reproduction. Continuum does not perform shared-element morphing.
 
-- Initial `show={true}` is readable without an entrance or callback. Change `show` to animate.
+- Initial `show={true}` is readable without an entrance or callback. Enable `appear` for an entrance on mount, or change `show` to animate.
 - Exiting content remains painted but becomes inert and hidden from assistive technology immediately. Children unmount after exit; the wrapper remains with `data-state="exited"`.
 - Reversing a transition starts from the displayed frame. Obsolete completion callbacks are ignored.
 - Changing the OS reduced-motion preference cancels an active run and settles it. Zero duration or missing Web Animations support settles immediately too.
-- Callbacks signal completion of a run, not initial mounting. They are the right place to coordinate the next surface. You own route changes and focus restoration.
+- Callbacks signal completion of a run, including an opted-in entrance. They are the right place to coordinate the next surface. You own route changes and focus restoration.
 - Use `data-state` (`entering`, `entered`, `exiting`, `exited`) for inspection. Do not use fixed timeouts to coordinate components.
 - `Stagger` caps the cumulative entrance delay at 240ms. Hiding is immediate and keeps children mounted under a native hidden/inert wrapper. It is not an exit coordinator.
 
@@ -102,6 +102,10 @@ Scoped light/dark/system modes can coexist. The default font stack uses installe
 
 The public API can change before 1.0. This alpha includes native form controls, Dialog/AlertDialog, Menu/Popover and structural lists. It does not include a router, shared-element navigation, nested menus, complex comboboxes or date/time pickers. The original portfolio still owns its Next-specific navigation. The package is published as `@pane-ui/react` under MIT. Manual assistive-technology and physical-device checks remain open before a stable release; see the repository’s `docs/library-support.md`. Nothing in this repository claims affiliation with Microsoft.
 
+## Replacing screens and moving items
+
+Use `ViewTransition` around a changing region with a stable string `viewKey` and `direction="forward"` or `"backward"` on return. Keep shared controls outside. The previous screen stays mounted and inert for the slide, so use distinct IDs and refs and manage focus on arrival and return. Use `Reflow` around a collection and mark moving elements with stable, unique `data-reflow` values. Re-render the wrapper with the new layout. Both forward native div props and refs and accept `duration` in milliseconds (420 and 240 respectively). Zero and reduced motion settle immediately.
+
 ## Pivot: related views
 
 ```tsx
@@ -119,7 +123,7 @@ import { Pivot, PivotList, PivotTrigger, PivotPanel } from "@pane-ui/react";
 
 Pivot accepts `value`, `defaultValue`, `onValueChange`, `activationMode="automatic|manual"`, `orientation="horizontal|vertical"`, `dir="ltr|rtl"`, and native div props/ref. Triggers use native button props plus `value`; panels use div props plus `value`. Values must be unique per instance. Supply a label on PivotList. Specify `defaultValue` explicitly when triggers are wrapped in custom components so the server can render the intended selection.
 
-Arrow keys move through enabled triggers, with Home/End for the endpoints. Manual activation waits for Enter/Space. A controlled owner decides whether to accept a requested selection. Inactive panels remain mounted but hidden/inert, preserving local state. Nested instances use separate identities and focus scopes.
+Arrow keys move through enabled triggers, with Home/End for the endpoints. Manual activation waits for Enter/Space. A controlled owner decides whether to accept a requested selection. Panels slide in tab order on a selection change. The selection line and height follow the same timing. The default `duration` is 420 ms. Zero or reduced motion makes selection immediate. The outgoing panel is inert and hidden from assistive technology during travel. Inactive panels remain mounted and hidden after settling, preserving local state. Nested instances use separate identities and focus scopes.
 
 ## Panorama: a wider canvas
 
@@ -342,6 +346,8 @@ Panels have a brief 140ms entrance, disabled under reduced motion, and immediate
 
 List renders a native `ul`, with an explicit list role to preserve semantics when bullets are removed. Place ListItem directly inside it; SectionHeader belongs outside the list, associated through `aria-labelledby` if needed. ListItem always renders a native `li`. Its primary region is static by default; `action={{type:'link',href,props}}` creates a native anchor, while `action={{type:'button',props}}` creates a native button (default type button). Link navigation, modified clicks, native disabled behavior and supplied events remain browser-owned. Ref/ordinary attributes target the ul/li; action props target the primary link/button.
 
+Use `ListItem`’s `action.props.ref` to restore focus to the primary button or link. The outer ref points to the list item.
+
 Title, description, meta and leading slots compose row content. Keep these slots noninteractive when the primary region is a link/button; put menus and other controls in `actions`, which renders as a separate sibling region. This avoids nested buttons and accidental row activation. Thumbnail images should have empty alt text when decorative/redundant or meaningful alt text if they convey additional information. Supply a concise action aria-label through action props when the entire row's text would be too verbose. Leading slots default to 64px, reducing to 48px on narrow screens; text wraps rather than truncating.
 
 `animate` is opt-in and reuses the shared stagger keyframes on direct list items, with 30ms spacing capped at 240ms. It runs when rows mount, not on every data update; stable React keys preserve identity. Reduced motion removes the animation. No virtualization, selection model, sorting, filtering or live announcement policy is built into these structural components.
@@ -356,10 +362,16 @@ The repository [support and quality contract](../../docs/library-support.md) rec
 
 MIT © 2026 Ajmal Hassan. See [LICENSE](./LICENSE).
 
+## Screen layout in the local build
+
+Import `@pane-ui/react/styles.css` once. Inside `Theme`, start with `<Stack inset width="app" gap="loose">` and a `<PageHeader heading="inbox" />`. Set `level={2}` inside a page that already has an h1. Choose `Text` variants for captions, leads, titles and metrics. Use `<Text as="p">` for paragraphs. For long articles, switch to `width="reading"`.
+
+The heading inherits `--wp-font` and uses `--wp-display-weight` and `--wp-display-spacing`. The `themeDefaults` field in `@pane-ui/react/api.json` lists the base CSS values for tooling. No font files are bundled. See the [screen recipe](https://github.com/ajmalhassan/pane-ui/blob/main/content/docs/typography.mdx).
+
 ## Tile boards in the local build
 
 Import `@pane-ui/react/styles.css` and `@pane-ui/react/tiles.css` once. Use `TileBoard` for a named grid of independently sized groups, `BoardLink` for destinations and `BoardButton` for actions. Compose `TileMosaic` and `FlipArtwork` inside `TileMotion` for pausable artwork. `useTileNavigation` coordinates TileBoard and Transition while the application owns its URL.
 
-The repository includes fifteen [runnable examples](https://github.com/ajmalhassan/pane-ui/tree/main/examples). Build the local tarball for these APIs until the next alpha is published.
+The repository includes sixteen [runnable examples](https://github.com/ajmalhassan/pane-ui/tree/main/examples). Build the local tarball for these APIs until the next alpha is published.
 
 For related controls use `navigation="spatial"` on a named board. Build an editable layout with `placeTiles`, `applyTileEdit` and `restoreTileLayout`. Read `@pane-ui/react/api.json` for the public exports and their types. The manifest is a separate tooling asset. It adds no JavaScript to application bundles.

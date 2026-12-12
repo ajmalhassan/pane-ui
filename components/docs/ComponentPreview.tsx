@@ -3,6 +3,9 @@
 import { useId, useRef, useState } from "react";
 import {
   Theme,
+  PageHeader,
+  Text,
+  Stack,
   Tile,
   TileLink,
   TileGrid,
@@ -66,6 +69,7 @@ function PlusIcon() {
 
 export const previewNames = [
   "theme",
+  "typography",
   "tiles",
   "reveal-tile",
   "live-tile",
@@ -124,6 +128,31 @@ function PreviewContent({ name }: { name: PreviewName }) {
   );
 
   switch (name) {
+    case "typography":
+      return (
+        <Stack gap="loose">
+          <PageHeader
+            level={2}
+            size={enabled ? "compact" : "hero"}
+            heading="reading room"
+            context="City library"
+            actions={
+              <Button
+                aria-pressed={enabled}
+                onClick={() => setEnabled(!enabled)}
+              >
+                Compact title
+              </Button>
+            }
+          />
+          <Stack gap="tight">
+            <Text variant="metric">12</Text>
+            <Text as="p" variant="caption">
+              books on hold
+            </Text>
+          </Stack>
+        </Stack>
+      );
     case "theme":
       return stack(
         <>

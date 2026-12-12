@@ -1,3 +1,13 @@
+export { ViewTransition, type ViewTransitionProps } from "./ViewTransition.js";
+export { Reflow, type ReflowProps } from "./Reflow.js";
+export {
+  PageHeader,
+  Stack,
+  Text,
+  type PageHeaderProps,
+  type StackProps,
+  type TextProps,
+} from "./Typography.js";
 export { Theme, type ThemeProps } from "./Theme.js";
 export { Pressable, type PressableProps } from "./Pressable.js";
 export {

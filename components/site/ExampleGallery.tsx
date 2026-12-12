@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { catalog, exampleIds, type ExampleId } from "@/examples/shared/catalog";
+import { Coast } from "@/examples/shared/StationExample";
 import { Landscape } from "@/examples/shared/PackExample";
 import { ExampleArt } from "@/examples/shared/start/ExampleArt";
 import styles from "./site.module.css";
@@ -12,6 +13,7 @@ const category: Record<ExampleId, string> = {
   dashboard: "Dashboards",
   home: "Dashboards",
   analytics: "Dashboards",
+  station: "Productivity",
   departures: "Dashboards",
   portfolio: "Publishing",
   blog: "Publishing",
@@ -64,9 +66,7 @@ export function ExampleGallery() {
             <div aria-hidden="true">
               <Preview id={id} />
             </div>
-            <span className={styles.eyebrow}>
-              {catalog[id].name.toUpperCase()}
-            </span>
+            <span className={styles.eyebrow}>{catalog[id].name}</span>
             <h2>{catalog[id].title}</h2>
             <p>{catalog[id].description}</p>
             <span className={styles.cardArrow} aria-hidden="true">
@@ -84,6 +84,12 @@ function Preview({ id }: { id: ExampleId }) {
       return (
         <div className={styles.artPreview}>
           <ExampleArt id={id} />
+        </div>
+      );
+    case "station":
+      return (
+        <div className={styles.artPreview}>
+          <Coast />
         </div>
       );
     case "settings":

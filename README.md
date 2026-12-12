@@ -1,10 +1,10 @@
 # Pane UI
 
-A React component library inspired by Windows Phone: bold typography, living tiles, and purposeful transitions.
+A React component library inspired by Windows Phone: light, spacious typography, living tiles, and purposeful transitions.
 
 **Public alpha.** Install `@pane-ui/react@alpha` from npm. Licensed under MIT; APIs may change before 1.0. See the support documentation for verified coverage and remaining manual checks.
 
-For the new board, editing and spatial navigation APIs, use the [local build](examples/vite/README.md#outside-this-checkout) until the next release. See the [15 examples](examples/README.md) and [build guide for coding agents](skills/pane-ui/SKILL.md).
+For the new typography, board, editing and spatial navigation APIs, use the [local build](examples/vite/README.md#outside-this-checkout) until the next release. See the [16 examples](examples/README.md) and [build guide for coding agents](skills/pane-ui/SKILL.md).
 
 ## Run the project site
 
@@ -29,6 +29,7 @@ Open [the project homepage](http://localhost:3000). The site includes:
 | `/examples/blog`       | Field Notes · Search the journal, open a story and save it for later                          |
 | `/examples/portfolio`  | Studio Nila · Read a design brief and return to the selected project                          |
 | `/examples/analytics`  | Delivery analytics · Compare periods and inspect the underlying data table                    |
+| `/examples/station`    | Coast Rail · Change stations and save departures on this device                               |
 | `/examples/departures` | Departures · Filter flights, simulate a failed update and retry                               |
 | `/examples/music`      | Nearfield · Browse records and play a synthesized preview                                     |
 | `/examples/shop`       | Counterform · Adjust basket quantities and complete a simulated order                         |
@@ -37,7 +38,7 @@ Open [the project homepage](http://localhost:3000). The site includes:
 | `/examples/beats`      | A playable Web Audio step sequencer                                                           |
 | `/examples/pack`       | Illustrated packing lists with undo                                                           |
 | `/examples/focus`      | A countdown timer with a session history                                                      |
-| `/api.json`            | Generated API manifest with exports, signatures and types                                     |
+| `/api.json`            | Generated API manifest with theme defaults, exports and types                                 |
 | `/agent.md`            | A coding guide for building boards and editors from the public API                            |
 | `/llms.txt`            | Index of example source and setup guides                                                      |
 | `/examples/settings`   | Settings form with validation, theme preview, save and reset                                  |
@@ -61,7 +62,7 @@ Open [the production preview](http://localhost:3101). The `postbuild` script ind
 
 ### Plain React examples
 
-The [Vite starter](examples/vite/README.md) runs all fifteen examples without Next.js. After the root install:
+The [Vite starter](examples/vite/README.md) runs all sixteen examples without Next.js. After the root install:
 
 ```sh
 npm run build:library
@@ -114,6 +115,7 @@ Read the [component API](packages/react/README.md), [design direction](docs/libr
 ## Included
 
 - Scoped light, dark, and system themes with five accents.
+- [PageHeader, Stack and Text](content/docs/typography.mdx) in the local build. Import `@pane-ui/react/styles.css` once. The shared `--wp-font` stack prefers Segoe UI, then Helvetica Neue, Arial and sans-serif.
 - TileBoard, BoardButton, BoardLink, spatial keyboard navigation and controlled tile editing in the local build.
 - Tile, TileLink, RevealTile, LiveTile, and container-based TileGrid.
 - Native Pressable with contact-point tilt; Button and labeled IconButton with loading states.
