@@ -53,3 +53,64 @@ Checkbox and Switch do not need a Field wrapper. They forward native attributes/
 RadioGroup supplies a fieldset/legend and native radios. Tab and arrow handling follows the browser, including disabled-option skipping. Safari stops at the last enabled radio; Chromium/Firefox wrap. Do not substitute a custom tablist model for native radio behavior.
 
 A consumer RadioGroup fieldset `onChange` runs first; preventing it cancels `onValueChange`. Uncontrolled controls participate in native reset. Reset controlled state explicitly in the owning form. Keep option labels presentational and put explanatory text in description.
+
+## React Hook Form
+
+Use `register` for native fields. Use `Controller` to connect the controlled group. `ref` stays on the fieldset. The [local build](/docs/installation#build-locally-optional) adds `inputRef` for focusing the selected enabled radio or the first available option. A disabled group has no focus target. The native inputs describe the group hint and error as well as their own hints.
+
+```tsx
+"use client";
+import { Controller, useForm } from "react-hook-form";
+import { Button, RadioGroup } from "@pane-ui/react";
+
+export function Delivery({
+  save,
+}: {
+  save: (slot: string) => Promise<boolean>;
+}) {
+  const { control, handleSubmit, setError, formState } = useForm({
+    defaultValues: { slot: "" },
+  });
+  return (
+    <form
+      noValidate
+      onSubmit={handleSubmit(async ({ slot }) => {
+        if (!(await save(slot))) {
+          setError(
+            "slot",
+            { message: "Choose another time." },
+            { shouldFocus: true },
+          );
+        }
+      })}
+    >
+      <Controller
+        name="slot"
+        control={control}
+        rules={{ required: "Choose a time." }}
+        render={({ field, fieldState }) => (
+          <RadioGroup
+            name={field.name}
+            label="Delivery"
+            required
+            inputRef={field.ref}
+            value={field.value}
+            onValueChange={field.onChange}
+            onBlur={field.onBlur}
+            error={fieldState.error?.message}
+            options={[
+              { value: "am", label: "Morning" },
+              { value: "pm", label: "Afternoon" },
+            ]}
+          />
+        )}
+      />
+      <Button type="submit" loading={formState.isSubmitting}>
+        Save
+      </Button>
+    </form>
+  );
+}
+```
+
+React Hook Form is an optional application dependency. See [Plum Market](https://github.com/ajmalhassan/pane-ui/tree/main/examples/next) for server validation with Zod and retry after a stock change.

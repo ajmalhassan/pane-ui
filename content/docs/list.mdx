@@ -68,3 +68,7 @@ The primary action reserves 11rem when sharing a row. If the secondary controls 
 EmptyState is a named section, not a live region. Distinguish first-use emptiness from zero filter results and offer an appropriate next action. Filtering, selection, virtualization and result announcements are application-owned. If a mutation removes the focused row, restore focus to a surviving control such as search.
 
 Use `ListItem`’s `action.props.ref` to restore focus to the primary button or link. The outer ref points to the list item.
+
+## Receipt rows
+
+In the local build, set `density="compact"` on List for order lines. Titles use regular body weight and totals use tabular numerals. The primary target retains its 64px minimum height. Omit density for the default display titles. Use a [router renderer](/docs/buttons#link-to-a-route) in the action for receipt links.

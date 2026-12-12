@@ -12,10 +12,15 @@ export function GET() {
       "- [Coding agent guide](" + siteUrl + "/agent.md)",
       "- [Editable layouts](" + siteUrl + "/docs/tile-editor)",
       "- [Setup](" + siteUrl + "/docs/installation)",
+      "- [TileHub and Metro screen design](" + siteUrl + "/docs/tile-hub)",
       "- [Tiles and boards](" + siteUrl + "/docs/tiles)",
       "- [Screen changes and layout motion](" + siteUrl + "/docs/transition)",
+      "- [QuantityStepper and sibling actions](" +
+        siteUrl +
+        "/docs/buttons#quantitystepper)",
       "- [Tile transitions](" + siteUrl + "/docs/tile-sequence)",
       "- [Accessibility](" + siteUrl + "/docs/accessibility-support)",
+      "- [Next.js App Router storefront, forms and server actions](https://github.com/ajmalhassan/pane-ui/tree/main/examples/next)",
       "## Runnable examples with complete source",
       ...exampleIds.map(
         (id) =>

@@ -73,3 +73,9 @@ The package exports TypeScript prop types alongside components. Import a type wi
 ## When something looks wrong
 
 If controls are unstyled, check that the stylesheet is imported and the subtree has a Theme. If package exports cannot resolve, rebuild the library before packing and install the new archive. A changed source checkout does not update a tarball already installed in another app. See [support requirements](/docs/accessibility-support) for modern browser APIs.
+
+## Next.js App Router
+
+Try [Plum Market](https://github.com/ajmalhassan/pane-ui/tree/main/examples/next) with `npm run example:next` in the checkout. The command creates a fresh Next.js project from the example, installs the packed library and serves a production build on port 4197. The catalogue and product routes render on the server. The cart loads browser storage after hydration.
+
+Keep the store in the persistent layout. Inside a client component, pass [Link to Pane controls](/docs/buttons#link-to-a-route). Key a visible [Transition](/docs/transition) by pathname and set `appear` only after a route change. Changing the query, quantities or a field should leave the screen mounted. Restore the original link inside the selected panel when returning to a filtered catalogue. Check where the router put focus before moving it.

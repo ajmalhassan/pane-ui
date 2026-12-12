@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { catalog, exampleIds, type ExampleId } from "@/examples/shared/catalog";
+import { Scene } from "@/examples/shared/airwaves/Scene";
 import { Poster } from "@/examples/shared/festival/Poster";
 import { Coast } from "@/examples/shared/StationExample";
 import { Landscape } from "@/examples/shared/PackExample";
@@ -14,6 +15,7 @@ const category: Record<ExampleId, string> = {
   dashboard: "Dashboards",
   home: "Dashboards",
   analytics: "Dashboards",
+  airwaves: "Music",
   festival: "Productivity",
   station: "Productivity",
   departures: "Dashboards",
@@ -86,6 +88,12 @@ function Preview({ id }: { id: ExampleId }) {
       return (
         <div className={styles.artPreview}>
           <ExampleArt id={id} />
+        </div>
+      );
+    case "airwaves":
+      return (
+        <div className={styles.artPreview}>
+          <Scene station="coast" />
         </div>
       );
     case "festival":

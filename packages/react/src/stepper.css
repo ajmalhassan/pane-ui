@@ -1,0 +1,101 @@
+.wp-stepper,
+.wp-stepper-range {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  color: inherit;
+  vertical-align: middle;
+}
+.wp-stepper {
+  flex-wrap: wrap;
+  justify-content: end;
+  font-variant-numeric: tabular-nums;
+}
+.wp-stepper-range {
+  overflow: clip;
+  max-inline-size: 100%;
+}
+.wp-stepper[data-collapsed] .wp-stepper-range {
+  visibility: hidden;
+  max-inline-size: 0;
+  opacity: 0;
+  transform: translateX(12px);
+}
+.wp-stepper[hidden] {
+  display: none;
+}
+.wp-stepper .wp-button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  color: inherit;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.wp-stepper .wp-button::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.wp-stepper .wp-button svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.wp-stepper .wp-button[data-expanded-label] {
+  width: auto;
+  height: auto;
+  padding: 0.5rem 1rem;
+  border-radius: 0;
+  border: 2px solid currentColor;
+}
+.wp-stepper .wp-button[data-expanded-label]::before {
+  display: none;
+}
+.wp-stepper .wp-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.wp-stepper .wp-button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+.wp-stepper-value {
+  min-width: 1.35em;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.wp-stepper-value span {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wp-stepper-range {
+    transition:
+      transform 180ms ease-out,
+      opacity 150ms ease,
+      visibility 180ms;
+  }
+  .wp-stepper[data-collapsed]:not(:has([data-expanded-label]))
+    .wp-stepper-range {
+    transition:
+      max-inline-size 0s 175ms,
+      opacity 150ms ease,
+      transform 180ms ease-in,
+      visibility 180ms;
+  }
+  .wp-stepper-value span {
+    animation: wp-count-in 160ms ease-out;
+  }
+}
+
+@keyframes wp-count-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.28em);
+  }
+}

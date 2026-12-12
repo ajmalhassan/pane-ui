@@ -1,19 +1,22 @@
 # Pane UI examples
 
-[Run the Vite starter](vite/README.md) with Node 24 and React 19. All seventeen examples use the local build of `@pane-ui/react`. Start from the matching source revision when copying a recipe. The board and typography APIs require this build.
+[Plum Market](next/README.md) is a standalone Next.js App Router storefront. Run `npm run example:next` from the root to try server rendering, checkout and order recovery against a fresh package tarball.
+
+[Run the Vite starter](vite/README.md) with Node 24 and React 19. All eighteen examples use the local build of `@pane-ui/react`. Start from the matching source revision when copying a recipe. The board and typography APIs require this build.
 
 | Example            | Source                                            | Try this                                                                   | Components worth studying                                         |
 | ------------------ | ------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Airwaves           | [AirwavesExample](shared/AirwavesExample.tsx)     | Play a station, adjust the mix, save it and set a sleep timer              | TileHub, Split, useTileActivity, Slider, Dialog                   |
 | Smart home         | [HomeExample](shared/HomeExample.tsx)             | Change a scene and inspect individual devices                              | TileBoard, BoardButton, Dialog                                    |
 | Personal dashboard | [DashboardExample](shared/DashboardExample.tsx)   | Move, resize and pin tiles, undo an edit and save locally                  | applyTileEdit, placeTiles, restoreTileLayout                      |
 | Field Notes        | [BlogExample](shared/BlogExample.tsx)             | Search the journal, open a story and save it for later                     | TextField, EmptyState, BackButton                                 |
 | Studio Nila        | [PortfolioExample](shared/PortfolioExample.tsx)   | Read a design brief, then close it and return to the project               | Pressable, Dialog                                                 |
 | Delivery analytics | [AnalyticsExample](shared/AnalyticsExample.tsx)   | Compare periods and inspect the underlying data table                      | Theme, Button, native SVG and table                               |
-| Afterimage         | [FestivalExample](shared/FestivalExample.tsx)     | Save overlapping screenings and return to a poster after resolving a clash | BoardLink, Pivot, ViewTransition, ListItem                        |
+| Afterimage         | [FestivalExample](shared/FestivalExample.tsx)     | Save overlapping screenings and return to a poster after resolving a clash | TileCollection, ContentTile, BoardLink, Pivot, ViewTransition     |
 | Coast Rail         | [StationExample](shared/StationExample.tsx)       | Switch stations, save a departure and reload the timetable                 | PageHeader, Stack, Text, Pivot, Field, Select                     |
 | Departures         | [DeparturesExample](shared/DeparturesExample.tsx) | Filter flights, simulate a failed update and retry                         | LiveTile, useTileActivity                                         |
 | Nearfield          | [MusicExample](shared/MusicExample.tsx)           | Browse records and play a synthesized preview                              | Transition, Progress, BackButton                                  |
-| Counterform        | [ShopExample](shared/ShopExample.tsx)             | Adjust basket quantities and complete a simulated order                    | Dialog, Select, IconButton                                        |
+| Counterform        | [ShopExample](shared/ShopExample.tsx)             | Adjust basket quantities and complete a simulated order                    | TileCollection, ContentTile, QuantityStepper, Dialog              |
 | Field Atlas        | [ProjectsExample](shared/ProjectsExample.tsx)     | Create a task, change its stage and undo                                   | List, Field, Select, Progress                                     |
 | Pocket Beats       | [BeatExample](shared/BeatExample.tsx)             | Change a pad with Space while a loop plays                                 | BoardButton, TileBoard, Slider                                    |
 | Weekend planner    | [PackExample](shared/PackExample.tsx)             | Pack a bag, remove an item and undo                                        | Artwork, Checkbox, Progress, Field                                |

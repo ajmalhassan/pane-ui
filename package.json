@@ -13,7 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:a11y": "playwright test tests/e2e/site-accessibility.spec.ts tests/e2e/library*.spec.ts tests/e2e/start.spec.ts tests/e2e/start-reflow.spec.ts tests/e2e/start-examples.spec.ts tests/e2e/project-site.spec.ts tests/e2e/phone.spec.ts",
+    "test:a11y": "playwright test tests/e2e/site-accessibility.spec.ts tests/e2e/library*.spec.ts tests/e2e/start.spec.ts tests/e2e/start-reflow.spec.ts tests/e2e/start-examples.spec.ts tests/e2e/start-airwaves.spec.ts tests/e2e/project-site.spec.ts tests/e2e/phone.spec.ts",
     "test:a11y:legacy": "playwright test tests/e2e/accessibility.spec.ts",
     "test:e2e": "playwright test tests/e2e/portfolio.spec.ts",
     "test:watch": "vitest",
@@ -31,7 +31,9 @@
     "test:bundle": "npm run build:library && node scripts/measure-library.mjs",
     "postbuild": "node scripts/index-docs.mjs",
     "test:starter": "playwright test --config playwright.starter.config.ts",
-    "test:site:browser": "playwright test tests/e2e/project-site.spec.ts tests/e2e/start.spec.ts tests/e2e/start-reflow.spec.ts tests/e2e/start-examples.spec.ts tests/e2e/phone.spec.ts tests/e2e/seo.spec.ts"
+    "test:site:browser": "playwright test tests/e2e/project-site.spec.ts tests/e2e/start.spec.ts tests/e2e/start-reflow.spec.ts tests/e2e/start-examples.spec.ts tests/e2e/start-airwaves.spec.ts tests/e2e/phone.spec.ts tests/e2e/seo.spec.ts",
+    "example:next": "npm run build:library && node scripts/next-consumer.mjs",
+    "test:next": "playwright test --config playwright.next.config.ts"
   },
   "dependencies": {
     "@pane-ui/react": "file:packages/react",

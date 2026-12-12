@@ -6,6 +6,7 @@ import {
   type ReactNode,
   type ComponentPropsWithoutRef,
 } from "react";
+import type { LinkComponent } from "./ButtonLink.js";
 import { useSpatialNavigation } from "./useSpatialNavigation.js";
 import { TileSequence, type TileSequenceProps } from "./TileSequence.js";
 
@@ -26,6 +27,10 @@ export interface TileBoardProps
   /** Independent maps share the same perspective and animation order. */
   groups: readonly TileBoardGroup[];
   show?: boolean;
+  /** Let text-heavy boards flow in one column below 16rem of available space. */
+  linearize?: boolean;
+  /** Join adjacent maps with the same gutter as neighboring tiles. */
+  joined?: boolean;
   /** @default auto */
   captions?: "auto" | "always" | "never";
   /** Container widths of 540, 810 (default) or 1080 pixels.
@@ -137,6 +142,8 @@ export const TileBoard = forwardRef<HTMLDivElement, TileBoardProps>(
     {
       groups,
       show = true,
+      linearize = false,
+      joined,
       className = "",
       style,
       captions = "auto",
@@ -164,9 +171,11 @@ export const TileBoard = forwardRef<HTMLDivElement, TileBoardProps>(
           items={board.items}
           className={`wp-board ${className}`}
           style={{ ...board.style, ...style }}
+          data-joined={joined || undefined}
           data-groups={groups.length}
           data-captions={captions}
           data-stack={stackAt}
+          data-linearize={linearize || undefined}
           renderItems={(tiles) =>
             board.maps.map(({ label, labelId, first, last, style }, i) => (
               <div className="wp-board-group" key={i} style={style}>
@@ -191,6 +200,12 @@ interface BoardFace {
   iconOnly?: boolean;
   /** Compact visual count. Describe its meaning with aria-describedby or aria-label. */
   badge?: number | string;
+  /** Short visible context such as price or time. Include it in the accessible name. */
+  context?: ReactNode;
+  /** Change to reveal a new body while keeping the destination and focus stable. */
+  updateKey?: string | number;
+  /** Shade photography behind the label or center a single glyph above it. */
+  treatment?: "poster" | "glyph";
   artwork?: ReactNode;
   children?: ReactNode;
   bodyClassName?: string;
@@ -200,6 +215,8 @@ export interface BoardLinkProps
   extends BoardFace,
     ComponentPropsWithoutRef<"a"> {
   href: string;
+  /** Optional router component forwarding props to a single anchor. */
+  as?: LinkComponent;
 }
 export interface BoardButtonProps
   extends BoardFace,
@@ -209,7 +226,10 @@ function face({
   label,
   iconOnly,
   badge,
+  context,
+  updateKey,
   artwork,
+  treatment,
   children,
   bodyClassName = "",
   labelClassName = "",
@@ -220,6 +240,7 @@ function face({
     "aria-label": label,
     ...props,
     className: `wp-board-tile ${className}`,
+    "data-treatment": treatment,
     "data-icon-only": iconOnly || undefined,
     children: (
       <>
@@ -228,8 +249,15 @@ function face({
             {artwork}
           </span>
         )}
+        {context != null && <span className="wp-board-context">{context}</span>}
         {children != null && (
-          <span className={`wp-board-body ${bodyClassName}`}>{children}</span>
+          <span
+            key={updateKey}
+            data-update={updateKey != null || undefined}
+            className={`wp-board-body ${bodyClassName}`}
+          >
+            {children}
+          </span>
         )}
         {badge != null && (
           <span className="wp-board-badge" aria-hidden="true">
@@ -244,8 +272,8 @@ function face({
   };
 }
 export const BoardLink = forwardRef<HTMLAnchorElement, BoardLinkProps>(
-  function BoardLink({ href, ...props }, ref) {
-    return <a ref={ref} href={href} {...face(props)} />;
+  function BoardLink({ href, as: Link = "a", ...props }, ref) {
+    return <Link ref={ref} href={href} {...face(props)} />;
   },
 );
 export const BoardButton = forwardRef<HTMLButtonElement, BoardButtonProps>(

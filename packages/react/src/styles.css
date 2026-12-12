@@ -7,13 +7,14 @@
 @import "./fields.css";
 @import "./progress-dots.css";
 @import "./commands.css";
+@import "./stepper.css";
 @import "./motion.css";
 @import "./pivot.css";
 @import "./panorama.css";
 @import "./tile-sequence.css";
 
 /* Every token belongs to a theme subtree. Importing this file does not reset the page. */
-.wp-theme {
+:where(.wp-theme) {
   --wp-background: #101114;
   --wp-error-text: #ff9d9d;
   --wp-foreground: #f7f7f8;
@@ -39,24 +40,24 @@
   font-family: var(--wp-font);
   line-height: 1.4;
 }
-.wp-theme[data-accent="violet"] {
+:where(.wp-theme[data-accent="violet"]) {
   --wp-accent-text: #bd9aff;
   --wp-accent: #6138b1;
 }
-.wp-theme[data-accent="magenta"] {
+:where(.wp-theme[data-accent="magenta"]) {
   --wp-accent-text: #ff8dcc;
   --wp-accent: #a90068;
 }
-.wp-theme[data-accent="orange"] {
+:where(.wp-theme[data-accent="orange"]) {
   --wp-accent-text: #ffad7a;
   --wp-accent: #a84400;
 }
-.wp-theme[data-accent="green"] {
+:where(.wp-theme[data-accent="green"]) {
   --wp-accent-text: #63dba3;
   --wp-accent: #087546;
 }
 
-.wp-theme[data-mode="light"] {
+:where(.wp-theme[data-mode="light"]) {
   --wp-background: #fafafa;
   --wp-error-text: #9c1424;
   --wp-accent-text: var(--wp-accent);
@@ -67,7 +68,7 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
-  .wp-theme[data-mode="system"] {
+  :where(.wp-theme[data-mode="system"]) {
     --wp-background: #fafafa;
     --wp-error-text: #9c1424;
     --wp-accent-text: var(--wp-accent);

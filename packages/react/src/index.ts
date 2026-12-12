@@ -2,6 +2,8 @@ export { ViewTransition, type ViewTransitionProps } from "./ViewTransition.js";
 export { Reflow, type ReflowProps } from "./Reflow.js";
 export {
   PageHeader,
+  Split,
+  type SplitProps,
   Stack,
   Text,
   type PageHeaderProps,
@@ -60,6 +62,13 @@ export {
   type IconButtonProps,
   type BackButtonProps,
 } from "./Button.js";
+export {
+  BackLink,
+  ButtonLink,
+  type LinkComponent,
+  type BackLinkProps,
+  type ButtonLinkProps,
+} from "./ButtonLink.js";
 export {
   AppBarLink,
   AppBarOverflow,
@@ -156,3 +165,19 @@ export {
 } from "./useSpatialNavigation.js";
 export * from "./TileEditor.js";
 export { useTileActivity } from "./useTileActivity.js";
+export {
+  QuantityStepper,
+  type QuantityStepperProps,
+} from "./QuantityStepper.js";
+export {
+  TileCollection,
+  ContentTile,
+  type TileCollectionProps,
+  type ContentTileProps,
+} from "./TileCollection.js";
+export {
+  TileHub,
+  type TileHubProps,
+  type TileHubGroup,
+  type TileHubItem,
+} from "./TileHub.js";

@@ -1,3 +1,12 @@
+import {
+  BackLink,
+  ButtonLink,
+  BoardLink,
+  TileLink,
+  List,
+  ListItem,
+  type LinkComponent,
+} from "../../packages/react/src/index.js";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
@@ -249,4 +258,46 @@ it("BackButton preserves native keyboard, ref, naming and disabled contracts", a
   rerender(<BackButton disabled onClick={back} />);
   await user.click(screen.getByRole("button", { name: "Back" }));
   expect(back).toHaveBeenCalledTimes(1);
+});
+
+it("routes through one anchor and preserves refs, labels, targets and consumer events", async () => {
+  const user = userEvent.setup();
+  const destination = createRef<HTMLAnchorElement>();
+  const onClick = vi.fn((event) => event.preventDefault());
+  const Router: LinkComponent = (props) => <a {...props} data-router="true" />;
+  const { container } = render(
+    <>
+      <ButtonLink href="/cart" variant="accent" target="_blank">
+        Cart
+      </ButtonLink>
+      <BackLink
+        as={Router}
+        href="/market"
+        label="Back to groceries"
+        ref={destination}
+        onClick={onClick}
+      />
+      <TileLink as={Router} href="/tile" label="Tile" />
+      <BoardLink as={Router} href="/board" label="Board" />
+      <AppBarLink as={Router} href="/orders" icon="*" label="Orders" />
+      <List>
+        <ListItem
+          title="Receipt"
+          action={{ type: "link", as: Router, href: "/receipt" }}
+        />
+      </List>
+    </>,
+  );
+  expect(container.querySelectorAll("a[data-router]")).toHaveLength(5);
+  expect(container.querySelector("button, a a")).toBeNull();
+  expect(screen.getByRole("link", { name: "Cart" })).toHaveAttribute(
+    "target",
+    "_blank",
+  );
+  const back = screen.getByRole("link", { name: "Back to groceries" });
+  expect(destination.current).toBe(back);
+  expect(back).toHaveAttribute("href", "/market");
+  back.focus();
+  await user.keyboard("{Enter}");
+  expect(onClick).toHaveBeenCalledOnce();
 });

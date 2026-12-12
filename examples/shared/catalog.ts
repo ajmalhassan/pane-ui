@@ -1,5 +1,18 @@
 /** Source allowlist shared by the gallery, starter and Markdown endpoints. */
 export const catalog = {
+  airwaves: {
+    name: "Airwaves",
+    title: "tune out for a while.",
+    description:
+      "Listen to four soundscapes, mix your own layers and set a sleep timer. All sound is generated on your device.",
+    uses: "TileHub, Split, Slider, Field, ListItem, Dialog, Web Audio",
+    files: [
+      "AirwavesExample.tsx",
+      "airwaves/Scene.tsx",
+      "airwaves/radio.ts",
+      "resumeAudio.ts",
+    ],
+  },
   home: {
     name: "Smart home",
     title: "set the mood.",
@@ -29,7 +42,7 @@ export const catalog = {
     title: "the desk shop.",
     description:
       "Browse desk objects, fill a cart and try a simulated checkout. No personal or payment details required.",
-    uses: "PageHeader, Stack, Reflow, ViewTransition, Field, Select, Button, IconButton, Dialog, EmptyState",
+    uses: "PageHeader, Stack, Reflow, ViewTransition, Field, Select, TileCollection, ContentTile, BoardButton, QuantityStepper, Button, Dialog, EmptyState",
     files: ["ShopExample.tsx", "Shop.module.css"],
   },
   blog: {
@@ -62,7 +75,7 @@ export const catalog = {
     title: "plan a festival weekend.",
     description:
       "Browse 18 fictional films, save screenings on this device and resolve clashes in your schedule.",
-    uses: "BoardLink, IconButton, Pivot, ViewTransition, ListItem, MessageBanner, Reflow",
+    uses: "TileCollection, ContentTile, BoardLink, IconButton, Pivot, ViewTransition, ListItem, MessageBanner, Reflow",
     files: [
       "FestivalExample.tsx",
       "festival/Poster.tsx",

@@ -58,7 +58,7 @@ Layered mode exits tiles in reverse item order and returns them in item order. T
 
 Put `size` on the sequence item for the wrapper span and set the inner tile's size to match its intended appearance. Stable unique IDs preserve identity during reordering. Content-only updates do not restart a run; structural updates reconcile surviving wrappers.
 
-Initial visible content skips entrance and callbacks. Exiting content becomes inert immediately, then children unmount at completion. The root is positioned so wrapper offsets share a layout coordinate system. Avoid overriding its positioning or adding perspective to an ancestor. Interruption samples displayed transforms and resumes without replaying the old delay. Reduced motion, zero duration and unavailable animation support settle immediately.
+Initial visible content skips entrance and callbacks by default. Set `appear` for an intentional mount entrance, such as returning to a collection. Server HTML stays readable without JavaScript. Exiting content becomes inert immediately. Children unmount at completion by default. Use `retainSpace` to keep the exited subtree mounted, invisible and inert while a router takes over. Navigate in `onExited` and keep modified clicks native. These options also apply to TileBoard and TileCollection. The root is positioned so wrapper offsets share a layout coordinate system. Avoid overriding its positioning or adding perspective to an ancestor. Interruption samples displayed transforms and resumes without replaying the old delay. Reduced motion, zero duration and unavailable animation support settle immediately.
 
 Fresh layered entrances prepare their composited surfaces over two animation frames before starting the wave. The `duration` and `interval` values describe playback after that preparation; departures and interrupted reversals start immediately. Reduced motion and zero duration skip preparation.
 
@@ -71,7 +71,11 @@ The repository build includes `useTileNavigation` for coordinating a [TileBoard]
 ```tsx
 "use client";
 import {
-  BackButton, BoardButton, TileBoard, Transition, useTileNavigation,
+  BackButton,
+  BoardButton,
+  TileBoard,
+  Transition,
+  useTileNavigation,
 } from "@pane-ui/react";
 
 export function Launcher() {
@@ -80,19 +84,23 @@ export function Launcher() {
     <>
       <TileBoard
         {...nav.boardProps}
-        groups={[{
-          rows: ["notes"],
-          items: [{
-            id: "notes",
-            content: (
-              <BoardButton
-                label="Notes"
-                ref={nav.triggerRef("notes")}
-                onClick={() => nav.navigate("notes")}
-              />
-            ),
-          }],
-        }]}
+        groups={[
+          {
+            rows: ["notes"],
+            items: [
+              {
+                id: "notes",
+                content: (
+                  <BoardButton
+                    label="Notes"
+                    ref={nav.triggerRef("notes")}
+                    onClick={() => nav.navigate("notes")}
+                  />
+                ),
+              },
+            ],
+          },
+        ]}
       />
       <Transition {...nav.transitionProps}>
         <BackButton
@@ -100,7 +108,9 @@ export function Launcher() {
           disabled={nav.phase !== "detail"}
           onClick={() => nav.navigate(null)}
         />
-        <h2 tabIndex={-1} ref={nav.headingRef}>{nav.current}</h2>
+        <h2 tabIndex={-1} ref={nav.headingRef}>
+          {nav.current}
+        </h2>
       </Transition>
     </>
   );

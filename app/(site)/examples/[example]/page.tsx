@@ -36,6 +36,9 @@ export default async function ExamplePage({ params }: Props) {
           <p className={styles.eyebrow}>{item.name.toUpperCase()}</p>
           <h1>{item.title}</h1>
           <p>
+            {example === "airwaves" && (
+              <Link href="/airwaves">Open Airwaves full screen ↗ </Link>
+            )}
             {item.description} <a href="#source">View source ↓</a>
           </p>
         </div>

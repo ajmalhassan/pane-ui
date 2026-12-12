@@ -34,7 +34,7 @@ it("filters products, adjusts quantities, confirms a simulated receipt and reset
     tray,
   );
 
-  expect(screen.queryByRole("heading", { name: "Arc Lamp" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Arc Lamp, $58.00" })).toBeNull();
   await user.click(tray);
   await user.click(
     screen.getByRole("button", { name: "Add Loop Cup to cart" }),
@@ -78,7 +78,9 @@ it("filters products, adjusts quantities, confirms a simulated receipt and reset
   await user.click(within(receipt).getByRole("button", { name: "Start over" }));
   expect(screen.getByRole("button", { name: "Cart (0)" })).toHaveFocus();
   expect(filter).toHaveValue("All products");
-  expect(screen.getByRole("heading", { name: "Arc Lamp" })).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Arc Lamp, $58.00" }),
+  ).toBeVisible();
 });
 
 it("removes the final item, shows the empty cart and supports returning by Escape", async () => {

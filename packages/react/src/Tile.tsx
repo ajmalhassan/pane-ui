@@ -9,6 +9,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
+import type { LinkComponent } from "./ButtonLink.js";
 import { usePressTilt } from "./usePressTilt.js";
 import { Pressable } from "./Pressable.js";
 import { useTileActivity } from "./useTileActivity.js";
@@ -22,7 +23,9 @@ export interface TileProps
     TileAppearance {}
 export interface TileLinkProps
   extends ComponentPropsWithoutRef<"a">,
-    TileAppearance {}
+    TileAppearance {
+  as?: LinkComponent;
+}
 const tileClass = (className: string) => `wp-tile ${className}`;
 function TileContent({
   label,
@@ -64,6 +67,7 @@ export const Tile = forwardRef<HTMLDivElement, TileProps>(function Tile(
 export const TileLink = forwardRef<HTMLAnchorElement, TileLinkProps>(
   function TileLink(
     {
+      as: Link,
       label,
       size = "small",
       accent = "accent",
@@ -74,17 +78,19 @@ export const TileLink = forwardRef<HTMLAnchorElement, TileLinkProps>(
     ref,
   ) {
     const tilt = usePressTilt<HTMLAnchorElement>(props);
-    return (
-      <a
-        {...props}
-        {...tilt}
-        ref={ref}
-        className={tileClass(`wp-pressable ${className}`)}
-        data-size={size}
-        data-accent={accent}
-      >
-        <TileContent label={label}>{children}</TileContent>
-      </a>
+    const anchor = {
+      ...props,
+      ...tilt,
+      ref,
+      className: tileClass(`wp-pressable ${className}`),
+      "data-size": size,
+      "data-accent": accent,
+      children: <TileContent label={label}>{children}</TileContent>,
+    };
+    return Link && props.href !== undefined ? (
+      <Link {...anchor} href={props.href} />
+    ) : (
+      <a {...anchor} />
     );
   },
 );

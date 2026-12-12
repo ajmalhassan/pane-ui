@@ -24,3 +24,8 @@
   padding: var(--wp-tile-content-padding);
   gap: 0.5rem;
 }
+
+.wp-tile-sequence[data-state="exited"]:not([hidden]) {
+  visibility: hidden;
+  pointer-events: none;
+}

@@ -7,6 +7,9 @@ import type { ExampleId } from "@/examples/shared/catalog";
 // dynamic() sees a literal import. Plain React consumers keep React.lazy.
 type DemoId = Exclude<ExampleId, "start">;
 const examples = {
+  airwaves: dynamic(() =>
+    import("@/examples/shared/AirwavesExample").then((m) => m.AirwavesExample),
+  ),
   shop: dynamic(() =>
     import("@/examples/shared/ShopExample").then((m) => m.ShopExample),
   ),

@@ -30,7 +30,9 @@ for (const id of exampleIds) {
       await expect(title).toHaveCSS("font-weight", "400");
       const overrides = await theme.evaluate((element) =>
         Array.from(
-          element.querySelectorAll("h2, h3, p, button, input, label, td, time"),
+          element.querySelectorAll(
+            "h2, h3, p, button, input, label, td, time, .wp-board-label, .wp-board-badge, .wp-tile-label",
+          ),
         )
           .filter(
             (node) => !getComputedStyle(node).fontFamily.includes("PaneProbe"),

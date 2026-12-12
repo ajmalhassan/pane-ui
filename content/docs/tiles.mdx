@@ -116,40 +116,77 @@ Replace the URLs with routes in your project. Use `TileGrid` for automatic place
 - Use `BoardLink` for navigation and `BoardButton` for an action. Both require a string `label`, forward native props and refs, and accept `children`, `artwork`, `bodyClassName` and `labelClassName`. Links require `href`. Buttons default to `type="button"`. Set `iconOnly` for centered artwork with an accessible name. Use `aria-pressed` for toggles and include the visible label if you override the accessible name.
 - `show` defaults to true. [TileSequence](/docs/tile-sequence) handles mode, timing, direction and completion. Keep related groups in the same board for one shared perspective.
 
-### A poster with a separate action
+### A collection with independent actions
 
-Outside a tile sequence, `BoardLink` and `BoardButton` use natural height. Give a poster an aspect ratio and keep the bookmark beside it in the same grid cell. The link can grow for a long label. Inside a sequence the tile fills its slot. A badge reserves its own row above the body. See [Afterimage](/examples/festival) for responsive artwork and contrasting labels.
+Start with the information someone can use before opening a tile. A cart shows its subtotal and opens the exact basket. A saved product shows its price and takes you directly to that product. Use wide tiles for content that earns the space. Keep short captions at the leading bottom edge and align the gaps across groups.
+
+`TileCollection` flows records in source order. Each item needs a stable unique `id` and `content`. Set `wide: true` to span two tracks where space allows. Change `--wp-collection-size` (default 11rem) to tune the preferred minimum width. Rows grow with enlarged text. Import both stylesheets as in the board example.
+
+Use a `ContentTile` for a single destination with a separate compact command. The title and artwork open the item. The plus changes its quantity without following the link. The example assumes a product route and an image supplied by your app.
 
 ```tsx
-import { BoardLink, Button } from "@pane-ui/react";
+"use client";
+import { useState } from "react";
+import {
+  BoardLink,
+  ContentTile,
+  QuantityStepper,
+  TileCollection,
+} from "@pane-ui/react";
 
-export function Screening({ save }: { save: () => void }) {
+export function Shelf() {
+  const [count, setCount] = useState(0);
   return (
-    <article>
-      <BoardLink
-        href="/films/sun-ferry"
-        label="Sun Ferry"
-        style={{ aspectRatio: "1.8" }}
-        artwork={<img src="/sun-ferry.jpg" alt="" />}
-      />
-      <time dateTime="16:00">16:00</time>
-      <Button aria-label="Save Sun Ferry" onClick={save}>
-        Save
-      </Button>
-    </article>
+    <TileCollection
+      items={[
+        {
+          id: "bread",
+          content: (
+            <ContentTile
+              action={
+                <QuantityStepper
+                  label="Bread"
+                  value={count}
+                  max={12}
+                  onValueChange={setCount}
+                />
+              }
+            >
+              <BoardLink
+                href="/bread"
+                label="Bread"
+                aria-label="Bread, $4"
+                context="$4"
+              >
+                <img src="/bread.svg" alt="" />
+              </BoardLink>
+            </ContentTile>
+          ),
+        },
+      ]}
+    />
   );
 }
 ```
 
+`context` is a short price, time or status. Include that information in the accessible name. Pass `updateKey` to a board link or button to reveal changed body content while retaining the focused control. Use a meaningful value like a subtotal. For editable or text-heavy boards, `linearize` places the mapped items in a single column below 16rem of container width. See [Counterform](/examples/shop) and the [quantity control](/docs/buttons#quantitystepper).
+
+### A poster with a separate action
+
+In [Afterimage](/examples/festival), a poster opens a screening. The bookmark is its sibling in `ContentTile.action`. The start time stays visible when space is tight. Saving a film updates overlapping screenings on the same day. See the [complete source](/examples/festival/source.md).
+
+Outside a tile sequence, `BoardLink` and `BoardButton` use natural height. Give a standalone poster an aspect ratio and allow it to grow for a long label. Inside a sequence the tile fills its slot.
+
 ### Choosing an API
 
-| Need                                     | Public API                                                                  | Working example                                                                 |
-| ---------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Automatic flow with standard sizes       | `TileGrid` with `Tile` or `TileLink`                                        | [Installation](/docs/installation)                                              |
-| A designed map with spans or empty space | `TileBoard` with `BoardLink` for destinations and `BoardButton` for actions | [Start](/examples/start)                                                        |
-| An editable arrangement                  | `placeTiles` and `applyTileEdit` with `TileBoard`                           | [Personal dashboard](/examples/dashboard) and [editor guide](/docs/tile-editor) |
-| Related controls with one Tab stop       | A named group with `navigation="spatial"`                                   | [Smart home](/examples/home) and [Pocket Beats](/examples/beats)                |
-| Rotating announcements                   | `LiveTile` with a stable summary and manual advancement                     | [Departures](/examples/departures)                                              |
+| Need                                       | Public API                                                                  | Working example                                                                 |
+| ------------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Automatic flow with standard sizes         | `TileGrid` with `Tile` or `TileLink`                                        | [Installation](/docs/installation)                                              |
+| A filtered shelf with independent commands | `TileCollection`, `ContentTile`, `QuantityStepper`                          | [Counterform](/examples/shop)                                                   |
+| A designed map with spans or empty space   | `TileBoard` with `BoardLink` for destinations and `BoardButton` for actions | [Start](/examples/start)                                                        |
+| An editable arrangement                    | `placeTiles` and `applyTileEdit` with `TileBoard`                           | [Personal dashboard](/examples/dashboard) and [editor guide](/docs/tile-editor) |
+| Related controls with one Tab stop         | A named group with `navigation="spatial"`                                   | [Smart home](/examples/home) and [Pocket Beats](/examples/beats)                |
+| Rotating announcements                     | `LiveTile` with a stable summary and manual advancement                     | [Departures](/examples/departures)                                              |
 
 ### Responsive groups and keyboard movement
 

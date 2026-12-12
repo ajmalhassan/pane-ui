@@ -42,6 +42,22 @@ export default function ExamplesPage() {
             </Link>
           </div>
           <div className={styles.starter}>
+            <Glyph name="code" />
+            <div>
+              <h2>Plum Market</h2>
+              <p>
+                Run a Next.js grocery store locally. Shop by aisle, fill a cart
+                and recover when only one loaf is left.
+              </p>
+            </div>
+            <Link
+              href="https://github.com/ajmalhassan/pane-ui/tree/main/examples/next"
+              className={styles.secondaryLink}
+            >
+              Get the Next.js example →
+            </Link>
+          </div>
+          <div className={styles.starter}>
             <Glyph name="people" />
             <div>
               <h2>The bigger picture.</h2>

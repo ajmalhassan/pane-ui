@@ -24,15 +24,17 @@ export async function exampleMarkdown(example: ExampleId) {
       entry.description,
       "Uses " +
         entry.uses +
-        (example === "dashboard"
-          ? ". Saving the layout to local storage is optional."
-          : example === "festival"
-            ? ". Saved screenings use local storage. Film links use the URL fragment."
-            : example === "station"
-              ? ". Saved departures use local storage on this device."
-              : example === "beats"
-                ? ". You can copy a link that includes the loop and tempo."
-                : ". Demo data stays in this page session."),
+        (example === "airwaves"
+          ? ". Favorites and mixes use local storage. Station links use the URL fragment. Sound starts on Play."
+          : example === "dashboard"
+            ? ". Saving the layout to local storage is optional."
+            : example === "festival"
+              ? ". Saved screenings use local storage. Film links use the URL fragment."
+              : example === "station"
+                ? ". Saved departures use local storage on this device."
+                : example === "beats"
+                  ? ". You can copy a link that includes the loop and tempo."
+                  : ". Demo data stays in this page session."),
       "## Run",
       "Use React 19, TypeScript and CSS Modules. This example targets the working tree. From the Pane UI repo root run the following with Node 24.",
       "```sh\nnpm ci\nnpm run build:library\nnpm --prefix examples/vite ci\nnpm --prefix examples/vite run dev\n```",

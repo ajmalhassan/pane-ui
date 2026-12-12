@@ -2,6 +2,8 @@
 
 An independent React component library inspired by Windows Phone: typography, tiles, and purposeful transitions. Alpha release; APIs may change before 1.0. Requires React 19 and an ESM-capable application toolchain. No Next.js or Tailwind dependency.
 
+The repository build includes `TileHub` for a controlled board and detail screen. Try [Airwaves](https://github.com/ajmalhassan/pane-ui/blob/main/examples/shared/AirwavesExample.tsx) with both public stylesheets. See the [hub guide](https://pane.ajmalhassan.com/docs/tile-hub) for the composition and navigation contract.
+
 ## Try it
 
 Install the alpha in your React 19 project:
@@ -41,6 +43,8 @@ export function Start() {
 The CSS is explicit and scoped to component classes. It does not reset your application. JavaScript imports preserve client directives for React Server Components. Plain server rendering is supported; a visible Transition renders readable content immediately. Interactive components require hydration.
 
 ## Components
+
+For a hub, import `@pane-ui/react/tiles.css` after the base stylesheet. Use TileBoard for named areas and TileCollection for flowing records. A ContentTile pairs one BoardLink or BoardButton with a sibling action. Use QuantityStepper for controlled whole-number quantities. See [Counterform](https://github.com/ajmalhassan/pane-ui/tree/main/examples/shared/ShopExample.tsx) for a working shelf, cart and receipt. These APIs require the local package until published.
 
 | Component      | Purpose                                            | Main props                                                                                                       |
 | -------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -376,6 +380,8 @@ Import `@pane-ui/react/styles.css` and `@pane-ui/react/tiles.css` once. Use `Til
 
 Standalone board controls accept an aspect ratio and leave room for sibling controls. Within a sequence they fill the slot. Badges reserve space above the body. Horizontal Pivot lists reveal the selected tab on mount, selection and resize. See the [festival guide](https://pane.ajmalhassan.com/examples/festival) for these patterns.
 
-The repository includes seventeen [runnable examples](https://github.com/ajmalhassan/pane-ui/tree/main/examples). Build the local tarball for these APIs until the next alpha is published.
+For a server-rendered storefront, see [Plum Market](https://github.com/ajmalhassan/pane-ui/tree/main/examples/next). Use ButtonLink and BackLink with a string href, optionally passing a router with `as`. Use List with `density="compact"` for receipts and RadioGroup with `inputRef` for controller focus. These additions require the local build until released.
+
+The repository includes eighteen [runnable examples](https://github.com/ajmalhassan/pane-ui/tree/main/examples). Build the local tarball for these APIs until the next alpha is published.
 
 For related controls use `navigation="spatial"` on a named board. Build an editable layout with `placeTiles`, `applyTileEdit` and `restoreTileLayout`. Read `@pane-ui/react/api.json` for the public exports and their types. The manifest is a separate tooling asset. It adds no JavaScript to application bundles.

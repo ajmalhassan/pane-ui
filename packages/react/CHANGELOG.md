@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Added TileHub for controlled detail screens, reversible navigation and focus return. Added Split, PageHeader back and headingRef, joined boards and poster and glyph treatments.
+- Transition can retain inert space during a sibling exit. useTileNavigation supports initial detail, entrance on mount and revealing offscreen focus targets.
+
+- Added TileCollection, ContentTile and QuantityStepper for flowing shelves with separate destinations and commands. Import the board stylesheet for the tile layout.
+- Added board context, keyed body updates, optional single-column reflow and display-style Pivot headings. TileSequence supports initial entrance and preserving layout through a route change.
+
+- Added ButtonLink and BackLink, optional router renderers for destination controls, compact List rows and RadioGroup.inputRef for form controllers.
+- Made named theme defaults easy to override with one class. Press handling now subscribes to global release events only while tracking a pointer.
+
 - Added `ViewTransition.onSettled(viewKey)` for scroll and focus restoration after a screen change.
 - Horizontal Pivot lists reveal the current tab on selection and resize. Standalone board controls size to content and aspect ratio. Badges reserve space above tile content.
 - List actions can move to a second line and MessageBanner text scales with the root font size.

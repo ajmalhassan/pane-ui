@@ -7,6 +7,8 @@ description: "Keep native interaction boundaries clear as the interface grows."
 
 The library provides components and interaction contracts. Your application supplies state, navigation, persistence and domain decisions. Start with native behavior and add orchestration only where the product needs it.
 
+For a launcher with one level of detail, start with [TileHub](/docs/tile-hub). The [Airwaves example](/examples/airwaves) uses the public components for the entire interface.
+
 ## Destinations and commands
 
 Use TileLink, AppBarLink or a ListItem link action for a destination. They preserve modified clicks, context menus and browser history. Use Button, Pressable or a ListItem button action for an in-place command. A styled div does not acquire native keyboard behavior by receiving `onClick`.

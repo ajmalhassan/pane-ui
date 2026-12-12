@@ -87,12 +87,58 @@
   font-size: clamp(1.375rem, 5cqi, 2.75rem);
   font-variant-numeric: tabular-nums;
 }
-.wp-page-header .wp-page-heading {
+.wp-page-header :is(.wp-page-heading, .wp-page-title-row) {
+  line-height: 1.12;
   font-size: clamp(2.125rem, 8cqi, 4.5rem);
 }
-.wp-page-header[data-size="compact"] .wp-page-heading {
+.wp-page-header[data-size="compact"] :is(.wp-page-heading, .wp-page-title-row) {
+  line-height: 1.12;
   font-size: clamp(1.875rem, 6cqi, 3.5rem);
 }
-.wp-page-header[data-size="hero"] .wp-page-heading {
+.wp-page-header[data-size="hero"] :is(.wp-page-heading, .wp-page-title-row) {
+  line-height: 1.12;
   font-size: clamp(2.25rem, 10cqi, 6rem);
+}
+
+.wp-page-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wp-space-normal, 1rem);
+}
+.wp-page-header:has(.wp-page-back) {
+  align-items: center;
+}
+.wp-page-back {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 1lh;
+}
+.wp-page-title-row > .wp-page-heading {
+  min-height: 48px;
+  align-content: center;
+}
+
+/* Give the heading its own line when the arrow would split short words. */
+@container (width < 13rem) {
+  .wp-page-title-row {
+    flex-direction: column;
+    gap: var(--wp-space-tight, 0.375rem);
+  }
+  .wp-page-back {
+    min-height: 0;
+  }
+}
+
+.wp-split:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(19rem, (100% - var(--wp-space-loose, 2rem)) / 2)), 1fr)
+  );
+  gap: var(--wp-space-loose, 2rem);
+  align-items: center;
+}
+.wp-split > * {
+  min-width: 0;
 }

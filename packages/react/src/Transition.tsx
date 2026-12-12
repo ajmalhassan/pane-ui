@@ -16,6 +16,8 @@ export interface TransitionProps extends HTMLAttributes<HTMLDivElement> {
   show: boolean;
   /** Animate an initially visible surface on mount. @default false */
   appear?: boolean;
+  /** Preserve inert layout while a longer sibling exit finishes. */
+  retainSpace?: boolean;
   preset?: TransitionPreset;
   direction?: TransitionDirection;
   /** Duration in milliseconds. Zero disables motion. */
@@ -58,6 +60,7 @@ export const Transition = forwardRef<HTMLDivElement, TransitionProps>(
     {
       show,
       appear = false,
+      retainSpace = false,
       preset = "turnstile",
       direction = "forward",
       duration = 260,
@@ -197,11 +200,16 @@ export const Transition = forwardRef<HTMLDivElement, TransitionProps>(
         data-state={phase}
         data-preset={preset}
         data-direction={direction}
-        hidden={phase === "exited" || props.hidden}
+        hidden={(phase === "exited" && !retainSpace) || props.hidden}
+        style={
+          phase === "exited" && retainSpace
+            ? { ...props.style, visibility: "hidden" }
+            : props.style
+        }
         inert={unavailable || props.inert}
         aria-hidden={unavailable ? true : props["aria-hidden"]}
       >
-        {phase !== "exited" ? children : null}
+        {phase !== "exited" || retainSpace ? children : null}
       </div>
     );
   },

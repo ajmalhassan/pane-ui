@@ -24,6 +24,10 @@ export interface TileSequenceProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   items: readonly TileSequenceItem[];
   show: boolean;
+  /** Animate a visible collection on mount. Server HTML remains visible. */
+  appear?: boolean;
+  /** Keep exited tiles mounted, invisible and inert during a router handoff. */
+  retainSpace?: boolean;
   /** Arrange the measured tile wrappers without changing their positioning context. */
   renderItems?: (tiles: readonly ReactNode[]) => ReactNode;
   /** Static decorations sharing the grid, outside the animated tracks. */
@@ -51,6 +55,8 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
       overlay,
       renderItems = (tiles) => tiles,
       show,
+      appear = false,
+      retainSpace = false,
       selectedId,
       mode = "layered",
       duration = mode === "layered" ? 220 : 260,
@@ -67,7 +73,10 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
     const nodes = useRef(new Map<string, HTMLDivElement>());
     const snapshots = useRef(new Map<string, Keyframe>());
     const [state, setState] = useState<{ target: boolean; phase: Phase }>(
-      () => ({ target: show, phase: show ? "entered" : "exited" }),
+      () => ({
+        target: show,
+        phase: show ? (appear ? "entering" : "entered") : "exited",
+      }),
     );
     if (state.target !== show)
       setState({ target: show, phase: show ? "entering" : "exiting" });
@@ -307,11 +316,11 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
         data-state={phase}
         data-mode={mode}
         data-direction={direction}
-        hidden={phase === "exited" || props.hidden}
+        hidden={(phase === "exited" && !retainSpace) || props.hidden}
         inert={unavailable || props.inert}
         aria-hidden={unavailable ? true : props["aria-hidden"]}
       >
-        {phase !== "exited"
+        {phase !== "exited" || retainSpace
           ? renderItems(
               items.map((item) => (
                 <div

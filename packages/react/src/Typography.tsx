@@ -4,6 +4,7 @@ import {
   forwardRef,
   type ComponentPropsWithoutRef,
   type ReactNode,
+  type Ref,
 } from "react";
 
 export interface TextProps extends ComponentPropsWithoutRef<"span"> {
@@ -56,6 +57,10 @@ export interface PageHeaderProps
   extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
   /** Short page name. Use lowercase for navigation, preserve proper names. */
   heading: ReactNode;
+  /** Leading navigation control aligned to the first line of the heading. */
+  back?: ReactNode;
+  /** Make the native heading programmatically focusable for screen changes. */
+  headingRef?: Ref<HTMLHeadingElement>;
   /** Semantic level, independent of visual size. Use 2 inside an existing page. @default 1 */
   level?: 1 | 2 | 3 | 4;
   /** compact for a panel, standard for an app, hero for a landing page. @default standard */
@@ -73,6 +78,8 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
   function PageHeader(
     {
       heading,
+      back,
+      headingRef,
       level = 1,
       size = "standard",
       context,
@@ -84,6 +91,15 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
     ref,
   ) {
     const Heading = `h${level}` as const;
+    const title = (
+      <Heading
+        ref={headingRef}
+        tabIndex={headingRef ? -1 : undefined}
+        className="wp-page-heading"
+      >
+        {heading}
+      </Heading>
+    );
     return (
       <div
         {...props}
@@ -97,7 +113,14 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
               {context}
             </Text>
           )}
-          <Heading className="wp-page-heading">{heading}</Heading>
+          {back == null ? (
+            title
+          ) : (
+            <div className="wp-page-title-row">
+              <div className="wp-page-back">{back}</div>
+              {title}
+            </div>
+          )}
           {description != null && (
             <Text as="div" variant="lead">
               {description}
@@ -109,3 +132,12 @@ export const PageHeader = forwardRef<HTMLDivElement, PageHeaderProps>(
     );
   },
 );
+
+export type SplitProps = ComponentPropsWithoutRef<"div">;
+/** Two equal panes for related content. Stack in reading order below 40rem. */
+export const Split = forwardRef<HTMLDivElement, SplitProps>(function Split(
+  { className = "", ...props },
+  ref,
+) {
+  return <div {...props} className={"wp-split " + className} ref={ref} />;
+});

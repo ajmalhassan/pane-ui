@@ -1,0 +1,88 @@
+---
+title: "TileHub"
+description: "Build a Metro launcher with live state, in-place commands and reversible detail screens."
+---
+
+# TileHub
+
+[Play Airwaves](/airwaves) or [open its full source](/examples/airwaves/source.md). Press Play, open Pacific Dusk, change the surf level, tap the heart and go back. The wide tile carries the sound, the square shows which station is on air and the favorites count changes. Each has a different job.
+
+import { ComponentPreview } from "@/components/docs/ComponentPreview";
+
+## Start with one useful change
+
+This reading light has two controls. Tap the wide tile to switch it on. Open brightness to tune it. The level survives the return trip because it lives above the hub.
+
+<ComponentPreview name="tile-hub" />
+
+```tsx
+"use client";
+import { useState } from "react";
+import { Theme, TileHub, Text, Field, Slider } from "@pane-ui/react";
+import "@pane-ui/react/styles.css";
+import "@pane-ui/react/tiles.css";
+
+export function ReadingLight() {
+  const [page, setPage] = useState<string | null>(null);
+  const [on, setOn] = useState(false);
+  const [level, setLevel] = useState(65);
+
+  return (
+    <Theme>
+      <TileHub
+        heading="bedside"
+        level={2}
+        value={page}
+        onValueChange={setPage}
+        groups={[
+          {
+            rows: ["lamp lamp level"],
+            items: [
+              {
+                id: "lamp",
+                label: "reading light",
+                style: { background: on ? "#b24400" : "#343644" },
+                "aria-pressed": on,
+                onClick: () => setOn(!on),
+                updateKey: String(on),
+                children: <Text variant="title">{on ? "on" : "off"}</Text>,
+              },
+              {
+                id: "level",
+                label: "brightness",
+                "aria-label": "brightness " + level + "%",
+                children: <Text variant="metric">{level}%</Text>,
+                detail: (
+                  <Field label={"Brightness " + level + "%"}>
+                    <Slider
+                      min={1}
+                      value={level}
+                      onChange={(event) =>
+                        setLevel(event.currentTarget.valueAsNumber)
+                      }
+                    />
+                  </Field>
+                ),
+              },
+            ],
+          },
+        ]}
+      />
+    </Theme>
+  );
+}
+```
+
+## Compose the screen
+
+- **Type.** Use a short page name. Set `level={2}` inside another page. The default hero heading establishes the home screen. The standard detail heading uses the tile label. Put one line of context above home and related controls in `actions` or `detailActions`.
+- **Space.** Use one wide face for shared state and squares for objects. Name each tile once in `items` and fill its rectangle in `rows`. Groups share one gutter. They stack at the chosen [board breakpoint](/docs/tiles) and switch to reading order below 16rem. Put two related panes in `Split` on the detail screen.
+- **Legibility.** Put decorative artwork in `artwork`. Set `treatment="poster"` to shade the full height of a wrapping label. For a symbol use `treatment="glyph"` with a single SVG child on a solid color. Include counts and changing state in the accessible name. Give every visible word room to wrap.
+- **Motion.** Keep the hub mounted. A command updates the face in place. Use `updateKey` for a meaningful body change, never a clock tick. On navigation the board and title leave together. The detail enters after the last tile. Back retraces both turns, restores focus and reveals the trigger. Reduced motion keeps the same focus order.
+- **Ownership.** Set `value` to a destination ID or `null`. The hub calls `onValueChange` with this same shape. Keep IDs available through exit. A command has `onClick` and a screen has `detail`. Both use native buttons. Leave Tab order native for unrelated destinations. Keep links, sliders and secondary commands outside each face.
+
+## Choose the right depth
+
+Use [TileBoard](/docs/tiles) with BoardLink and [useTileNavigation](/docs/tile-sequence) for links, nested routes or a custom shell. The host owns history, URL validation and persistence. For changing lists use TileCollection. For multiple peer views under one title use [Pivot](/docs/pivot).
+
+The repository build includes these exports. Follow the [local setup](/docs/installation) when the installed package predates them.

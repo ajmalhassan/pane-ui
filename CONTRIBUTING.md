@@ -21,6 +21,8 @@ Open `/` for the interactive Start homepage, `/about` for the project introducti
 
 Nextra 4 renders `content/docs` through the documentation route group. `npm run build` builds the library and Next.js site, then runs `scripts/index-docs.mjs` through `postbuild`. Pagefind indexes only generated docs HTML into ignored `public/_pagefind/`; it excludes legacy portfolio pages. Development does not rebuild this index. Verify search against a fresh production build, and rebuild after docs edits to refresh its results.
 
+For the standalone [Next.js App Router consumer](examples/next/README.md), run `npm run example:next` for a production preview. Run `npm run test:next` separately for a clean installation and browser suite. Keep this server-backed example outside the shared Vite gallery.
+
 For the standalone React consumer, follow [examples/vite/README.md](examples/vite/README.md). All seventeen examples share source with the site. The starter uses a local package dependency, not a public registry package.
 
 ## Where code belongs
@@ -64,6 +66,7 @@ LIBRARY_PRODUCTION=1 npm run test:site:browser
 npm --prefix examples/vite ci
 npm --prefix examples/vite run build
 npm run test:starter
+npm run test:next
 ```
 
 Install the pinned browser engines with `npx playwright install --with-deps chromium firefox webkit`. The cross-browser command and the site command with `LIBRARY_PRODUCTION=1` run the already-built production app on port 3100, then shut it down. Set `ARTIFACT_BASE_URL` to reuse a running production preview. Do not start development and production servers against the same `.next` directory: the development server rewrites files needed by the production preview. Package verification creates a temporary consumer and installs the packed tarball plus the repository's React versions from npm's cache. Run `npm ci` first to populate that cache.

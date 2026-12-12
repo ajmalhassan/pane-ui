@@ -11,40 +11,35 @@ export function usePressTilt<T extends HTMLElement>(
   props: HTMLAttributes<T>,
   disabled = false,
 ) {
-  const target = useRef<T | null>(null);
+  // A catalogue can have hundreds of buttons. Only a tilted control
+  // needs to listen for release outside its bounds or a motion change.
+  const release = useRef<(() => void) | null>(null);
   const box = useRef<DOMRect | null>(null);
-  const reduced = useRef(true);
   const clear = () => {
-    target.current?.style.removeProperty("--wp-press-rotate-x");
-    target.current?.style.removeProperty("--wp-press-rotate-y");
-    target.current = null;
+    release.current?.();
+    release.current = null;
     box.current = null;
   };
-  useEffect(() => {
-    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    const update = () => {
-      reduced.current = media?.matches ?? false;
-      if (reduced.current) clear();
-    };
-    update();
-    media?.addEventListener?.("change", update);
-    window.addEventListener("pointerup", clear);
-    window.addEventListener("pointercancel", clear);
-    window.addEventListener("blur", clear);
-    return () => {
-      clear();
-      media?.removeEventListener?.("change", update);
-      window.removeEventListener("pointerup", clear);
-      window.removeEventListener("pointercancel", clear);
-      window.removeEventListener("blur", clear);
-    };
-  }, []);
-  useEffect(() => {
-    if (disabled) clear();
-  }, [disabled]);
+  useEffect(() => clear, [disabled]);
   const write = (event: PointerEvent<T>, fresh: boolean) => {
-    if (disabled || reduced.current || event.defaultPrevented) return;
-    target.current = event.currentTarget;
+    if (disabled || event.defaultPrevented) return;
+    if (!release.current) {
+      const node = event.currentTarget;
+      const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+      if (media?.matches) return;
+      media?.addEventListener?.("change", clear);
+      window.addEventListener("pointerup", clear);
+      window.addEventListener("pointercancel", clear);
+      window.addEventListener("blur", clear);
+      release.current = () => {
+        media?.removeEventListener?.("change", clear);
+        window.removeEventListener("pointerup", clear);
+        window.removeEventListener("pointercancel", clear);
+        window.removeEventListener("blur", clear);
+        node.style.removeProperty("--wp-press-rotate-x");
+        node.style.removeProperty("--wp-press-rotate-y");
+      };
+    }
     const bounds =
       fresh || !box.current
         ? event.currentTarget.getBoundingClientRect()
@@ -73,18 +68,6 @@ export function usePressTilt<T extends HTMLElement>(
     onPointerMove(event: PointerEvent<T>) {
       props.onPointerMove?.(event);
       if (event.pointerType !== "touch") write(event, false);
-    },
-    onPointerEnter(event: PointerEvent<T>) {
-      props.onPointerEnter?.(event);
-      if (
-        !disabled &&
-        !reduced.current &&
-        !event.defaultPrevented &&
-        event.pointerType !== "touch"
-      ) {
-        target.current = event.currentTarget;
-        box.current = event.currentTarget.getBoundingClientRect();
-      }
     },
     onPointerUp(event: PointerEvent<T>) {
       props.onPointerUp?.(event);

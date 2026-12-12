@@ -138,3 +138,35 @@ it("server renders named selection controls and distinct associations", () => {
   expect(one).toHaveAccessibleDescription("First hint");
   expect(two).toHaveAccessibleDescription("Second hint");
 });
+
+it("exposes an enabled radio to form controllers and describes invalid options", () => {
+  const input = createRef<HTMLInputElement>();
+  const group = createRef<HTMLFieldSetElement>();
+  const view = (value: string, disabled = false) => (
+    <RadioGroup
+      label="Delivery"
+      name="delivery"
+      ref={group}
+      inputRef={input}
+      options={[options[2], options[0], options[1]]}
+      value={value}
+      disabled={disabled}
+      description="Local delivery"
+      error={!value && "Choose a slot"}
+    />
+  );
+  const { rerender } = render(view(""));
+  expect(group.current).toBe(screen.getByRole("group"));
+  expect(input.current).toBe(screen.getByRole("radio", { name: "Daily" }));
+  expect(group.current).toHaveAttribute("aria-invalid", "true");
+  expect(input.current).toHaveAccessibleDescription(
+    "Local delivery Choose a slot",
+  );
+  input.current!.focus();
+  expect(input.current).toHaveFocus();
+  rerender(view("weekly"));
+  expect(input.current).toBe(screen.getByRole("radio", { name: "Weekly" }));
+  expect(group.current).not.toHaveAttribute("aria-invalid");
+  rerender(view("weekly", true));
+  expect(input.current).toBeNull();
+});

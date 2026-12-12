@@ -73,3 +73,17 @@ import { Theme } from "@pane-ui/react";
 ```
 
 Theme color names and tile `accent` values are different: tiles accept semantic treatments `accent`, `subtle` and `strong`.
+
+## Override a named accent
+
+With the local build, Theme defaults have zero selector specificity. A single unlayered class on Theme can set matching colors even when the framework reorders the stylesheets. Set the fill, its foreground and the accent used for text together. Test the contrast in every supported mode.
+
+```css
+.market {
+  --wp-accent: #c8a6ff;
+  --wp-on-accent: #1f102b;
+  --wp-accent-text: #ceafff;
+}
+```
+
+Apply it with `<Theme mode="dark" accent="violet" className={styles.market}>`. A nested Theme establishes its own defaults.

@@ -10,6 +10,8 @@ import {
   PivotTrigger,
   PivotPanel,
   BoardLink,
+  ContentTile,
+  TileCollection,
   IconButton,
   Button,
   BackButton,
@@ -215,6 +217,13 @@ export function FestivalExample() {
     return (
       <IconButton
         id={inSchedule ? "remove-" + f.id : undefined}
+        className={
+          inSchedule
+            ? undefined
+            : saved
+              ? styles.bookmark + " " + styles.saved
+              : styles.bookmark
+        }
         variant={saved ? "accent" : "subtle"}
         label={(saved ? "Remove " : "Save ") + f.title}
         icon={<Bookmark filled={saved} />}
@@ -245,34 +254,62 @@ export function FestivalExample() {
         <Text as="p" variant="caption">
           {dates[d]} · The Lantern Cinema
         </Text>
-        <ul className={styles.grid} role="list">
-          {programme
+        <TileCollection
+          role="group"
+          aria-label={dates[d] + " screenings"}
+          className={styles.grid}
+          items={programme
             .filter((f) => f.day === d)
-            .map((f) => (
-              <li key={f.id}>
-                <BoardLink
-                  {...link(f, days[d])}
-                  className={styles.tile}
-                  aria-label={
-                    f.title + ", " + when(f) + ", " + f.venue + ", " + f.genre
-                  }
-                  artwork={<Poster index={f.art} />}
-                  label={f.title}
-                  labelClassName={styles.label}
-                />
-                <div className={styles.row}>
-                  <div>
-                    <Text className={styles.time}>{when(f)}</Text>
-                    <Text as="p" variant="caption">
-                      {f.venue} · {f.genre}
-                    </Text>
-                    {conflict(f)}
-                  </div>
-                  {saveButton(f)}
-                </div>
-              </li>
-            ))}
-        </ul>
+            .map((f, i, films) => {
+              const overlap = clashes(f, plan);
+              const state = overlap.length
+                ? (plan.includes(f) ? "Clashes with " : "Overlaps ") +
+                  overlap.map((o) => o.title).join(", ")
+                : plan.includes(f)
+                  ? "Saved"
+                  : "";
+              return {
+                id: f.id,
+                wide: i === 0 || i === films.length - 1,
+                content: (
+                  <ContentTile action={saveButton(f)}>
+                    <BoardLink
+                      {...link(f, days[d])}
+                      className={styles.tile}
+                      label={f.title}
+                      aria-label={[f.title, when(f), f.venue, f.genre, state]
+                        .filter(Boolean)
+                        .join(", ")}
+                      context={
+                        <span className={styles.slot}>
+                          {when(f).slice(0, 5)}
+                          <span className={styles.end}>{when(f).slice(5)}</span>
+                        </span>
+                      }
+                      artwork={<Poster index={f.art} />}
+                      updateKey={state}
+                      labelClassName={styles.label}
+                      bodyClassName={styles.info}
+                    >
+                      <span>
+                        {f.venue}
+                        <span className={styles.genre}> · {f.genre}</span>
+                      </span>
+                      {state && (
+                        <span
+                          className={
+                            overlap.length ? styles.warning : styles.time
+                          }
+                        >
+                          {state}
+                        </span>
+                      )}
+                    </BoardLink>
+                  </ContentTile>
+                ),
+              };
+            })}
+        />
       </Stack>
     );
   }
@@ -464,7 +501,7 @@ export function FestivalExample() {
                 }
               />
               <Pivot value={tab} onValueChange={choose}>
-                <PivotList aria-label="Festival programme">
+                <PivotList variant="display" aria-label="Festival programme">
                   {tabs.map((name, i) => (
                     <PivotTrigger
                       key={name}

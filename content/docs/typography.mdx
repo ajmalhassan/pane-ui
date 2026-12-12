@@ -11,6 +11,10 @@ import { ComponentPreview } from "@/components/docs/ComponentPreview";
 
 <ComponentPreview name="typography" />
 
+## Heading navigation and paired content
+
+Use `<PageHeader back={<BackButton onClick={goBack} />} heading="stations" />` for a return command aligned to the first line of the title. Pass `headingRef` for programmatic focus after navigation. Use `Split` with two children for related panes such as artwork and controls. With default spacing they sit side by side from 40rem of available width, then stack in source order. See [TileHub](/docs/tile-hub).
+
 ## A complete screen
 
 This example uses only the base stylesheet. Put it inside your application’s main landmark.

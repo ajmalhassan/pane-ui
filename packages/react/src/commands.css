@@ -14,6 +14,7 @@
   font-weight: 500;
   text-align: center;
   overflow-wrap: anywhere;
+  text-decoration: none;
 }
 .wp-button[data-variant="accent"] {
   background: var(--wp-accent, #0063b1);
@@ -109,4 +110,16 @@
 .wp-back-button.wp-icon-button > span:first-child {
   width: 48px;
   height: 48px;
+}
+
+.wp-button.wp-back-link {
+  border: 0;
+  padding: 0;
+  text-align: start;
+  justify-content: flex-start;
+}
+.wp-back-link svg {
+  width: 48px;
+  height: 48px;
+  flex: none;
 }

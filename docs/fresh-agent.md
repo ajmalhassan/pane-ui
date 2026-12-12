@@ -11,7 +11,9 @@ npm ci
 npm run release:prepare-agent
 ```
 
-The command packs the library, installs the tarball into a blank React 19 and TypeScript project in a temporary directory, and checks that Vite builds. It prints the project directory and a separate review draft. Keep the draft with the reviewer. Only give the agent the consumer directory, including its installed package, public guides and manifest. A directory alone does not enforce isolation. Use a new session with no inherited discussion and restrict its workspace to that directory.
+For a blank Next.js App Router project, use `npm run release:prepare-agent -- next` instead. The Next.js project includes React Hook Form and Zod. Its layout and empty page contain no storefront code. Check server markup, client navigation and form focus. The [Plum Market regression suite](../examples/next/README.md) runs separately and cannot replace a new review.
+
+The default command packs the library, installs the tarball into a blank React 19 and TypeScript project in a temporary directory, and checks that Vite builds. It prints the project directory and a separate review draft. Keep the draft with the reviewer. Only give the agent the consumer directory, including its installed package, public guides and manifest. A directory alone does not enforce isolation. Use a new session with no inherited discussion and restrict its workspace to that directory.
 
 Choose a task different from the last review. Specify the outcome, who needs it, and one realistic complication. Leave visual design, motion and API choices to the agent. A possible brief is
 
@@ -24,7 +26,7 @@ Save the first working source before suggesting fixes. Attach the brief, agent i
 - **Isolated consumer** — Inspect imports, styles and dependencies. Reject private selectors, workspace imports, copied gallery code and undocumented package requirements.
 - **Production build** — Type check and build the agent's finished app with `npm run build`. Open the preview and check console errors.
 - **Complete journey** — Finish the task, trigger the complication and recover. Check empty states and repeat actions.
-- **Visuals and reflow** — Compare desktop and 320px screenshots, then double the text size. Verify theme typography, spacing, labels, badges and adjacent controls.
+- **Visuals and reflow** — Compare desktop and 320px screenshots, then double the text size. Verify theme typography, spacing, labels, badges and adjacent controls. For each prominent tile record its useful state, the event that changes it and the precise destination or action it opens. Check for app-made substitutes for public controls.
 - **Motion and focus** — Inspect both directions, reverse mid-transition, return from a scrolled detail and repeat with reduced motion. Check for flicker and lost focus.
 - **Accessibility** — Complete the task by keyboard. Check meaningful names, focus visibility, status updates, contrast and automated scan results.
 - **Blockers resolved** — Log gaps in [example decisions](example-decisions.md). Fix reusable failures in the package or docs, add regression tests and rerun the original app. Repeat the fresh review for changed release inputs.

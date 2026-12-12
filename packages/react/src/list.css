@@ -28,6 +28,20 @@
   border-radius: 0;
   text-decoration: none;
 }
+.wp-list[data-density="compact"] > li > .wp-list-primary {
+  padding-block: 10px;
+  gap: 12px;
+}
+.wp-list[data-density="compact"] > li > .wp-list-primary .wp-list-title {
+  font-size: 1.125rem;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.wp-list[data-density="compact"] > li > .wp-list-primary .wp-list-meta {
+  color: inherit;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
 .wp-list-interactive {
   cursor: pointer;
 }

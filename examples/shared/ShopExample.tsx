@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useId, useEffect, useRef, useState } from "react";
 import {
   PageHeader,
   Stack,
@@ -11,7 +11,10 @@ import {
   Dialog,
   EmptyState,
   Field,
-  IconButton,
+  TileCollection,
+  ContentTile,
+  BoardButton,
+  QuantityStepper,
   Select,
   Theme,
 } from "@pane-ui/react";
@@ -242,9 +245,13 @@ function Illustration({ id }: { id: Product["id"] }) {
 export function ShopExample() {
   const [category, setCategory] = useState("All products");
   const [cart, setCart] = useState<Cart>({});
+  const [detail, setDetail] = useState<Product>(products[0]);
+  const [showDetail, setShowDetail] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [receipt, setReceipt] = useState<Cart | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const totalId = useId();
   const cartButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const receiptTitle = useRef<HTMLSpanElement>(null);
@@ -292,82 +299,132 @@ export function ShopExample() {
           size="hero"
           className={s.header}
           actions={
-            <Button
-              ref={cartButton}
-              className={s.cartButton}
-              aria-haspopup="dialog"
-              onClick={() => {
-                setReceipt(null);
-                setOpen(true);
-              }}
-            >
-              Cart ({quantity})
-            </Button>
+            <Field className={s.category} label="Category">
+              <Select
+                value={category}
+                onChange={(event) => setCategory(event.target.value)}
+              >
+                {["All products", "Lighting", "Storage", "Paper"].map(
+                  (option) => (
+                    <option key={option}>{option}</option>
+                  ),
+                )}
+              </Select>
+            </Field>
           }
         />
-        <div className={s.toolbar}>
-          <Text as="p">Everyday objects in good colour.</Text>
-          <Field className={s.category} label="Category">
-            <Select
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-            >
-              {["All products", "Lighting", "Storage", "Paper"].map(
-                (option) => (
-                  <option key={option}>{option}</option>
-                ),
-              )}
-            </Select>
-          </Field>
-        </div>
         <p className={s.announcement} role="status">
           {announcement}
         </p>
         <Reflow className={s.inventory}>
-          <ul role="list" className={s.grid} aria-label="Products">
-            {visible.map((product) => (
-              <li
-                key={product.id}
-                className={s.product}
-                data-reflow={product.id}
-              >
-                <Illustration id={product.id} />
-                <div className={s.description}>
-                  <h3>
-                    <Text variant="title">{product.title}</Text>
-                  </h3>
-                  <Text as="p" variant="caption">
-                    {product.detail}
-                  </Text>
-                  <p className={s.price}>
-                    {formatPrice(product.price)}
-                    {!!cart[product.id] && (
-                      <span>{cart[product.id]} in cart</span>
-                    )}
-                  </p>
-                  <Button
-                    variant="outlined"
-                    aria-label={`Add ${product.title} to cart`}
-                    aria-disabled={(cart[product.id] ?? 0) >= maxQuantity}
+          <TileCollection
+            appear
+            className={s.grid}
+            role="group"
+            aria-label="Products and cart"
+            items={[
+              {
+                id: "cart",
+                wide: true,
+                content: (
+                  <BoardButton
+                    data-reflow="cart"
+                    ref={cartButton}
+                    className={s.cartButton}
+                    aria-haspopup="dialog"
+                    label={`Cart (${quantity})`}
+                    updateKey={quantity}
+                    aria-describedby={totalId}
                     onClick={() => {
-                      const count = cart[product.id] ?? 0;
-                      if (count < maxQuantity)
-                        changeQuantity(product, count + 1);
+                      setReceipt(null);
+                      setOpen(true);
                     }}
                   >
-                    {(cart[product.id] ?? 0) >= maxQuantity
-                      ? "Limit reached"
-                      : "Add to cart"}
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
+                    <span className={s.summary}>
+                      <span id={totalId}>
+                        {formatPrice(subtotal(currentItems))}
+                      </span>
+                      <span>
+                        {quantity
+                          ? currentItems
+                              .map(
+                                ({ product, quantity }) =>
+                                  quantity + " × " + product.title,
+                              )
+                              .join(" · ")
+                          : "Your cart is empty"}
+                      </span>
+                    </span>
+                  </BoardButton>
+                ),
+              },
+              ...visible.map((product) => ({
+                id: product.id,
+                content: (
+                  <ContentTile
+                    data-product={product.id}
+                    data-reflow={product.id}
+                    className={s.product}
+                    action={
+                      <QuantityStepper
+                        value={cart[product.id] ?? 0}
+                        max={maxQuantity}
+                        labels={{ add: `Add ${product.title} to cart` }}
+                        label={product.title}
+                        onValueChange={(n) => changeQuantity(product, n)}
+                      />
+                    }
+                  >
+                    <BoardButton
+                      label={product.title}
+                      context={formatPrice(product.price)}
+                      aria-haspopup="dialog"
+                      aria-label={
+                        product.title + ", " + formatPrice(product.price)
+                      }
+                      onClick={(e) => {
+                        opener.current = e.currentTarget;
+                        setDetail(product);
+                        setShowDetail(true);
+                      }}
+                    >
+                      <Illustration id={product.id} />
+                    </BoardButton>
+                  </ContentTile>
+                ),
+              })),
+            ]}
+          />
           <Text as="p" variant="caption" className={s.local} data-reflow="note">
             Demo shop. Cart contents reset when you reload.
           </Text>
         </Reflow>
       </Stack>
+      <Dialog
+        className={s.dialog}
+        open={showDetail}
+        onOpenChange={setShowDetail}
+        finalFocusRef={opener}
+        title={detail.title}
+        description={detail.detail}
+      >
+        <Stack>
+          <Illustration id={detail.id} />
+          <div className={s.adjust}>
+            <Text variant="title">{formatPrice(detail.price)}</Text>
+            <QuantityStepper
+              label={detail.title}
+              value={cart[detail.id] ?? 0}
+              max={maxQuantity}
+              addText="Add to cart"
+              onValueChange={(n) => changeQuantity(detail, n)}
+            />
+          </div>
+          <Button onClick={() => setShowDetail(false)}>
+            Continue shopping
+          </Button>
+        </Stack>
+      </Dialog>
       <Dialog
         className={s.dialog}
         open={open}
@@ -419,28 +476,13 @@ export function ShopExample() {
                         </Text>
                       </div>
                       {!receipt && (
-                        <div
-                          className={s.adjust}
-                          role="group"
-                          aria-label={product.title + " quantity"}
-                        >
-                          <IconButton
-                            label={`Decrease ${product.title} quantity`}
-                            icon="−"
-                            aria-disabled={count <= 1}
-                            onClick={() => {
-                              if (count > 1) changeQuantity(product, count - 1);
-                            }}
-                          />
-                          <span aria-hidden="true">{count}</span>
-                          <IconButton
-                            label={`Increase ${product.title} quantity`}
-                            icon="+"
-                            aria-disabled={count >= maxQuantity}
-                            onClick={() => {
-                              if (count < maxQuantity)
-                                changeQuantity(product, count + 1);
-                            }}
+                        <div className={s.adjust}>
+                          <QuantityStepper
+                            label={product.title}
+                            min={1}
+                            max={maxQuantity}
+                            value={count}
+                            onValueChange={(n) => changeQuantity(product, n)}
                           />
                           <Button
                             variant="subtle"

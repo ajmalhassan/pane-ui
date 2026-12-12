@@ -9,6 +9,7 @@ import {
   Tile,
   TileLink,
   TileGrid,
+  TileHub,
   RevealTile,
   LiveTile,
   Pressable,
@@ -70,6 +71,7 @@ function PlusIcon() {
 export const previewNames = [
   "theme",
   "typography",
+  "tile-hub",
   "tiles",
   "reveal-tile",
   "live-tile",
@@ -128,6 +130,8 @@ function PreviewContent({ name }: { name: PreviewName }) {
   );
 
   switch (name) {
+    case "tile-hub":
+      return <ReadingLight />;
     case "typography":
       return (
         <Stack gap="loose">
@@ -643,4 +647,52 @@ function PreviewContent({ name }: { name: PreviewName }) {
         </>,
       );
   }
+}
+
+function ReadingLight() {
+  const [page, setPage] = useState<string | null>(null);
+  const [on, setOn] = useState(false);
+  const [level, setLevel] = useState(65);
+
+  return (
+    <TileHub
+      heading="bedside"
+      level={2}
+      value={page}
+      onValueChange={setPage}
+      groups={[
+        {
+          rows: ["lamp lamp level"],
+          items: [
+            {
+              id: "lamp",
+              label: "reading light",
+              style: { background: on ? "#b24400" : "#343644" },
+              "aria-pressed": on,
+              onClick: () => setOn(!on),
+              updateKey: String(on),
+              children: <Text variant="title">{on ? "on" : "off"}</Text>,
+            },
+            {
+              id: "level",
+              label: "brightness",
+              "aria-label": "brightness " + level + "%",
+              children: <Text variant="metric">{level}%</Text>,
+              detail: (
+                <Field label={"Brightness " + level + "%"}>
+                  <Slider
+                    min={1}
+                    value={level}
+                    onChange={(event) =>
+                      setLevel(event.currentTarget.valueAsNumber)
+                    }
+                  />
+                </Field>
+              ),
+            },
+          ],
+        },
+      ]}
+    />
+  );
 }

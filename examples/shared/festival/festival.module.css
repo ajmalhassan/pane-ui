@@ -8,8 +8,7 @@
   background: var(--wp-background);
 }
 .brand,
-.back,
-.row {
+.back {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -23,10 +22,6 @@
 .brand {
   color: var(--wp-accent-text);
 }
-.row {
-  justify-content: space-between;
-  margin-top: 0.5rem;
-}
 .festival .time {
   color: var(--wp-accent-text);
   font-variant-numeric: tabular-nums;
@@ -38,24 +33,79 @@
   display: none;
 }
 .grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.5rem 1rem;
+  --wp-collection-size: max(11rem, 23%);
+  --wp-tile-label-size: clamp(1.15rem, 3.15cqi, 1.85rem);
+  --wp-tile-focus: var(--wp-accent-text);
+  --wp-tile-background: #211830;
 }
 .tile {
-  aspect-ratio: 1.8;
-  --wp-tile-label-size: 1.375rem;
-  --wp-tile-focus: var(--wp-accent-text);
+  isolation: isolate;
+  background: #0e0c14;
 }
-.label {
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    transparent 15%,
+    #0e0c1455 38%,
+    #0e0c14ed 76%,
+    #0e0c14 100%
+  );
+}
+.festival .bookmark {
+  border-radius: 0;
   background: #0e0c14;
   color: white;
-  padding: 0.25rem 0.6rem;
-  width: fit-content;
-  margin-block-start: 2rem;
+}
+.festival .saved {
+  background: var(--wp-accent);
+  color: var(--wp-on-accent);
+}
+.festival .bookmark:focus-visible {
+  outline-offset: -4px;
+  outline-color: currentColor;
+}
+.slot {
+  position: relative;
+  z-index: 2;
+  color: #0e0c14;
+  background: var(--wp-accent);
+  font-size: 1rem;
+  padding: 0.125rem 0.25rem;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.festival .info {
+  position: relative;
+  z-index: 1;
+  flex-direction: column;
+  justify-content: end;
+  align-items: start;
+  padding: 2rem 12px 0.25rem;
+  line-height: 1.3;
+  font-size: 0.9rem;
+}
+.info > span {
+  background: #0e0c14;
+  padding-inline-end: 0.2rem;
+}
+@container wp-content (width < 14rem) {
+  .genre,
+  .end {
+    display: none;
+  }
+}
+@container festival (width < 50rem) {
+  .grid {
+    --wp-collection-size: 40%;
+  }
+}
+
+.label {
+  font-weight: var(--wp-display-weight);
 }
 .detail {
   display: grid;
@@ -78,9 +128,6 @@
   overflow: hidden;
 }
 @container festival (max-width:53rem) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .short {
     display: inline;
   }
@@ -92,14 +139,6 @@
     gap: 1rem;
   }
   .large {
-    aspect-ratio: 2;
-  }
-}
-@container festival (max-width:34rem) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .tile {
     aspect-ratio: 2;
   }
 }

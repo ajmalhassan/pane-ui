@@ -65,6 +65,26 @@ it("identifies React components, inherited props, functions and type exports", (
       ]),
     });
   }
+  for (const name of [
+    "BackLink",
+    "ButtonLink",
+    "TileLink",
+    "BoardLink",
+    "AppBarLink",
+  ]) {
+    expect(api[name]).toMatchObject({
+      ref: "HTMLAnchorElement",
+      props: expect.arrayContaining([
+        expect.objectContaining({ name: "as", required: false }),
+      ]),
+    });
+  }
+  expect(api.RadioGroup.props).toContainEqual(
+    expect.objectContaining({ name: "inputRef", required: false }),
+  );
+  expect(api.List.props).toContainEqual(
+    expect.objectContaining({ name: "density", required: false }),
+  );
   expect(api.ViewTransition.props).toContainEqual(
     expect.objectContaining({ name: "viewKey", required: true }),
   );

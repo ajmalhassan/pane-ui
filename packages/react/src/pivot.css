@@ -80,3 +80,17 @@
     color: GrayText;
   }
 }
+
+.wp-pivot-list[data-variant="display"] .wp-pivot-trigger {
+  font-size: clamp(1.85rem, 4.5vw, 3.35rem);
+  letter-spacing: var(--wp-display-spacing, -0.04em);
+  line-height: 1.2;
+  opacity: 1;
+  color: color-mix(in srgb, currentColor 64%, transparent);
+}
+.wp-pivot-list[data-variant="display"] [aria-selected="true"] {
+  color: inherit;
+}
+.wp-pivot-list[data-variant="display"] .wp-pivot-line {
+  display: none;
+}

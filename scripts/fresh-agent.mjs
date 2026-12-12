@@ -63,28 +63,49 @@ if (mode === "check") {
   );
 } else {
   // Never hand the consumer a workspace link, an existing app or the review rubric.
-  const manifest = JSON.parse(read("examples/vite/package.json"));
+  const framework = process.argv[3] ?? "vite";
+  assert(["vite", "next"].includes(framework), "Choose vite or next");
+  const manifest = JSON.parse(read(`examples/${framework}/package.json`));
   manifest.name = "pane-consumer";
   manifest.dependencies[pack.name] = "file:" + pack.filename;
-  writeJson(join(app, "package.json"), manifest);
-  const config = JSON.parse(read("examples/vite/tsconfig.json"));
-  config.include = ["src"];
-  writeJson(join(app, "tsconfig.json"), config);
+  const config = JSON.parse(read(`examples/${framework}/tsconfig.json`));
   mkdirSync(join(app, "docs"));
   for (const [name, content] of docs) writeFileSync(join(app, name), content);
-  mkdirSync(join(app, "src"));
-  writeFileSync(
-    join(app, "index.html"),
-    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>App</title></head><body style="margin:0;background:#101114;color:#fff"><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>',
-  );
-  writeFileSync(
-    join(app, "vite.config.ts"),
-    'import react from "@vitejs/plugin-react";\nexport default { plugins: [react()] };\n',
-  );
-  writeFileSync(
-    join(app, "src/main.tsx"),
-    'import { createRoot } from "react-dom/client";\ncreateRoot(document.getElementById("root")!).render(null);\n',
-  );
+  if (framework === "next") {
+    // A blank project needs no generated storefront artwork or example code.
+    manifest.scripts = {
+      dev: "next dev",
+      build: "next build",
+      start: "next start",
+      typecheck: "tsc --noEmit",
+    };
+    mkdirSync(join(app, "app"));
+    writeFileSync(
+      join(app, "app/layout.tsx"),
+      'export default function Layout({children}:{children: React.ReactNode}) {return <html lang="en"><body style={{margin:0,background:"#101114",color:"#fff"}}>{children}</body></html>}\n',
+    );
+    writeFileSync(
+      join(app, "app/page.tsx"),
+      "export default function Page(){return null}\n",
+    );
+  } else {
+    config.include = ["src"];
+    mkdirSync(join(app, "src"));
+    writeFileSync(
+      join(app, "index.html"),
+      '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>App</title></head><body style="margin:0;background:#101114;color:#fff"><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>',
+    );
+    writeFileSync(
+      join(app, "vite.config.ts"),
+      'import react from "@vitejs/plugin-react";\nexport default { plugins: [react()] };\n',
+    );
+    writeFileSync(
+      join(app, "src/main.tsx"),
+      'import { createRoot } from "react-dom/client";\ncreateRoot(document.getElementById("root")!).render(null);\n',
+    );
+  }
+  writeJson(join(app, "package.json"), manifest);
+  writeJson(join(app, "tsconfig.json"), config);
   npm(
     app,
     "install",

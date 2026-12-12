@@ -224,7 +224,7 @@ export function generateApiManifest() {
   const sheet = postcss.parse(
     readFileSync(resolve(dist, "styles.css"), "utf8"),
   );
-  sheet.walkRules(".wp-theme", (rule) => {
+  sheet.walkRules(":where(.wp-theme)", (rule) => {
     if (rule.parent?.type !== "root") return;
     rule.walkDecls(/^--wp-/, ({ prop, value }) => {
       themeDefaults[prop] = value;

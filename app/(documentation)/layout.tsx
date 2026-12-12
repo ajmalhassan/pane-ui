@@ -7,6 +7,7 @@ import { Head } from "nextra/components";
 import { getPageMap } from "nextra/page-map";
 import "nextra-theme-docs/style-prefixed.css";
 import "@pane-ui/react/styles.css";
+import "@pane-ui/react/tiles.css";
 import "./docs.css";
 
 export const metadata: Metadata = {

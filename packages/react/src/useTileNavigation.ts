@@ -14,12 +14,25 @@ type Phase =
 
 /** Owns presence and focus. Call navigate for link activations and router changes.
  * Keep the board and Transition mounted until their exits have completed. */
-export function useTileNavigation<Key extends string = string>() {
-  const [phase, setPhase] = useState<Phase>("board-mount");
-  const [current, setCurrent] = useState<Key | null>(null);
-  const [desired, setDesired] = useState<Key | null>(null);
-  const target = useRef<Key | null>(null);
-  const returnKey = useRef<Key | null>(null);
+export function useTileNavigation<Key extends string = string>({
+  initial = null,
+  appear = false,
+  revealFocus = false,
+}: {
+  /** Initial destination for server rendering. */
+  initial?: Key | null;
+  /** Mount the active surface with its own appear animation. */
+  appear?: boolean;
+  /** Bring offscreen focus targets into view after a screen change. */
+  revealFocus?: boolean;
+} = {}) {
+  const [phase, setPhase] = useState<Phase>(
+    initial !== null ? "detail" : appear ? "board-enter" : "board-mount",
+  );
+  const [current, setCurrent] = useState<Key | null>(initial);
+  const [desired, setDesired] = useState<Key | null>(initial);
+  const target = useRef<Key | null>(initial);
+  const returnKey = useRef<Key | null>(initial);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const triggers = useRef(new Map<Key, HTMLElement>());
   const triggerRef = useCallback(
@@ -48,9 +61,16 @@ export function useTileNavigation<Key extends string = string>() {
 
   function exited() {
     setCurrent(target.current);
-    setPhase(target.current === null ? "board-enter" : "detail-mount");
+    setPhase(
+      target.current === null
+        ? "board-enter"
+        : appear
+          ? "detail-enter"
+          : "detail-mount",
+    );
   }
   const boardProps = {
+    appear,
     show: phase === "board" || phase === "board-enter",
     duration: phase === "board-enter" ? 300 : undefined,
     direction: (phase === "board-exit"
@@ -60,12 +80,15 @@ export function useTileNavigation<Key extends string = string>() {
     onEntered() {
       setPhase("board");
       if (returnKey.current !== null && target.current === null) {
-        triggers.current.get(returnKey.current)?.focus({ preventScroll: true });
+        const button = triggers.current.get(returnKey.current);
+        button?.focus({ preventScroll: true });
+        if (revealFocus) button?.scrollIntoView?.({ block: "nearest" });
         returnKey.current = null;
       }
     },
   };
   const transitionProps = {
+    appear: appear && phase === "detail-enter",
     show: phase === "detail-enter" || phase === "detail",
     direction: (phase === "detail-exit"
       ? "backward"
@@ -73,8 +96,11 @@ export function useTileNavigation<Key extends string = string>() {
     onExited: exited,
     onEntered() {
       setPhase("detail");
-      if (target.current === current)
+      if (target.current === current) {
         headingRef.current?.focus({ preventScroll: true });
+        if (revealFocus)
+          headingRef.current?.scrollIntoView?.({ block: "nearest" });
+      }
     },
   };
   return {

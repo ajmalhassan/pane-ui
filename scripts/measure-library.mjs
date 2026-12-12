@@ -10,9 +10,12 @@ const budgets = JSON.parse(
 );
 const scenarios = {
   button: ["Button"],
+  collection: ["ContentTile", "TileCollection", "BoardLink", "QuantityStepper"],
+  links: ["ButtonLink", "BackLink"],
   fields: ["Field", "TextField", "Checkbox", "Select"],
   motion: ["Transition", "Stagger", "TileSequence"],
   views: ["ViewTransition", "Reflow"],
+  hub: ["TileHub"],
   board: [
     "TileBoard",
     "BoardButton",
@@ -85,10 +88,13 @@ for (const row of rows) {
 for (const row of rows.filter((row) =>
   [
     "button",
+    "links",
+    "collection",
     "fields",
     "motion",
     "views",
     "board",
+    "hub",
     "editor",
     "spatial",
   ].includes(row.name),

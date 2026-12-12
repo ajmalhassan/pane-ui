@@ -4,6 +4,9 @@ import type { ExampleId } from "./catalog";
 
 type DemoId = Exclude<ExampleId, "start">;
 const demos = {
+  airwaves: lazy(() =>
+    import("./AirwavesExample").then((m) => ({ default: m.AirwavesExample })),
+  ),
   shop: lazy(() =>
     import("./ShopExample").then((m) => ({ default: m.ShopExample })),
   ),

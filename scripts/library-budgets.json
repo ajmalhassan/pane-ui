@@ -3,30 +3,33 @@
     "bytes": 3350,
     "gzip": 1375
   },
+  "collection": { "bytes": 15000, "gzip": 6200 },
+  "links": { "bytes": 2500, "gzip": 1120 },
   "fields": {
     "bytes": 5200,
     "gzip": 1850
   },
   "motion": {
-    "bytes": 7000,
-    "gzip": 2800
+    "bytes": 7200,
+    "gzip": 2900
   },
   "views": { "bytes": 4800, "gzip": 2300 },
   "floating": {
     "bytes": 72000,
     "gzip": 26500
   },
+  "hub": { "bytes": 19200, "gzip": 7450 },
   "board": { "bytes": 15600, "gzip": 6250 },
   "spatial": { "bytes": 2500, "gzip": 1350 },
   "editor": { "bytes": 2150, "gzip": 1050 },
-  "tiles-css": { "bytes": 6000, "gzip": 1850 },
+  "tiles-css": { "bytes": 10240, "gzip": 2750 },
   "full": {
-    "bytes": 121000,
-    "gzip": 42496
+    "bytes": 126000,
+    "gzip": 44100
   },
   "styles": {
-    "bytes": 29000,
-    "gzip": 6450
+    "bytes": 32600,
+    "gzip": 7150
   },
   "motion-css": {
     "bytes": 800,

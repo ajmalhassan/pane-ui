@@ -30,7 +30,10 @@ export interface PivotProps extends ComponentPropsWithoutRef<"div"> {
   orientation?: "horizontal" | "vertical";
   dir?: "ltr" | "rtl";
 }
-export type PivotListProps = ComponentPropsWithoutRef<"div">;
+export interface PivotListProps extends ComponentPropsWithoutRef<"div"> {
+  /** Use large type and contrast alone for a hub's navigation. */
+  variant?: "standard" | "display";
+}
 export interface PivotTriggerProps
   extends Omit<ComponentPropsWithoutRef<"button">, "value"> {
   value: string;
@@ -297,13 +300,14 @@ export const Pivot = forwardRef<HTMLDivElement, PivotProps>(function Pivot(
 });
 
 export const PivotList = forwardRef<HTMLDivElement, PivotListProps>(
-  function PivotList({ className = "", ...props }, ref) {
+  function PivotList({ className = "", variant, ...props }, ref) {
     const context = usePivot();
     return (
       <div
         {...props}
         ref={ref}
         role="tablist"
+        data-variant={variant}
         aria-orientation={context.orientation}
         className={`wp-pivot-list ${className}`}
       />

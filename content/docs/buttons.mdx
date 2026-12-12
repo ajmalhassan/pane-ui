@@ -61,3 +61,55 @@ import { BackButton } from "@pane-ui/react";
 ```
 
 `label` defaults to `"Back"`. Supply a localized label or a destination when useful. Native button props, refs, and `loading` are supported. The control does not navigate automatically: the application owns browser history and transition timing. The 48px target remains the same on mobile.
+
+## QuantityStepper
+
+Use one controlled stepper for an item on a shelf, its detail screen and an editable line in a basket. The plus stays mounted as the count appears. Removing the final unit returns keyboard focus to Add. If the entire row disappears, move focus to a surviving row or the empty state yourself.
+
+```tsx
+"use client";
+import { useState } from "react";
+import { QuantityStepper } from "@pane-ui/react";
+
+export function Tickets() {
+  const [tickets, setTickets] = useState(0);
+  return (
+    <QuantityStepper
+      label="Tickets"
+      addText="Add tickets"
+      value={tickets}
+      max={6}
+      onValueChange={setTickets}
+    />
+  );
+}
+```
+
+Supply a nonnegative safe integer `value` within the inclusive `min` and `max` bounds. Defaults are zero and Number.MAX_SAFE_INTEGER. Invalid inputs throw. At a bound, the button remains focusable and ignores activation. Use `disabled` for unavailable controls. The ref targets the increment button. Both buttons use type button and never submit a surrounding form.
+
+Use `min={1}` for a line with its own Remove action. Set `collapseAtZero={false}` for a permanent pair of buttons. Omit `addText` for a compact plus. Localize `labels` with `add`, `remove`, `increase` and `decrease` strings. Include the product name for repeated actions. See [tiles with independent commands](/docs/tiles#a-collection-with-independent-actions).
+
+## Link to a route
+
+Use `ButtonLink` for a destination that needs command styling and `BackLink` for the circular Back glyph with a visible destination label. Both take a required string `href`, native anchor attributes and an anchor ref. A normal anchor works without a router. `ButtonLink` shares Button’s variants. Use Button for a submit or pending operation.
+
+In a Next.js client component, pass `next/link` as the renderer. It owns the single anchor, so Tab, modified clicks, link previews and open in new tab still work.
+
+```tsx
+"use client";
+import Link from "next/link";
+import { BackLink, ButtonLink } from "@pane-ui/react";
+
+export function CartRoutes() {
+  return (
+    <>
+      <BackLink as={Link} href="/" label="Keep shopping" />
+      <ButtonLink as={Link} variant="accent" href="/checkout">
+        Checkout
+      </ButtonLink>
+    </>
+  );
+}
+```
+
+The same `as` prop works on `BoardLink`, `TileLink` and `AppBarLink`. On a ListItem, use `action={{ type: "link", as: Link, href: "/orders" }}`. A custom renderer must pass the children, native attributes, events and ref to one anchor. Keep router-specific options inside a small adapter. These APIs require the [local package build](/docs/installation#build-locally-optional).

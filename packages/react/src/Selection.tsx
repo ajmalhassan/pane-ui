@@ -4,6 +4,7 @@ import {
   useId,
   type ComponentPropsWithoutRef,
   type ReactNode,
+  type Ref,
 } from "react";
 import { FieldDescription, FieldError } from "./Field.js";
 const present = (value: ReactNode) =>
@@ -101,6 +102,8 @@ export interface RadioGroupProps
   label: ReactNode;
   name: string;
   options: readonly RadioOption[];
+  /** Native focus target for form controllers. The enabled controlled selection or first enabled option. The group ref still targets the fieldset. */
+  inputRef?: Ref<HTMLInputElement>;
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -114,6 +117,7 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
       label,
       name,
       options,
+      inputRef,
       value,
       defaultValue,
       onValueChange,
@@ -127,6 +131,12 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
     ref,
   ) {
     const id = useId();
+    const focusOption =
+      !props.disabled && inputRef
+        ? options.find(
+            (option) => !option.disabled && option.value === value,
+          ) ?? options.find((option) => !option.disabled)
+        : undefined;
     const descriptionId = present(description)
       ? `${id}-description`
       : undefined;
@@ -174,6 +184,7 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
                   <span className="wp-selection-control wp-selection-radio">
                     <input
                       id={optionId}
+                      ref={option === focusOption ? inputRef : undefined}
                       type="radio"
                       name={name}
                       value={option.value}
@@ -190,7 +201,11 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
                           : undefined
                       }
                       onChange={() => {}}
-                      aria-describedby={descriptions(hintId, errorId)}
+                      aria-describedby={descriptions(
+                        hintId,
+                        descriptionId,
+                        errorId,
+                      )}
                     />
                     <span className="wp-selection-visual" aria-hidden="true" />
                   </span>

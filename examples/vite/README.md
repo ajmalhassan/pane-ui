@@ -11,6 +11,7 @@ npm --prefix examples/vite run dev
 
 Open the URL Vite prints. Choose an example. These links assume port 5173. The Examples tile inside Start returns to the local starter. Docs and About link to the project site.
 
+- [Airwaves](http://127.0.0.1:5173/?example=airwaves)
 - [Smart home](http://127.0.0.1:5173/?example=home)
 - [Personal dashboard](http://127.0.0.1:5173/?example=dashboard)
 - [Field Notes](http://127.0.0.1:5173/?example=blog)

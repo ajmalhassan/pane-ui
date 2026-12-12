@@ -5,6 +5,7 @@ export default {
   typography: "Typography and spacing",
   motion: "Motion principles",
   "accessibility-support": "Accessibility and support",
+  "tile-hub": "TileHub",
   composition: "Composition patterns",
   tiles: "Tiles and grid",
   "tile-editor": "Editing a board",

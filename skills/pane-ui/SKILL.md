@@ -7,12 +7,28 @@ description: Build accessible React 19 tile layouts, dashboards, app launchers a
 
 Resolve guide links against your running docs server or [the project site](https://pane.ajmalhassan.com/). Prefer the same checkout as the installed package. Read the manifest from `@pane-ui/react/api.json` or the matching site's `/api.json`. Check the version and actual exports in the installed package. The board, PageHeader, Stack and Text APIs require the repository build until published. Use Node 24 and a React 19 project with CSS Modules. If your installed package lacks the necessary exports, run `npm ci && npm run build:library && npm pack ./packages/react` in the repository. Install the resulting tarball in the consumer. Do not import from the site or source tree.
 
-1. Find a close example in `/llms.txt`. Open `/examples/<id>/source.md` for setup and all source files. Keep the relative paths. Choose `festival` for poster tiles, saved items and scroll restoration, `station` for a complete screen with a header, filters and saved items, `home` for controls, `dashboard` for editable layouts, `blog` for editorial content, `portfolio` for dialogs, `departures` for live updates or `start` for reversible navigation.
+1. Find a close example in `/llms.txt`. Open `/examples/<id>/source.md` for setup and all source files. Keep the relative paths. Choose `airwaves` for a complete TileHub with playback and reversible navigation, `festival` for poster tiles, saved items and scroll restoration, `station` for a complete screen with a header, filters and saved items, `home` for controls, `dashboard` for editable layouts, `blog` for editorial content, `portfolio` for dialogs, `departures` for live updates or `start` for reversible navigation.
 2. Import the base stylesheet once, then the optional board stylesheet. Wrap the surface in Theme. Keep interactive components inside a client boundary in React Server Component projects.
 3. Use TileGrid for flow, TileBoard for explicit maps, or placeTiles for a list of spans. Each unique ID must fill a rectangle within its own group. A dot is empty. Keep items in meaningful reading order across breakpoints.
 4. Use BoardLink for destinations, BoardButton for actions and Tile for static information. Keep artwork decorative. Put meaningful state in accessible names, descriptions, progress values or aria-pressed. Never nest controls inside links or buttons.
 5. Keep native Tab behavior for launchers. Use navigation="spatial" with a named group of related actions. Preserve keyboard alternatives for drag gestures. Respect reduced motion and pause auto-updating surfaces. Let useTileNavigation finish exits before unmounting a board.
 6. Check the result at 320px and desktop width, with enlarged text, keyboard only and reduced motion. Verify Back restores focus, empty and error paths work, and interactions change real state. Typecheck against the installed package.
+
+## Design a hub around real state
+
+Before choosing components, write down what each tile reveals, what changes it and what opens on activation. Give priority to the most useful live state. A receipt tile opens that receipt. A pin survives reload and shortcuts the saved item. Use a wide face for a useful summary, a square for one object or count, and a compact control for a quick action. Use a list for receipt lines. Do not repeat the same destinations as tabs. Reserve Pivot for peer views that change the content under the same heading.
+
+Start a single-level launcher with `Theme` and [TileHub](/docs/tile-hub). Pass `value={null}` for home, an item ID for detail and update the value in `onValueChange`. Assign either `detail` or an in-place `onClick` per item. Keep data above the hub so the board tells the truth on return. The hub supplies the heading, margins, tile wave, back control and focus handoff. Use `treatment="poster"` behind art labels or `treatment="glyph"` with one SVG. Pair detail content with `Split`. For actual URLs keep BoardLink and native navigation.
+
+Use TileCollection with stable IDs for filtered records, TileBoard for a composed hub. Use ContentTile with a BoardLink or BoardButton plus a sibling `action`. Prefer QuantityStepper to hand-built Add and increment controls. See `/examples/shop/source.md`. Use `context` for a short price, `updateKey` for refreshed tile content, `linearize` for text-heavy boards, and PivotList variant="display" for large section headings. Keep labels in flow.
+
+Check three moments in a running browser. Change a count without moving the pressed target. Open the exact item shown. Return to the same item, scroll position and filter with the wave retracing its edge. Prefer Pane's built-in presence, press, slide and reflow motion. Skip replay on unrelated edits. Test with reduced motion too.
+
+## Next.js and form controls
+
+Use the [Plum Market source](https://github.com/ajmalhassan/pane-ui/tree/main/examples/next) for server routes and checkout. Import styles once in the root layout. Keep interactive state inside a client boundary. Use ButtonLink, BackLink, AppBarLink, TileLink or BoardLink with `as={Link}` from next/link and a string href. For receipt rows use `List density="compact"` and `action={{ type: "link", as: Link, href }}`. Each destination gets one anchor. Keep related actions outside it. Key a Transition by pathname when the router replaces the page. Skip the first entrance, reverse on return and restore the original link in the selected panel.
+
+For React Hook Form, use register on TextField and [Controller on RadioGroup](/docs/selection#react-hook-form) with `inputRef={field.ref}`, name, value, onBlur and onValueChange. Try invalid submission, server rejection, offline retry and a second submit during loading. Check the installed manifest for these additions.
 
 ## Build the screen before styling it
 

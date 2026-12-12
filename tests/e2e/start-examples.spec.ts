@@ -303,9 +303,20 @@ test("checkout is local and reports the correct total", async ({ page }) => {
   await page.goto("/examples/shop");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
+  const product = button("Arc Lamp, $58.00");
+  await product.click();
+  await expect(page.getByRole("dialog", { name: "Arc Lamp" })).toContainText(
+    "powder-coated steel",
+  );
+  await button("Continue shopping").click();
+  await expect(product).toBeFocused();
   await button("Add Arc Lamp to cart").click();
+  await expect(button("Cart (1)")).toContainText("$58.00");
   await button("Cart (1)").click();
-  await button("Increase Arc Lamp quantity").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Increase Arc Lamp quantity" })
+    .click();
   await button("Place demo order").click();
   await expect(
     page.getByRole("dialog", { name: "Demo order confirmed" }),
@@ -745,6 +756,12 @@ test("festival bookmarks stay clickable and overlapping films can be resolved", 
   for (const name of ["Sun Ferry", "The Listening Room"]) {
     await page.getByRole("button", { name: "Save " + name }).click();
   }
+  await expect(page.getByRole("link", { name: /^Sun Ferry,/ })).toContainText(
+    "Clashes with The Listening Room",
+  );
+  await expect(
+    page.getByRole("link", { name: /^The Listening Room,/ }),
+  ).toContainText("Clashes with Sun Ferry");
   const saved = page.getByRole("tab", { name: /saved 2/ });
   await saved.click();
   await expect(page.getByText("1 clash", { exact: true })).toBeVisible();

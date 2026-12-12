@@ -4,7 +4,7 @@ A React component library inspired by Windows Phone: light, spacious typography,
 
 **Public alpha.** Install `@pane-ui/react@alpha` from npm. Licensed under MIT; APIs may change before 1.0. See the support documentation for verified coverage and remaining manual checks.
 
-For the new motion, typography, board, editing and spatial navigation APIs, use the [local build](examples/vite/README.md#outside-this-checkout) until the next release. See the [17 examples](examples/README.md) and [build guide for coding agents](skills/pane-ui/SKILL.md).
+For the new motion, typography, board, editing and spatial navigation APIs, use the [local build](examples/vite/README.md#outside-this-checkout) until the next release. See the [18 examples](examples/README.md) and [build guide for coding agents](skills/pane-ui/SKILL.md).
 
 ## Run the project site
 
@@ -60,9 +60,13 @@ npm run start -- --port 3101
 
 Open [the production preview](http://localhost:3101). The `postbuild` script indexes only docs into ignored `public/_pagefind/`. Development does not regenerate the search index: search needs a successful build and may show stale results after editing docs until the next build. Run the full `npm run build` command so its indexing step runs. Do not run development and production servers against the same `.next` directory at the same time.
 
+### Next.js storefront
+
+Run `npm run example:next` to shop [Plum Market](examples/next/README.md) on port 4197. The production preview installs the packed library into a clean project. It includes server-rendered product routes, a saved cart, delivery validation, stock recovery and receipts. Orders are simulated.
+
 ### Plain React examples
 
-The [Vite starter](examples/vite/README.md) runs all seventeen examples without Next.js. After the root install:
+The [Vite starter](examples/vite/README.md) runs all eighteen examples without Next.js. After the root install:
 
 ```sh
 npm run build:library
@@ -151,6 +155,7 @@ LIBRARY_PRODUCTION=1 npm run test:site:browser
 npm --prefix examples/vite ci
 npm --prefix examples/vite run build
 npm run test:starter
+npm run test:next
 ```
 
 `test:package` installs the packed distribution into a clean temporary React consumer and server-renders it. Browser tests check tile geometry, touch contact, reduced motion, workshop interactions, and accessibility. The site browser gate uses the production build for docs search and phone journeys; install Playwright Chromium first with `npx playwright install chromium`. Set `ARTIFACT_BASE_URL=http://127.0.0.1:3101` to test an existing production preview instead of starting a managed server. See [the verification report](docs/library-verification.md) for measured results and remaining release work.

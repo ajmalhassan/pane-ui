@@ -9,6 +9,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
+import type { LinkComponent } from "./ButtonLink.js";
 import { usePressTilt } from "./usePressTilt.js";
 import { Button } from "./Button.js";
 import { Pressable } from "./Pressable.js";
@@ -42,15 +43,19 @@ export const AppBarAction = forwardRef<HTMLButtonElement, AppBarActionProps>(
 
 export interface AppBarLinkProps
   extends Omit<ComponentPropsWithoutRef<"a">, "children"> {
+  as?: LinkComponent;
   href: string;
   icon: ReactNode;
   label: string;
 }
 export const AppBarLink = forwardRef<HTMLAnchorElement, AppBarLinkProps>(
-  function AppBarLink({ icon, label, className = "", ...props }, ref) {
+  function AppBarLink(
+    { as: Link = "a", icon, label, className = "", ...props },
+    ref,
+  ) {
     const tilt = usePressTilt<HTMLAnchorElement>(props);
     return (
-      <a
+      <Link
         {...props}
         {...tilt}
         ref={ref}
@@ -60,7 +65,7 @@ export const AppBarLink = forwardRef<HTMLAnchorElement, AppBarLinkProps>(
           {icon}
         </span>
         <span>{label}</span>
-      </a>
+      </Link>
     );
   },
 );

@@ -41,6 +41,8 @@ import { Pivot, PivotList, PivotTrigger, PivotPanel } from "@pane-ui/react";
 | `PivotTrigger.value`, `PivotPanel.value` | `string`; required                           | Matching identity, unique per tab/panel pair.                 |
 | Native props / refs                      | Pivot, List, Panel: `div`; Trigger: `button` | Refs target those elements; Trigger supports native disabled. |
 
+Use `<PivotList variant="display" aria-label="Aisles">` for large, horizontally scrolling section names. Selected text uses full contrast and the neighboring sections stay in view where space permits. The default `standard` variant keeps a moving underline. Both use the same reversible panel slide.
+
 ## Behavior and composition
 
 Keep all compound parts inside the same Pivot. Name PivotList with `aria-label` or `aria-labelledby`. Supply unique values, and specify `defaultValue` when custom wrappers conceal triggers during server rendering. The first enabled trigger is the fallback selection.

@@ -7,12 +7,16 @@ import {
   type ReactNode,
 } from "react";
 
+import type { LinkComponent } from "./ButtonLink.js";
+
 export interface ListProps extends ComponentPropsWithoutRef<"ul"> {
   /** Opt-in entrance using the shared stagger motion, capped at 240ms delay. */
   animate?: boolean;
+  /** Tighten line items and emphasize totals while retaining touch targets. */
+  density?: "default" | "compact";
 }
 export const List = forwardRef<HTMLUListElement, ListProps>(function List(
-  { animate = false, className = "", ...props },
+  { animate = false, density, className = "", ...props },
   ref,
 ) {
   return (
@@ -21,6 +25,7 @@ export const List = forwardRef<HTMLUListElement, ListProps>(function List(
       ref={ref}
       role={props.role ?? "list"}
       className={`wp-list ${className}`}
+      data-density={density}
       data-animate={animate || undefined}
     />
   );
@@ -28,6 +33,7 @@ export const List = forwardRef<HTMLUListElement, ListProps>(function List(
 export type ListItemAction =
   | {
       type: "link";
+      as?: LinkComponent;
       href: string;
       props?: Omit<ComponentPropsWithRef<"a">, "children" | "href">;
     }
@@ -71,16 +77,17 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(
         </span>
       </>
     );
+    const Link = action?.type === "link" ? action.as ?? "a" : "a";
     return (
       <li {...props} ref={ref} className={`wp-list-item ${className}`}>
         {action?.type === "link" ? (
-          <a
+          <Link
             {...action.props}
             href={action.href}
             className={`wp-list-primary wp-list-interactive ${action.props?.className ?? ""}`}
           >
             {content}
-          </a>
+          </Link>
         ) : action?.type === "button" ? (
           <button
             {...action.props}

@@ -58,11 +58,15 @@ for (const name of [
   "Reflow",
   "Stagger",
   "Button",
+  "ButtonLink",
   "AppBar",
   "Pivot",
   "Panorama",
   "TileSequence",
   "TileBoard",
+  "TileHub",
+  "QuantityStepper",
+  "TileCollection",
   "TileArtwork",
   "useTileNavigation",
   "useTileActivity",
@@ -112,7 +116,7 @@ writeFileSync(
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
-import { Theme, TileLink, RevealTile, LiveTile, Transition, Stagger, Pivot, PivotList, PivotTrigger, PivotPanel, Panorama, TileSequence, Button, IconButton, AppBarLink, AppBarOverflow, ProgressDots, Field, TextField, TextArea, Checkbox, Switch, RadioGroup, Select, Slider, Progress, ProgressRing, MessageBanner, Dialog, AlertDialog, Menu, Popover, List, ListItem, SectionHeader, EmptyState } from '@pane-ui/react';
+import { Theme, TileLink, RevealTile, LiveTile, Transition, Stagger, Pivot, PivotList, PivotTrigger, PivotPanel, Panorama, TileSequence, BoardLink, TileCollection, ContentTile, QuantityStepper, Button, IconButton, AppBarLink, AppBarOverflow, ProgressDots, Field, TextField, TextArea, Checkbox, Switch, RadioGroup, Select, Slider, Progress, ProgressRing, MessageBanner, Dialog, AlertDialog, Menu, Popover, List, ListItem, SectionHeader, EmptyState } from '@pane-ui/react';
 const html = renderToString(h(Theme, {mode:'light'},
   h(TileLink, {href:'/hello',label:'hello'}, 'world'),
   h(RevealTile, {label:'details',front:'front',back:'back'}),
@@ -123,6 +127,7 @@ const html = renderToString(h(Theme, {mode:'light'},
   h(Pivot, {defaultValue:'first'}, h(PivotList, {'aria-label':'sections'}, h(PivotTrigger, {value:'first'}, 'first')), h(PivotPanel, {value:'first'}, 'pivot body')),
   h(Panorama, {'aria-label':'journey',items:[{id:'a',label:'a',children:'panorama body'}]}),
   h(TileSequence, {show:true, items:[{id:'a',content:'sequence body'}]}),
+  h(TileCollection, {appear:true,items:[{id:'tea',content:h(ContentTile, {action:h(QuantityStepper,{label:'Tea',value:1,onValueChange:()=>{}})},h(BoardLink,{label:'Tea',href:'/tea',context:'Tea price'}))}]}),
   h(Button, {loading:true}, 'save command'),
   h(IconButton, {label:'Add item',icon:'+'}),
   h(AppBarLink, {href:'/docs',label:'Docs',icon:'?'}),
@@ -152,6 +157,7 @@ assert(html.includes('data-mode="light"'));
 assert(html.includes('pivot body'));
 assert(html.includes('panorama body'));
 assert(html.includes('sequence body'));
+assert(html.includes('Tea price') && html.includes('Remove Tea'));
 assert(html.includes('save command'));
 assert(html.includes('extra commands'));
 assert(html.includes('aria-label="Syncing content"'));
@@ -213,12 +219,17 @@ writeFileSync(
   join(temp, "consumer.tsx"),
   `
 import { createRef } from 'react';
-import {BoardLink,BoardButton} from '@pane-ui/react';
+import {BoardButton, TileHub, Split, type TileHubItem} from '@pane-ui/react';
+const radio = <TileHub heading="radio" groups={[{rows:["play art"],items:[{id:"play",label:"Play",onClick:()=>{}},{id:"art",label:"Album",treatment:"poster",detail:<Split><div/><div/></Split>}]}]} value={null} onValueChange={id=>id?.toUpperCase()} />;
+// @ts-expect-error Choose exactly one activation behavior.
+const ambiguous: TileHubItem = {id:"song",label:"Song",detail:"Mix",onClick:()=>{}};
+// @ts-expect-error Empty tiles cannot be activated.
+const missing: TileHubItem = {id:"song",label:"Song"};
 // @ts-expect-error Board links always have a destination.
 const noHref = <BoardLink label="mail" />;
 // @ts-expect-error Icon buttons need a name.
 const noLabel = <BoardButton iconOnly>+</BoardButton>;
-import { Theme, TileLink, RevealTile, Transition, Panorama, TileSequence, Button, IconButton, AppBarLink, AppBarOverflow, ProgressDots, Field, TextField, TextArea, Checkbox, Switch, RadioGroup, Select, Slider, Progress, ProgressRing, MessageBanner, Dialog, AlertDialog, Menu, Popover, List, ListItem, SectionHeader, EmptyState } from '@pane-ui/react';
+import { Theme, TileLink, RevealTile, Transition, Panorama, TileSequence, BoardLink, TileCollection, ContentTile, QuantityStepper, Button, IconButton, AppBarLink, AppBarOverflow, ProgressDots, Field, TextField, TextArea, Checkbox, Switch, RadioGroup, Select, Slider, Progress, ProgressRing, MessageBanner, Dialog, AlertDialog, Menu, Popover, List, ListItem, SectionHeader, EmptyState } from '@pane-ui/react';
 import {PageHeader, Text, Stack} from '@pane-ui/react';
 // @ts-expect-error Visual sizes do not select the native heading level.
 const badHeader = <PageHeader level="hero" heading="library" />;
@@ -280,6 +291,9 @@ const commandLink = <AppBarLink href="/docs" label="Docs" icon="?" />;
 const unnamed = <IconButton icon="+" />;
 // @ts-expect-error Command destinations must provide a real href.
 const destination = <AppBarLink label="Docs" icon="?" />;
+const shop = <TileCollection appear retainSpace items={[{id:"tea",content:<ContentTile action={<QuantityStepper value={1} label="Tea" onValueChange={n=>n.toFixed()} />}><BoardLink href="/tea" label="Tea" context="Tea price"/></ContentTile>}]}/>;
+// @ts-expect-error A controlled quantity must have a change handler.
+const incomplete = <QuantityStepper value={1} label="Tea" />;
 const sequence = <TileSequence show items={[{id:'a',content:'tile',size:'wide'}]} />;
 // @ts-expect-error A panorama item needs a stable identity.
 const invalidPanorama = <Panorama items={[{label:'a',children:'content'}]} />;

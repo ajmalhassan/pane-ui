@@ -408,3 +408,43 @@ it("suspends a live tile outside the viewport and resumes at the same frame", ()
     vi.unstubAllGlobals();
   }
 });
+
+it("registers global press cleanup only for active controls, releasing it on blur or unmount", () => {
+  const add = vi.spyOn(window, "addEventListener");
+  const remove = vi.spyOn(window, "removeEventListener");
+  const listeners = () =>
+    add.mock.calls.filter(([type]) => type === "pointerup");
+  const { unmount } = render(
+    <>
+      {Array.from({ length: 100 }, (_, i) => (
+        <Pressable key={i}>Add {i}</Pressable>
+      ))}
+    </>,
+  );
+  expect(listeners()).toHaveLength(0);
+  const target = screen.getByText("Add 4");
+  vi.spyOn(target, "getBoundingClientRect").mockReturnValue({
+    left: 0,
+    top: 0,
+    width: 100,
+    height: 100,
+  } as DOMRect);
+  const move = () =>
+    fireEvent.pointerMove(target, {
+      pointerType: "mouse",
+      clientX: 50,
+      clientY: 30,
+    });
+  move();
+  move();
+  expect(listeners()).toHaveLength(1);
+  fireEvent.blur(window);
+  expect(remove).toHaveBeenCalledWith("pointerup", listeners()[0][1]);
+  expect(target.style.getPropertyValue("--wp-press-rotate-x")).toBe("");
+  move();
+  expect(listeners()).toHaveLength(2);
+  unmount();
+  expect(remove).toHaveBeenCalledWith("pointerup", listeners()[1][1]);
+  add.mockRestore();
+  remove.mockRestore();
+});
