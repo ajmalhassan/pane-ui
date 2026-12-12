@@ -104,6 +104,8 @@ The public API can change before 1.0. This alpha includes native form controls, 
 
 ## Replacing screens and moving items
 
+Use `onSettled(viewKey)` for work that needs the final screen height, such as restoring a scrolled list on Back. It runs once after the outgoing view unmounts, including instant and reduced-motion changes. It skips initial mount, content edits and interrupted destinations. Save the originating item's ID and scroll position before opening a detail. On return, restore the scroll position, focus the surviving item with `focus({ preventScroll: true })` and reveal it with `scrollIntoView({ block: "nearest" })`. Respect focus if the user has already moved elsewhere.
+
 Use `ViewTransition` around a changing region with a stable string `viewKey` and `direction="forward"` or `"backward"` on return. Keep shared controls outside. The previous screen stays mounted and inert for the slide, so use distinct IDs and refs and manage focus on arrival and return. Use `Reflow` around a collection and mark moving elements with stable, unique `data-reflow` values. Re-render the wrapper with the new layout. Both forward native div props and refs and accept `duration` in milliseconds (420 and 240 respectively). Zero and reduced motion settle immediately.
 
 ## Pivot: related views
@@ -346,7 +348,7 @@ Panels have a brief 140ms entrance, disabled under reduced motion, and immediate
 
 List renders a native `ul`, with an explicit list role to preserve semantics when bullets are removed. Place ListItem directly inside it; SectionHeader belongs outside the list, associated through `aria-labelledby` if needed. ListItem always renders a native `li`. Its primary region is static by default; `action={{type:'link',href,props}}` creates a native anchor, while `action={{type:'button',props}}` creates a native button (default type button). Link navigation, modified clicks, native disabled behavior and supplied events remain browser-owned. Ref/ordinary attributes target the ul/li; action props target the primary link/button.
 
-Use `ListItem`’s `action.props.ref` to restore focus to the primary button or link. The outer ref points to the list item.
+Secondary actions wrap below the main action when the remaining space drops below 11rem. Use `ListItem`’s `action.props.ref` to restore focus to the primary button or link. The outer ref points to the list item.
 
 Title, description, meta and leading slots compose row content. Keep these slots noninteractive when the primary region is a link/button; put menus and other controls in `actions`, which renders as a separate sibling region. This avoids nested buttons and accidental row activation. Thumbnail images should have empty alt text when decorative/redundant or meaningful alt text if they convey additional information. Supply a concise action aria-label through action props when the entire row's text would be too verbose. Leading slots default to 64px, reducing to 48px on narrow screens; text wraps rather than truncating.
 
@@ -372,6 +374,8 @@ The heading inherits `--wp-font` and uses `--wp-display-weight` and `--wp-displa
 
 Import `@pane-ui/react/styles.css` and `@pane-ui/react/tiles.css` once. Use `TileBoard` for a named grid of independently sized groups, `BoardLink` for destinations and `BoardButton` for actions. Compose `TileMosaic` and `FlipArtwork` inside `TileMotion` for pausable artwork. `useTileNavigation` coordinates TileBoard and Transition while the application owns its URL.
 
-The repository includes sixteen [runnable examples](https://github.com/ajmalhassan/pane-ui/tree/main/examples). Build the local tarball for these APIs until the next alpha is published.
+Standalone board controls accept an aspect ratio and leave room for sibling controls. Within a sequence they fill the slot. Badges reserve space above the body. Horizontal Pivot lists reveal the selected tab on mount, selection and resize. See the [festival guide](https://pane.ajmalhassan.com/examples/festival) for these patterns.
+
+The repository includes seventeen [runnable examples](https://github.com/ajmalhassan/pane-ui/tree/main/examples). Build the local tarball for these APIs until the next alpha is published.
 
 For related controls use `navigation="spatial"` on a named board. Build an editable layout with `placeTiles`, `applyTileEdit` and `restoreTileLayout`. Read `@pane-ui/react/api.json` for the public exports and their types. The manifest is a separate tooling asset. It adds no JavaScript to application bundles.

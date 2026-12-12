@@ -13,6 +13,8 @@
 .wp-pivot-trigger {
   position: relative;
   flex: 0 0 auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 0.25rem 0 0.5rem;
   border: 0;
   border-bottom: 3px solid transparent;

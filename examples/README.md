@@ -1,27 +1,28 @@
 # Pane UI examples
 
-[Run the Vite starter](vite/README.md) with Node 24 and React 19. All sixteen examples use the local build of `@pane-ui/react`. Start from the matching source revision when copying a recipe. The board and typography APIs require this build.
+[Run the Vite starter](vite/README.md) with Node 24 and React 19. All seventeen examples use the local build of `@pane-ui/react`. Start from the matching source revision when copying a recipe. The board and typography APIs require this build.
 
-| Example            | Source                                            | Try this                                                              | Components worth studying                                         |
-| ------------------ | ------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Smart home         | [HomeExample](shared/HomeExample.tsx)             | Change a scene and inspect individual devices                         | TileBoard, BoardButton, Dialog                                    |
-| Personal dashboard | [DashboardExample](shared/DashboardExample.tsx)   | Move, resize and pin tiles, undo an edit and save locally             | applyTileEdit, placeTiles, restoreTileLayout                      |
-| Field Notes        | [BlogExample](shared/BlogExample.tsx)             | Search the journal, open a story and save it for later                | TextField, EmptyState, BackButton                                 |
-| Studio Nila        | [PortfolioExample](shared/PortfolioExample.tsx)   | Read a design brief, then close it and return to the project          | Pressable, Dialog                                                 |
-| Delivery analytics | [AnalyticsExample](shared/AnalyticsExample.tsx)   | Compare periods and inspect the underlying data table                 | Theme, Button, native SVG and table                               |
-| Coast Rail         | [StationExample](shared/StationExample.tsx)       | Switch stations, save a departure and reload the timetable            | PageHeader, Stack, Text, Pivot, Field, Select                     |
-| Departures         | [DeparturesExample](shared/DeparturesExample.tsx) | Filter flights, simulate a failed update and retry                    | LiveTile, useTileActivity                                         |
-| Nearfield          | [MusicExample](shared/MusicExample.tsx)           | Browse records and play a synthesized preview                         | Transition, Progress, BackButton                                  |
-| Counterform        | [ShopExample](shared/ShopExample.tsx)             | Adjust basket quantities and complete a simulated order               | Dialog, Select, IconButton                                        |
-| Field Atlas        | [ProjectsExample](shared/ProjectsExample.tsx)     | Create a task, change its stage and undo                              | List, Field, Select, Progress                                     |
-| Pocket Beats       | [BeatExample](shared/BeatExample.tsx)             | Change a pad with Space while a loop plays                            | BoardButton, TileBoard, Slider                                    |
-| Weekend planner    | [PackExample](shared/PackExample.tsx)             | Pack a bag, remove an item and undo                                   | Artwork, Checkbox, Progress, Field                                |
-| Focus timer        | [FocusExample](shared/FocusExample.tsx)           | Start one minute, pause, resume and finish                            | BoardButton, Progress, TextField                                  |
-| Start              | [StartExample](shared/start/StartExample.tsx)     | Open Music, return, then open the [phone](shared/phone/PhoneDemo.tsx) | TileBoard, TileMosaic, FlipArtwork, TileMotion, useTileNavigation |
-| Settings           | [SettingsExample](shared/SettingsExample.tsx)     | Enter an invalid email, save, then reset a draft                      | Field, Switch, RadioGroup, Select                                 |
-| Inbox              | [InboxExample](shared/InboxExample.tsx)           | Filter mail, compose a message and find it in Sent                    | List, Dialog, TextArea, EmptyState                                |
+| Example            | Source                                            | Try this                                                                   | Components worth studying                                         |
+| ------------------ | ------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Smart home         | [HomeExample](shared/HomeExample.tsx)             | Change a scene and inspect individual devices                              | TileBoard, BoardButton, Dialog                                    |
+| Personal dashboard | [DashboardExample](shared/DashboardExample.tsx)   | Move, resize and pin tiles, undo an edit and save locally                  | applyTileEdit, placeTiles, restoreTileLayout                      |
+| Field Notes        | [BlogExample](shared/BlogExample.tsx)             | Search the journal, open a story and save it for later                     | TextField, EmptyState, BackButton                                 |
+| Studio Nila        | [PortfolioExample](shared/PortfolioExample.tsx)   | Read a design brief, then close it and return to the project               | Pressable, Dialog                                                 |
+| Delivery analytics | [AnalyticsExample](shared/AnalyticsExample.tsx)   | Compare periods and inspect the underlying data table                      | Theme, Button, native SVG and table                               |
+| Afterimage         | [FestivalExample](shared/FestivalExample.tsx)     | Save overlapping screenings and return to a poster after resolving a clash | BoardLink, Pivot, ViewTransition, ListItem                        |
+| Coast Rail         | [StationExample](shared/StationExample.tsx)       | Switch stations, save a departure and reload the timetable                 | PageHeader, Stack, Text, Pivot, Field, Select                     |
+| Departures         | [DeparturesExample](shared/DeparturesExample.tsx) | Filter flights, simulate a failed update and retry                         | LiveTile, useTileActivity                                         |
+| Nearfield          | [MusicExample](shared/MusicExample.tsx)           | Browse records and play a synthesized preview                              | Transition, Progress, BackButton                                  |
+| Counterform        | [ShopExample](shared/ShopExample.tsx)             | Adjust basket quantities and complete a simulated order                    | Dialog, Select, IconButton                                        |
+| Field Atlas        | [ProjectsExample](shared/ProjectsExample.tsx)     | Create a task, change its stage and undo                                   | List, Field, Select, Progress                                     |
+| Pocket Beats       | [BeatExample](shared/BeatExample.tsx)             | Change a pad with Space while a loop plays                                 | BoardButton, TileBoard, Slider                                    |
+| Weekend planner    | [PackExample](shared/PackExample.tsx)             | Pack a bag, remove an item and undo                                        | Artwork, Checkbox, Progress, Field                                |
+| Focus timer        | [FocusExample](shared/FocusExample.tsx)           | Start one minute, pause, resume and finish                                 | BoardButton, Progress, TextField                                  |
+| Start              | [StartExample](shared/start/StartExample.tsx)     | Open Music, return, then open the [phone](shared/phone/PhoneDemo.tsx)      | TileBoard, TileMosaic, FlipArtwork, TileMotion, useTileNavigation |
+| Settings           | [SettingsExample](shared/SettingsExample.tsx)     | Enter an invalid email, save, then reset a draft                           | Field, Switch, RadioGroup, Select                                 |
+| Inbox              | [InboxExample](shared/InboxExample.tsx)           | Filter mail, compose a message and find it in Sent                         | List, Dialog, TextArea, EmptyState                                |
 
-Changes stay in the current page unless you explicitly save a dashboard layout or a train to local storage or share a Pocket Beats loop in a URL. Audio starts only on request. The examples send no messages or user data to a server. Start uses the repo's [demo artwork](../public/images/start/README.md). Substitute your own artwork before distributing an adaptation.
+Changes stay in the current page unless you explicitly save a dashboard layout, a screening or a train to local storage or share a Pocket Beats loop in a URL. Audio starts only on request. The examples send no messages or user data to a server. Start uses the repo's [demo artwork](../public/images/start/README.md). Substitute your own artwork before distributing an adaptation.
 
 ## Copy an example
 

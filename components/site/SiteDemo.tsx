@@ -34,6 +34,9 @@ const examples = {
       (m) => m.AnalyticsExample,
     ),
   ),
+  festival: dynamic(() =>
+    import("@/examples/shared/FestivalExample").then((m) => m.FestivalExample),
+  ),
   station: dynamic(() =>
     import("@/examples/shared/StationExample").then((m) => m.StationExample),
   ),

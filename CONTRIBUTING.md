@@ -21,7 +21,7 @@ Open `/` for the interactive Start homepage, `/about` for the project introducti
 
 Nextra 4 renders `content/docs` through the documentation route group. `npm run build` builds the library and Next.js site, then runs `scripts/index-docs.mjs` through `postbuild`. Pagefind indexes only generated docs HTML into ignored `public/_pagefind/`; it excludes legacy portfolio pages. Development does not rebuild this index. Verify search against a fresh production build, and rebuild after docs edits to refresh its results.
 
-For the standalone React consumer, follow [examples/vite/README.md](examples/vite/README.md). All sixteen examples share source with the site. The starter uses a local package dependency, not a public registry package.
+For the standalone React consumer, follow [examples/vite/README.md](examples/vite/README.md). All seventeen examples share source with the site. The starter uses a local package dependency, not a public registry package.
 
 ## Where code belongs
 

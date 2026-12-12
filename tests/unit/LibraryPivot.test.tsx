@@ -387,3 +387,36 @@ it.each([
     expect(c).toHaveAttribute("hidden");
   },
 );
+
+it.each(["ltr", "rtl"] as const)(
+  "reveals a controlled tab within the strip without moving focus (%s)",
+  (dir) => {
+    const ui = (value: string) => (
+      <>
+        <button>Outside</button>
+        <Example dir={dir} value={value} />
+      </>
+    );
+    const { rerender } = render(ui("a"));
+    const outer = screen.getByText("Outside");
+    outer.focus();
+    const list = screen.getByRole("tablist");
+    Object.defineProperties(list, {
+      clientWidth: { value: 180 },
+      scrollWidth: { value: 300 },
+    });
+    vi.spyOn(list, "getBoundingClientRect").mockReturnValue({
+      left: 20,
+      right: 200,
+    } as DOMRect);
+    const tab = screen.getByRole("tab", { name: "Charlie" });
+    vi.spyOn(tab, "getBoundingClientRect").mockReturnValue(
+      (dir === "rtl"
+        ? { left: -100, right: 0 }
+        : { left: 220, right: 320 }) as DOMRect,
+    );
+    rerender(ui("c"));
+    expect(list.scrollLeft).toBe(dir === "rtl" ? -120 : 120);
+    expect(outer).toHaveFocus();
+  },
+);

@@ -74,6 +74,8 @@ export function Agenda() {
 
 `ViewTransition` slides both screens and adjusts the height together over 420 ms. Travel follows the reading direction. Set `direction="backward"` for Back or an earlier selection. The outgoing screen becomes inert immediately and unmounts after travel. Give each screen distinct IDs and refs. Keep any state that should survive the trip in the parent. If a trigger disappears, move focus to the incoming heading and restore focus on return.
 
+Use `onSettled(viewKey)` for work that needs the final screen height, such as restoring a scrolled list on Back. It runs once after the outgoing view unmounts, including instant and reduced-motion changes. It skips initial mount, content edits and interrupted destinations. Save the originating item's ID and scroll position before opening a detail. On return, restore the scroll position, focus the surviving item with `focus({ preventScroll: true })` and reveal it with `scrollIntoView({ block: "nearest" })`. Respect focus if the user has already moved elsewhere. See [Afterimage](/examples/festival).
+
 ## Moving items within a view
 
 Use `Reflow` for a reorder, resize or insertion, as in the [dashboard](/examples/dashboard). Mark each moving descendant with a unique, stable `data-reflow` value. Keep the React key stable too. Update the layout from the parent that renders Reflow. It compares positions immediately before and after that commit. Removed items disappear immediately. Changes confined to a child, scrolling and window resizing do not trigger a run. Animate a wrapper if the content already owns a transform.

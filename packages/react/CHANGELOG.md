@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added `ViewTransition.onSettled(viewKey)` for scroll and focus restoration after a screen change.
+- Horizontal Pivot lists reveal the current tab on selection and resize. Standalone board controls size to content and aspect ratio. Badges reserve space above tile content.
+- List actions can move to a second line and MessageBanner text scales with the root font size.
+
 - Added `ViewTransition` for replacing screens and `Reflow` for moving items within a layout. Both support reduced motion.
 - Added `Transition.appear` for initially visible overlays. Dialogs retrace their entrance on close. List actions accept a ref for focus restoration.
 - Aligned list and dialog headings with the theme display type. Board tiles respond to presses and `--wp-state-duration` supports reduced motion for small state changes.

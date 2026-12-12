@@ -7,7 +7,7 @@ description: Build accessible React 19 tile layouts, dashboards, app launchers a
 
 Resolve guide links against your running docs server or [the project site](https://pane.ajmalhassan.com/). Prefer the same checkout as the installed package. Read the manifest from `@pane-ui/react/api.json` or the matching site's `/api.json`. Check the version and actual exports in the installed package. The board, PageHeader, Stack and Text APIs require the repository build until published. Use Node 24 and a React 19 project with CSS Modules. If your installed package lacks the necessary exports, run `npm ci && npm run build:library && npm pack ./packages/react` in the repository. Install the resulting tarball in the consumer. Do not import from the site or source tree.
 
-1. Find a close example in `/llms.txt`. Open `/examples/<id>/source.md` for setup and all source files. Keep the relative paths. Choose `station` for a complete screen with a header, filters and saved items, `home` for controls, `dashboard` for editable layouts, `blog` for editorial content, `portfolio` for dialogs, `departures` for live updates or `start` for reversible navigation.
+1. Find a close example in `/llms.txt`. Open `/examples/<id>/source.md` for setup and all source files. Keep the relative paths. Choose `festival` for poster tiles, saved items and scroll restoration, `station` for a complete screen with a header, filters and saved items, `home` for controls, `dashboard` for editable layouts, `blog` for editorial content, `portfolio` for dialogs, `departures` for live updates or `start` for reversible navigation.
 2. Import the base stylesheet once, then the optional board stylesheet. Wrap the surface in Theme. Keep interactive components inside a client boundary in React Server Component projects.
 3. Use TileGrid for flow, TileBoard for explicit maps, or placeTiles for a list of spans. Each unique ID must fill a rectangle within its own group. A dot is empty. Keep items in meaningful reading order across breakpoints.
 4. Use BoardLink for destinations, BoardButton for actions and Tile for static information. Keep artwork decorative. Put meaningful state in accessible names, descriptions, progress values or aria-pressed. Never nest controls inside links or buttons.
@@ -50,6 +50,8 @@ Use `Pivot` for sibling views. Give `PivotList` an accessible name and pair each
 Check both directions and reverse midway. Check keyboard focus, long and short panels, and reduced motion. See `/docs/pivot` and `/examples/blog/source.md`.
 
 For a reader, inspector or other replacing view, use `ViewTransition` with a stable `viewKey`. Pass `direction="backward"` on return. The old screen stays mounted and inert through the slide, so give each screen distinct IDs and refs. Keep shared state and controls outside and restore focus on Back. For a layout change, wrap the collection in `Reflow` and set `data-reflow={item.id}` and `key={item.id}` on each moving item. Commit changes from the owner of Reflow. Keep typing, playback and value changes stationary. See `/docs/transition`, `/examples/inbox` and `/examples/dashboard`.
+
+For a long list, save the triggering item's ID and scroll position. Restore them in `ViewTransition.onSettled` after the returning view reaches its natural height. Handle missing items and respect focus changes during travel. Use a trigger ref for Pivot focus and unique IDs across mounted panels. A standalone BoardLink can use an aspect ratio with a separate sibling action. See `/examples/festival/source.md`.
 
 ## Minimal board
 

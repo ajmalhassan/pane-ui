@@ -65,21 +65,21 @@ See [verification history](library-verification.md) for exact results and known 
 | Button                                       |          3,311 |      1,357 |       1,375 |
 | Field, TextField, Checkbox, Select           |          4,690 |      1,641 |       1,850 |
 | Transition, Stagger, TileSequence            |          6,884 |      2,765 |       2,800 |
-| ViewTransition, Reflow                       |          4,611 |      2,209 |       2,300 |
+| ViewTransition, Reflow                       |          4,705 |      2,250 |       2,300 |
 | Board with artwork and navigation            |         14,814 |      5,917 |       6,250 |
 | applyTileEdit, placeTiles, restoreTileLayout |          1,918 |        936 |       1,050 |
 | useSpatialNavigation                         |          2,262 |      1,207 |       1,350 |
 | Menu, Popover                                |         65,826 |     24,008 |      26,500 |
-| All JavaScript exports                       |        120,081 |     41,885 |      42,496 |
-| Core stylesheet                              |         28,927 |      6,419 |       6,450 |
+| All JavaScript exports                       |        120,597 |     42,057 |      42,496 |
+| Core stylesheet                              |         28,970 |      6,425 |       6,450 |
 | Standalone motion stylesheet                 |            711 |        341 |         400 |
-| Tile board stylesheet                        |          5,935 |      1,806 |       1,850 |
+| Tile board stylesheet                        |          5,992 |      1,822 |       1,850 |
 
 Measured with esbuild 0.28.2 on Node 24.21.0. The [budgets](../scripts/library-budgets.json) also cap raw minified bytes. Check the [consumer imports](../scripts/measure-library.mjs) before comparing numbers. The core stylesheet includes motion. Import the board stylesheet separately for board layouts. Review growth against the [decision log](example-decisions.md) before changing a limit. The views import uses the same slide implementation as Pivot. Measurements of separate imports overlap.
 
 ## Latest accessibility audit
 
-See the [15-example verification](example-decisions.md#second-pass-verification) for the latest gallery checks and the [11 December 2026 audit](accessibility-audit-2026-12-11.md) for fresh cross-browser results, the Start text-reflow fix and regression coverage, and the pending manual checklist. Passing automated checks does not close the manual gates.
+See the [17-example verification](example-decisions.md#local-verification-for-decision-23) for the latest gallery checks and the [11 December 2026 audit](accessibility-audit-2026-12-11.md) for fresh cross-browser results, the Start text-reflow fix and regression coverage, and the pending manual checklist. Passing automated checks does not close the manual gates.
 
 ## Manual release gates — not yet completed
 

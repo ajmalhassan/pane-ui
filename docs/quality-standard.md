@@ -28,4 +28,4 @@ A developer should be able to reproduce Start, then build a completely different
 
 ## Current status
 
-All six implementation steps have working examples in the checkout. See [decisions 09–22](example-decisions.md#2026-12-12--fifteen-examples-and-a-second-consumer) for results, costs and remaining manual release checks. Revisit each criterion when a new example exposes a limitation.
+All six implementation steps have working examples in the checkout. See [decisions 09–23](example-decisions.md#2026-12-12--fifteen-examples-and-a-second-consumer) for results, costs and remaining manual release checks. Revisit each criterion when a new example exposes a limitation.

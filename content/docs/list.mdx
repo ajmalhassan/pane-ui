@@ -63,6 +63,8 @@ Place ListItem directly inside List. SectionHeader belongs outside the ul; assoc
 
 A link action needs a real href and retains browser navigation and modifier clicks. A button action defaults to type button; use its props for native handlers, disabled or a concise aria-label. Keep title, description, leading and meta presentational when inside a primary link/button. Put secondary buttons and menus in actions so controls remain siblings rather than nested.
 
+The primary action reserves 11rem when sharing a row. If the secondary controls need more room they move below it. For a concise link name, set `action.props["aria-label"]` to the visible title and point `aria-describedby` at the additional information. See the saved schedule in [Afterimage](/examples/festival).
+
 EmptyState is a named section, not a live region. Distinguish first-use emptiness from zero filter results and offer an appropriate next action. Filtering, selection, virtualization and result announcements are application-owned. If a mutation removes the focused row, restore focus to a surviving control such as search.
 
 Use `ListItem`’s `action.props.ref` to restore focus to the primary button or link. The outer ref points to the list item.

@@ -735,3 +735,98 @@ test("moving a tile and undoing mid-flight preserves its position", async ({
     )
     .toBe(0);
 });
+
+test("festival bookmarks stay clickable and overlapping films can be resolved", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/examples/festival");
+  for (const name of ["Sun Ferry", "The Listening Room"]) {
+    await page.getByRole("button", { name: "Save " + name }).click();
+  }
+  const saved = page.getByRole("tab", { name: /saved 2/ });
+  await saved.click();
+  await expect(page.getByText("1 clash", { exact: true })).toBeVisible();
+  const link = page.getByRole("link", { name: "Sun Ferry", exact: true });
+  await expect(link).toHaveAccessibleDescription(
+    /Clashes with The Listening Room/,
+  );
+  await link.click();
+  await page.getByRole("button", { name: "Keep Sun Ferry only" }).click();
+  await page.getByRole("button", { name: "Back to programme" }).click();
+  await expect(link).toBeFocused();
+  await page.reload();
+  await expect(page.getByRole("tab", { name: "saved 1" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(
+    page.getByText("No clashes in your schedule.", { exact: true }),
+  ).toBeVisible();
+  await page.addStyleTag({ content: "html {font-size:200% !important}" });
+  await expect
+    .poll(() =>
+      page.getByRole("tab", { name: "saved 1" }).evaluate((tab) => {
+        const { left, right } = tab.getBoundingClientRect();
+        const box = tab.parentElement!.getBoundingClientRect();
+        return left >= box.left - 1 && right <= box.right + 1;
+      }),
+    )
+    .toBe(true);
+  await expect
+    .poll(() =>
+      link.evaluate(
+        (el) =>
+          el.nextElementSibling!.getBoundingClientRect().top >=
+          el.getBoundingClientRect().bottom,
+      ),
+    )
+    .toBe(true);
+  await page.getByRole("button", { name: "Remove Sun Ferry" }).click();
+  const browse = page.getByRole("button", { name: "Browse Friday" });
+  await expect(browse).toBeFocused();
+  await browse.click();
+  await expect(page.getByRole("tab", { name: /Friday/ })).toBeFocused();
+  const poster = page.getByRole("link", { name: /The Listening Room/ });
+  await expect
+    .poll(() =>
+      poster.evaluate((tile) => {
+        const label = tile
+          .querySelector(".wp-board-label")!
+          .getBoundingClientRect();
+        const rect = tile.getBoundingClientRect();
+        return (
+          label.top >= rect.top - 0.01 && label.bottom <= rect.bottom + 0.01
+        );
+      }),
+    )
+    .toBe(true);
+});
+
+test("festival Back restores the last poster after a full reverse slide", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/examples/festival");
+  await page.getByRole("tab", { name: /Saturday/ }).click();
+  const last = page.getByRole("link", { name: /Tidal Clock/ });
+  await last.scrollIntoViewIfNeeded();
+  await last.focus();
+  await last.press("Enter");
+  const back = page.getByRole("button", { name: "Back to programme" });
+  await expect(back).toBeFocused();
+  const views = page.locator("main .wp-views");
+  await expect(views).not.toHaveAttribute("data-sliding", "true");
+  await back.click();
+  await expect(views).toHaveAttribute("data-sliding", "true");
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport({ ratio: 0.98 });
+  await page.goForward();
+  await expect(back).toBeFocused();
+  await expect(views).not.toHaveAttribute("data-sliding", "true");
+  await page.goBack();
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport({ ratio: 0.98 });
+});

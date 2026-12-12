@@ -25,6 +25,9 @@ const demos = {
   analytics: lazy(() =>
     import("./AnalyticsExample").then((m) => ({ default: m.AnalyticsExample })),
   ),
+  festival: lazy(() =>
+    import("./FestivalExample").then((m) => ({ default: m.FestivalExample })),
+  ),
   station: lazy(() =>
     import("./StationExample").then((m) => ({ default: m.StationExample })),
   ),

@@ -57,6 +57,19 @@ export const catalog = {
     uses: "PageHeader, Stack, Text, Reflow, Theme, Button, accessible SVG charts",
     files: ["AnalyticsExample.tsx", "Analytics.module.css"],
   },
+  festival: {
+    name: "Afterimage",
+    title: "plan a festival weekend.",
+    description:
+      "Browse 18 fictional films, save screenings on this device and resolve clashes in your schedule.",
+    uses: "BoardLink, IconButton, Pivot, ViewTransition, ListItem, MessageBanner, Reflow",
+    files: [
+      "FestivalExample.tsx",
+      "festival/Poster.tsx",
+      "festival/programme.ts",
+      "festival/festival.module.css",
+    ],
+  },
   station: {
     name: "Coast Rail",
     title: "catch the next train.",

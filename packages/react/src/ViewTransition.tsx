@@ -19,6 +19,8 @@ export interface ViewTransitionProps extends ComponentPropsWithoutRef<"div"> {
   direction?: TransitionDirection;
   /** Slide duration in milliseconds. Zero disables motion. @default 420 */
   duration?: number;
+  /** Called once after a key change settles at natural height, including instant changes. Skips initial mount and interrupted destinations. */
+  onSettled?: (viewKey: string) => void;
 }
 
 type View = { key: string; content: ReactNode };
@@ -29,6 +31,7 @@ export const ViewTransition = forwardRef<HTMLDivElement, ViewTransitionProps>(
       viewKey,
       direction = "forward",
       duration = 420,
+      onSettled,
       className = "",
       children,
       ...props
@@ -83,6 +86,15 @@ export const ViewTransition = forwardRef<HTMLDivElement, ViewTransitionProps>(
         interrupted,
       );
     }, [previous, ms, direction]);
+    // Wait until the outgoing tree and animated height have both been removed.
+    const last = useRef<string | null>(viewKey);
+    useLayoutEffect(() => {
+      if (previous) last.current = null;
+      else if (last.current !== viewKey) {
+        last.current = viewKey;
+        onSettled?.(viewKey);
+      }
+    }, [previous, viewKey, onSettled]);
     return (
       <div
         {...props}

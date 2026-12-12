@@ -165,6 +165,26 @@ export const Pivot = forwardRef<HTMLDivElement, PivotProps>(function Pivot(
   const from = enabled.find((item) => item.value === leaving)?.node;
   const to = enabled.find((item) => item.value === selected)?.node;
   useClientLayoutEffect(() => {
+    const list = to?.closest<HTMLElement>('[role="tablist"]');
+    if (!to || !list || orientation !== "horizontal") return;
+    // Scroll only the strip. scrollIntoView would also move the document.
+    const reveal = () => {
+      if (list.scrollWidth <= list.clientWidth) return;
+      const tab = to.getBoundingClientRect();
+      const left = list.getBoundingClientRect().left + list.clientLeft;
+      const delta =
+        Math.min(0, tab.left - left) ||
+        Math.max(0, tab.right - left - list.clientWidth);
+      if (delta) list.scrollLeft += delta;
+    };
+    reveal();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(list);
+    observer.observe(to);
+    return () => observer.disconnect();
+  }, [to, orientation, dir]);
+  useClientLayoutEffect(() => {
     if (pair.from === undefined) {
       interrupted.current = null;
       return;

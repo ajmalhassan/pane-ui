@@ -97,12 +97,12 @@
   overflow-wrap: anywhere;
 }
 .wp-message-heading {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
   margin-bottom: 6px;
 }
 .wp-message-content {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 .wp-message-actions {
@@ -113,10 +113,8 @@
 }
 .wp-message-dismiss {
   flex: none;
-  margin: -10px -10px 0 0;
-}
-.wp-message-banner:dir(rtl) .wp-message-dismiss {
-  margin: -10px 0 0 -10px;
+  margin-block-start: -10px;
+  margin-inline-end: -10px;
 }
 @media (prefers-reduced-motion: reduce) {
   .wp-progress-fill,

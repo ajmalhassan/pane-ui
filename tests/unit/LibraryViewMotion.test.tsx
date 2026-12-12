@@ -86,8 +86,9 @@ it.each(["zero", "unavailable", "reduced"])(
     if (mode === "reduced")
       vi.stubGlobal("matchMedia", () => ({ matches: true }));
     const duration = mode === "zero" ? 0 : undefined;
+    const settled = vi.fn();
     const view = (key: string) => (
-      <ViewTransition duration={duration} viewKey={key}>
+      <ViewTransition duration={duration} viewKey={key} onSettled={settled}>
         <Reflow duration={duration}>
           <span data-reflow={key}>{key}</span>
         </Reflow>
@@ -96,6 +97,7 @@ it.each(["zero", "unavailable", "reduced"])(
     const { rerender, container } = render(view("one"));
     rerender(view("two"));
     expect(container).toHaveTextContent(/^two$/);
+    expect(settled.mock.calls).toEqual([["two"]]);
     expect(tracks).toHaveLength(0);
   },
 );
@@ -156,4 +158,34 @@ it("animates a newly mounted overlay only on request and retraces the same endpo
   expect(entered).toHaveBeenCalledOnce();
   rerender(view(false));
   expect(tracks[1].frames[1].transform).toBe(tracks[0].frames[0].transform);
+});
+
+it("reports only committed destinations after removing the outgoing view", async () => {
+  const ref = createRef<HTMLDivElement>();
+  const settled = vi.fn((key: string) => {
+    expect(ref.current).not.toHaveAttribute("data-sliding");
+    expect(ref.current?.childElementCount).toBe(1);
+    expect(ref.current?.firstElementChild).toHaveAttribute("data-view", key);
+  });
+  const view = (key: string, duration = 420) => (
+    <StrictMode>
+      <ViewTransition
+        ref={ref}
+        viewKey={key}
+        duration={duration}
+        onSettled={(id) => settled(id)}
+      >
+        <span>{key}</span>
+      </ViewTransition>
+    </StrictMode>
+  );
+  const { rerender } = render(view("programme"));
+  rerender(view("film"));
+  rerender(view("programme"));
+  await act(async () => tracks.slice(0, 2).forEach((t) => t.finish()));
+  expect(settled).not.toHaveBeenCalled();
+  await act(async () => tracks.slice(2).forEach((t) => t.finish()));
+  rerender(view("programme"));
+  rerender(view("saved", 0));
+  expect(settled.mock.calls).toEqual([["programme"], ["saved"]]);
 });

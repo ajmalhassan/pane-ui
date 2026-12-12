@@ -44,7 +44,7 @@ export interface ListItemProps
   action?: ListItemAction;
   actions?: ReactNode;
 }
-/** Copy wraps without truncation. Leading artwork reserves 64px (48px on small screens). Actions wrap within 45% of the row and are siblings of the main action. */
+/** Copy wraps without truncation. Leading artwork reserves 64px (48px on small screens). Sibling actions move below the main action when space is tight. */
 export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(
   function ListItem(
     {

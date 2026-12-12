@@ -4,7 +4,7 @@ A React component library inspired by Windows Phone: light, spacious typography,
 
 **Public alpha.** Install `@pane-ui/react@alpha` from npm. Licensed under MIT; APIs may change before 1.0. See the support documentation for verified coverage and remaining manual checks.
 
-For the new typography, board, editing and spatial navigation APIs, use the [local build](examples/vite/README.md#outside-this-checkout) until the next release. See the [16 examples](examples/README.md) and [build guide for coding agents](skills/pane-ui/SKILL.md).
+For the new motion, typography, board, editing and spatial navigation APIs, use the [local build](examples/vite/README.md#outside-this-checkout) until the next release. See the [17 examples](examples/README.md) and [build guide for coding agents](skills/pane-ui/SKILL.md).
 
 ## Run the project site
 
@@ -62,7 +62,7 @@ Open [the production preview](http://localhost:3101). The `postbuild` script ind
 
 ### Plain React examples
 
-The [Vite starter](examples/vite/README.md) runs all sixteen examples without Next.js. After the root install:
+The [Vite starter](examples/vite/README.md) runs all seventeen examples without Next.js. After the root install:
 
 ```sh
 npm run build:library

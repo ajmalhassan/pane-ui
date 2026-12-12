@@ -116,6 +116,31 @@ Replace the URLs with routes in your project. Use `TileGrid` for automatic place
 - Use `BoardLink` for navigation and `BoardButton` for an action. Both require a string `label`, forward native props and refs, and accept `children`, `artwork`, `bodyClassName` and `labelClassName`. Links require `href`. Buttons default to `type="button"`. Set `iconOnly` for centered artwork with an accessible name. Use `aria-pressed` for toggles and include the visible label if you override the accessible name.
 - `show` defaults to true. [TileSequence](/docs/tile-sequence) handles mode, timing, direction and completion. Keep related groups in the same board for one shared perspective.
 
+### A poster with a separate action
+
+Outside a tile sequence, `BoardLink` and `BoardButton` use natural height. Give a poster an aspect ratio and keep the bookmark beside it in the same grid cell. The link can grow for a long label. Inside a sequence the tile fills its slot. A badge reserves its own row above the body. See [Afterimage](/examples/festival) for responsive artwork and contrasting labels.
+
+```tsx
+import { BoardLink, Button } from "@pane-ui/react";
+
+export function Screening({ save }: { save: () => void }) {
+  return (
+    <article>
+      <BoardLink
+        href="/films/sun-ferry"
+        label="Sun Ferry"
+        style={{ aspectRatio: "1.8" }}
+        artwork={<img src="/sun-ferry.jpg" alt="" />}
+      />
+      <time dateTime="16:00">16:00</time>
+      <Button aria-label="Save Sun Ferry" onClick={save}>
+        Save
+      </Button>
+    </article>
+  );
+}
+```
+
 ### Choosing an API
 
 | Need                                     | Public API                                                                  | Working example                                                                 |

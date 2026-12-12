@@ -213,20 +213,24 @@ a:focus-visible .wp-flip-rotor {
   --wp-board-label-size: var(--wp-tile-label-size, 17px);
   position: relative;
   display: grid;
-  grid-template-rows: minmax(min-content, 1fr) auto;
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
   box-sizing: border-box;
   padding: 0;
   border: 0;
   border-radius: 0;
   width: 100%;
-  height: 100%;
-  min-height: min-content;
   background: var(--wp-tile-background, var(--wp-accent, #0063b1));
   font: inherit;
   text-align: start;
   text-decoration: none;
-  overflow: hidden;
   cursor: pointer;
+}
+/* Clip artwork only. A standalone tile with aspect-ratio needs the
+   automatic minimum block size to grow for wrapped labels. */
+:where(.wp-tile-sequence-item > .wp-board-tile) {
+  height: 100%;
+  min-height: min-content;
+  overflow: hidden;
 }
 .wp-board-tile {
   color: var(--wp-board-ink, white);
@@ -256,20 +260,24 @@ a:focus-visible .wp-flip-rotor {
   outline-offset: -6px;
 }
 .wp-board-badge {
-  position: absolute;
-  inset-block-start: 6px;
-  inset-inline-end: 8px;
+  position: relative;
+  grid-row: 1;
+  justify-self: end;
+  margin: 6px 8px 0;
+  overflow-wrap: anywhere;
   font-size: var(--wp-tile-badge-size, 1rem);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 .wp-board-art {
+  overflow: hidden;
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 :where(.wp-board-body) {
+  grid-row: 2;
   position: relative;
   display: flex;
   align-items: center;
@@ -282,7 +290,7 @@ a:focus-visible .wp-flip-rotor {
 }
 :where(.wp-board-label) {
   position: relative;
-  grid-row: 2;
+  grid-row: 3;
   font-size: var(--wp-board-label-size);
   font-weight: 400;
   text-shadow: 0 1px 5px #0009;
@@ -292,13 +300,11 @@ a:focus-visible .wp-flip-rotor {
   overflow-wrap: anywhere;
   z-index: 1;
 }
-.wp-board-tile[data-icon-only]:not([hidden]) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.wp-board-tile[data-icon-only] {
   min-height: 0;
 }
 .wp-board-tile[data-icon-only] .wp-board-body {
+  justify-content: center;
   padding: 0;
 }
 @container wp-board (max-width:540px) {

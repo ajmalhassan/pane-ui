@@ -6,7 +6,8 @@
 .wp-list-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 0 12px;
   border-block-end: 1px solid var(--wp-border, #696c75);
   min-width: 0;
 }
@@ -14,7 +15,7 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  flex: 1;
+  flex: 1 1 11rem;
   min-width: 0;
   padding: 20px 4px;
   min-height: 64px;
@@ -83,7 +84,8 @@
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
-  max-width: 45%;
+  max-width: 100%;
+  margin-block: 8px;
 }
 .wp-section-header {
   display: flex;

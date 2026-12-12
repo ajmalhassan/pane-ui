@@ -68,6 +68,9 @@ it("identifies React components, inherited props, functions and type exports", (
   expect(api.ViewTransition.props).toContainEqual(
     expect.objectContaining({ name: "viewKey", required: true }),
   );
+  expect(api.ViewTransition.props).toContainEqual(
+    expect.objectContaining({ name: "onSettled", required: false }),
+  );
   expect(api.Transition.props).toContainEqual(
     expect.objectContaining({ name: "appear", default: "false" }),
   );

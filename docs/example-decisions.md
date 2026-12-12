@@ -157,6 +157,26 @@ The full minified JavaScript scenario grew by 1,182 gzip bytes over decision 21.
 
 The production site and Vite starter built successfully. The clean React consumer rendered the packed library and typechecked the documented recipes and all shared examples. Type checks, lint, formatting and the revised bundle limits passed locally.
 
+### 23 · A fresh agent builds a film festival guide
+
+A fresh agent received a blank Vite project with React 19 and TypeScript, the npm tarball built from `08343ee`, and matching public docs, README, agent guide and API manifest. The brief asked for day browsing, film details, a saved schedule and clash resolution. The agent chose the components and visual design without prior conversation, implementation files or gallery source. This trial measures the checkout before release. The published alpha has a different API.
+
+[Afterimage](../examples/shared/FestivalExample.tsx) built on the first attempt. The programme has 18 fictional screenings and six original SVG motifs. The agent used Theme, Stack, PageHeader, Pivot, BoardLink, ViewTransition and ListItem. It handled persistence, URL fragments, focus targets and scheduling rules in the app. We kept those responsibilities there. The gallery adaptation also supports server rendering and uses distinct control IDs across mounted panels.
+
+| Observation                                                                                                                                                          | Public library decision                                                                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A poster filled its whole grid cell. The next poster covered the time and bookmark.                                                                                  | Restrict full height to sequence slots. A standalone BoardLink or BoardButton can use an aspect ratio and grow for text. Clip the artwork. Document a sibling action in [Tiles](../content/docs/tiles.mdx). |
+| Returning to the last screening at 320 × 650 clamped the scroll position from 924px to 16px during the reverse slide. The agent disabled motion on scrolled returns. | [ViewTransition](../packages/react/src/ViewTransition.tsx) calls `onSettled(viewKey)` when the destination reaches natural height. The app restores focus and scroll then. Keep both directions animated.   |
+| A separate controlled Pivot probe selected an offscreen tab. At 200% text a badge overlapped its heading and a secondary action reduced a title to fragments.        | Reveal the selection within the strip without taking focus. Reserve space for badges, wrap list actions below the main action and size MessageBanner text in rem.                                           |
+
+### Local verification for decision 23
+
+Swapping the package under the frozen first attempt made both bookmarks clickable without an app-side height fix. The [gallery tests](../tests/e2e/start-examples.spec.ts) exercise keyboard opening, app Back, browser Back and Forward, clash resolution, reload and empty state recovery. At 320px with doubled text they check label bounds, the selected tab and action placement. A geometry check caught clipped poster labels that the automated accessibility scan missed.
+
+All 599 unit tests and 17 Vite starter checks passed. The production run passed 516 checks with three platform skips and one WebKit timeout waiting for an injected test element. The revised badge check measures the dashboard's Tasks tile directly and passed three runs on each of the four profiles. The clean consumer compiled the documented recipes and shared examples. Type checking, lint, production builds and formatting of changed files passed. The repository-wide format check flagged seven untouched files.
+
+The full import grew by 172 gzip bytes, core CSS by 6 and board CSS by 16. The [existing budgets](library-support.md#bundle-budgets) are unchanged. No dependency was added.
+
 ### Remaining release work
 
 - Run the [manual device checks](library-support.md#manual-release-gates--not-yet-completed), including real screen readers, touch, keyboard and high contrast. Listen on mobile hardware and verify audio interruption and return from the background.

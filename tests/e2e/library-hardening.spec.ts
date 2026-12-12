@@ -117,3 +117,31 @@ test("forced colors preserves checkbox state and visible keyboard focus", async 
     ),
   ).toBeGreaterThan(0);
 });
+
+test("badges, body and labels occupy separate rows with enlarged text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/examples/dashboard");
+  await page.addStyleTag({ content: "html { font-size: 200% !important }" });
+  const tile = page.locator('main [data-tile="tasks"]');
+  await expect(tile).toBeVisible();
+  const bounds = await tile.evaluate((tile) => {
+    const body = tile.querySelector(".wp-board-body")!.getBoundingClientRect();
+    const badge = tile
+      .querySelector(".wp-board-badge")!
+      .getBoundingClientRect();
+    const label = tile
+      .querySelector(".wp-board-label")!
+      .getBoundingClientRect();
+    return {
+      before: body.top - badge.bottom,
+      after: label.top - body.bottom,
+      space: tile.getBoundingClientRect().bottom - label.bottom,
+    };
+  });
+  expect(bounds.before).toBeGreaterThanOrEqual(-0.01);
+  expect(bounds.after).toBeGreaterThanOrEqual(-0.01);
+  expect(bounds.space).toBeGreaterThanOrEqual(0);
+});

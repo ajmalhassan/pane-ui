@@ -47,6 +47,8 @@ Keep all compound parts inside the same Pivot. Name PivotList with `aria-label` 
 
 Arrow keys move among enabled tabs and wrap. Home/End select the endpoints; vertical mode uses Up/Down, horizontal mode Left/Right with RTL reversal. Automatic activation selects on arrow navigation. Manual mode moves focus first and uses Enter/Space to select.
 
+A horizontal list reveals the selected tab on mount, controlled changes and resize. It scrolls only the strip. Use a trigger ref to move keyboard focus explicitly. Give elements inside each panel distinct IDs, even when several panels show the same records.
+
 ## Motion
 
 Keep one mounted panel per trigger. A later tab enters from the right in LTR, from the left in RTL and from below in vertical mode. Selecting the previous tab retraces that path, even while the slide is moving. A controlled Pivot waits for the owner to change `value`. Initial render, editing a form, searching within a panel and selecting the current tab cause no slide. Reduced motion, a hidden document or unavailable Web Animations settle immediately.
