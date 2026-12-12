@@ -1,0 +1,91 @@
+.studio[data-accent] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  --wp-accent: #006c61;
+  --wp-accent-text: #68f6d1;
+  overflow-wrap: anywhere;
+  container: focus / inline-size;
+}
+.studio > div {
+  min-width: 0;
+  padding: clamp(18px, 4vw, 60px);
+}
+.timer {
+  background: linear-gradient(135deg, #133932, #0c2429 80%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.timer p {
+  color: #72f6d0;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  margin: 0;
+}
+.timer h2 {
+  margin: 16px 0 0;
+  line-height: 1.2;
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  font-size: clamp(30px, 4vw, 50px);
+}
+.clock {
+  font-size: clamp(52px, 14cqw, 150px);
+  line-height: 1.1;
+  font-weight: 300;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  margin: 22px 0 26px;
+}
+.commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+.plan {
+  background: #121c20;
+  --wp-board-gap: 6px;
+}
+.plan > div:first-child {
+  margin-bottom: 24px;
+}
+.choice {
+  background: #23353c;
+}
+.choice[aria-pressed="true"] {
+  background: #006c61;
+  box-shadow: inset 0 -4px #68f6d1;
+}
+.choice .number {
+  font-size: clamp(28px, 4vw, 50px);
+  line-height: 1.1;
+  padding: 10px 8px 4px;
+  font-weight: 300;
+}
+.choice .label {
+  font-size: 14px;
+  margin: 6px 8px 12px;
+}
+.plan h3 {
+  font-size: 18px;
+  margin: 30px 0 10px;
+  font-weight: 400;
+}
+.plan ol {
+  padding-left: 22px;
+}
+.plan li,
+.plan p {
+  color: #b8cbce;
+  font-size: 14px;
+}
+@container focus (max-width:760px) {
+  .studio > div {
+    grid-column: 1/-1;
+  }
+  .clock {
+    font-size: min(26cqw, 120px);
+  }
+}

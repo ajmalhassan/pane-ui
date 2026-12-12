@@ -3,7 +3,7 @@ import {
   initialNavigation,
   navigationReducer,
   createMessage,
-} from "../../components/phone/state";
+} from "../../examples/shared/phone/state";
 describe("phone navigation", () => {
   it("waits for departure before displaying a destination and arrival before settling", () => {
     let s = navigationReducer(initialNavigation, {

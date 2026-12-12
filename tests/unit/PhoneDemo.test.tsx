@@ -6,7 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { PhoneDemo } from "../../components/phone/PhoneDemo";
+import { PhoneDemo } from "../../examples/shared/phone/PhoneDemo";
 afterEach(() => vi.restoreAllMocks());
 it("opens apps, restores tile focus on back, and changes theme across screens", async () => {
   const { container } = render(<PhoneDemo />);

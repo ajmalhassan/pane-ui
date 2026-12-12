@@ -29,6 +29,7 @@ jobs:
       - run: npm ci --prefix examples/vite
       - run: npm --prefix examples/vite run typecheck
       - run: npm --prefix examples/vite run build
+      - run: npm run test:starter
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -372,3 +372,39 @@ it("resumes live cycling after focused controls disappear and return", () => {
   act(() => vi.advanceTimersByTime(1000));
   expect(screen.getByText("Second")).toBeInTheDocument();
 });
+
+it("suspends a live tile outside the viewport and resumes at the same frame", () => {
+  vi.useFakeTimers();
+  let visible!: (value: boolean) => void;
+  const disconnect = vi.fn();
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      constructor(cb: (entries: { isIntersecting: boolean }[]) => void) {
+        visible = (value) => cb([{ isIntersecting: value }]);
+      }
+      observe() {}
+      disconnect = disconnect;
+    },
+  );
+  try {
+    const view = render(
+      <LiveTile
+        items={["One", "Two"]}
+        accessibleLabel="Both"
+        label="Updates"
+        intervalMs={1000}
+      />,
+    );
+    act(() => visible(false));
+    act(() => vi.advanceTimersByTime(3000));
+    expect(screen.getByText("One")).toBeVisible();
+    act(() => visible(true));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByText("Two")).toBeVisible();
+    view.unmount();
+    expect(disconnect).toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

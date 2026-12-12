@@ -70,6 +70,8 @@ test("popover applies form values, returns focus and allows Tab or outside dismi
   await expect(trigger).toBeFocused();
   await expect(section).toContainText("Oldest first · favorites only");
   await trigger.click();
+  // Wait for the reopened panel's initial focus before simulating Tab out.
+  await expect(panel.getByRole("combobox")).toBeFocused();
   await panel.getByRole("button", { name: "Cancel filters" }).focus();
   await pressTab(page);
   await expect(

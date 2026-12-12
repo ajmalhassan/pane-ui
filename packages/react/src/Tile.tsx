@@ -11,7 +11,7 @@ import {
 } from "react";
 import { usePressTilt } from "./usePressTilt.js";
 import { Pressable } from "./Pressable.js";
-import { useEnvironment } from "./useEnvironment.js";
+import { useTileActivity } from "./useTileActivity.js";
 export interface TileAppearance {
   label: ReactNode;
   size?: "small" | "wide" | "large" | "hero";
@@ -172,7 +172,10 @@ export interface LiveTileProps
     TileAppearance {
   items: readonly ReactNode[];
   accessibleLabel: string;
+  /** @default 5000 */
   intervalMs?: number;
+  /** Set to content for compact status strips outside a tile grid. */
+  sizing?: "tile" | "content";
   paused?: boolean;
   defaultPaused?: boolean;
   onPausedChange?: (paused: boolean) => void;
@@ -187,6 +190,7 @@ export const LiveTile = forwardRef<HTMLDivElement, LiveTileProps>(
       items,
       accessibleLabel,
       intervalMs = 5000,
+      sizing = "tile",
       paused,
       defaultPaused = false,
       onPausedChange,
@@ -203,11 +207,12 @@ export const LiveTile = forwardRef<HTMLDivElement, LiveTileProps>(
     const [index, setIndex] = useState(0);
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
-    const { reduced, hidden } = useEnvironment();
+
     const stopped = paused ?? internalPaused;
     const count = items.length;
     const root = useRef<HTMLDivElement>(null);
     useImperativeHandle(ref, () => root.current!, []);
+    const { motionAllowed } = useTileActivity(root);
     useEffect(() => {
       // Removing a focused control does not reliably emit blur.
       setFocused(Boolean(root.current?.contains(document.activeElement)));
@@ -218,14 +223,13 @@ export const LiveTile = forwardRef<HTMLDivElement, LiveTileProps>(
       ? Math.max(1000, intervalMs)
       : 5000;
     useEffect(() => {
-      if (stopped || reduced || hidden || hovered || focused || count < 2)
-        return;
+      if (stopped || !motionAllowed || hovered || focused || count < 2) return;
       const timer = window.setInterval(
         () => setIndex((value) => (value + 1) % count),
         delay,
       );
       return () => window.clearInterval(timer);
-    }, [stopped, reduced, hidden, hovered, focused, count, delay]);
+    }, [stopped, motionAllowed, hovered, focused, count, delay]);
     return (
       <div
         {...props}
@@ -233,7 +237,8 @@ export const LiveTile = forwardRef<HTMLDivElement, LiveTileProps>(
         className={tileClass(`wp-live-tile ${className}`)}
         data-size={size}
         data-accent={accent}
-        data-paused={stopped || reduced || hidden || hovered || focused}
+        data-sizing={sizing}
+        data-paused={stopped || !motionAllowed || hovered || focused}
         onMouseEnter={(event) => {
           onMouseEnter?.(event);
           setHovered(true);
@@ -253,7 +258,12 @@ export const LiveTile = forwardRef<HTMLDivElement, LiveTileProps>(
         }}
       >
         <div className="wp-live-visual" role="img" aria-label={accessibleLabel}>
-          <span aria-hidden="true" className="wp-live-frame" key={current}>
+          <span
+            inert
+            aria-hidden="true"
+            className="wp-live-frame"
+            key={current}
+          >
             {items[current]}
           </span>
         </div>

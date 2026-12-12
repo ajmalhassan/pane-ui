@@ -121,3 +121,28 @@ export {
   type SectionHeaderProps,
   type EmptyStateProps,
 } from "./List.js";
+
+export {
+  TileBoard,
+  BoardLink,
+  BoardButton,
+  type TileBoardProps,
+  type TileBoardGroup,
+  type BoardLinkProps,
+  type BoardButtonProps,
+} from "./TileBoard.js";
+export {
+  TileMotion,
+  FlipArtwork,
+  TileMosaic,
+  type TileMotionProps,
+  type FlipArtworkProps,
+  type TileMosaicProps,
+} from "./TileArtwork.js";
+export { useTileNavigation } from "./useTileNavigation.js";
+export {
+  useSpatialNavigation,
+  type SpatialNavigationOptions,
+} from "./useSpatialNavigation.js";
+export * from "./TileEditor.js";
+export { useTileActivity } from "./useTileActivity.js";

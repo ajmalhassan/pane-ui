@@ -1,0 +1,252 @@
+.frame.frame {
+  container-type: inline-size;
+  color-scheme: dark;
+  background: #211b21;
+  color: #f8f0ec;
+  --wp-surface: #382a33;
+  --wp-accent: #ad4b2e;
+  --wp-accent-text: #ffb59e;
+  --wp-background: #211b21;
+  --wp-foreground: #f8f0ec;
+  --wp-muted: #dccbd1;
+}
+
+.store {
+  padding: clamp(0.875rem, 3.5cqi, 2.75rem);
+}
+
+.store :is(h2, h3, p),
+.dialog :is(.lineDetail, .subtotal) {
+  margin: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem 1.25rem;
+  border-block-start: 3px solid #fcb79d;
+}
+
+.eyebrow {
+  font:
+    650 0.75rem / 1.4 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #fcb79d;
+}
+
+.header h2 {
+  font:
+    850 clamp(2.175rem, 9.2cqi, 6.7rem) / 1 system-ui,
+    sans-serif;
+  letter-spacing: -0.085em;
+  overflow-wrap: anywhere;
+}
+
+.frame .cartButton {
+  color: #2f1d20;
+  background: #fcb79d;
+  border-color: #fcb79d;
+  font-weight: 700;
+}
+
+.frame .cartButton:hover {
+  color: #2f1d20;
+  background: #ffe0d4;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  border-block-end: 1px solid #70545c;
+  padding-block-end: 1rem;
+}
+
+.toolbar > p {
+  color: #dccbd1;
+  line-height: 1.5;
+}
+
+.category {
+  min-inline-size: min(100%, 11rem);
+}
+
+.announcement {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.grid {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.75rem, 2.5cqi, 1.5rem);
+}
+
+.product {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  background: #2e232c;
+  border: 1px solid #70545c;
+}
+
+.art {
+  width: 100%;
+  display: block;
+  aspect-ratio: 260 / 210;
+}
+
+.art[data-product="lamp"] {
+  background: #bd8851;
+}
+
+.art[data-product="tray"] {
+  background: #b7a3c7;
+}
+
+.art[data-product="book"] {
+  background: #92bcda;
+}
+
+.art[data-product="cup"] {
+  background: #edaa90;
+}
+
+.description {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding: clamp(0.75rem, 2.2cqi, 1.25rem);
+}
+
+.description h3 {
+  font:
+    750 clamp(1.375rem, 3cqi, 2rem) / 1.1 system-ui,
+    sans-serif;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.description .detail,
+.lineDetail,
+.store .local {
+  font-size: 0.875rem;
+  color: #dccbd1;
+}
+
+.description .price {
+  width: 100%;
+  margin-block: auto 0.25rem;
+  padding-block-start: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: #ffc4b1;
+  font-weight: 700;
+}
+
+.price span {
+  color: #dccbd1;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.description button {
+  width: 100%;
+  white-space: normal;
+}
+
+.description button[aria-disabled="true"],
+.adjust button[aria-disabled="true"] {
+  color: #c1adb7;
+  cursor: default;
+}
+
+.store .local {
+  margin-block-start: 1.25rem;
+}
+
+.dialog :global(.wp-dialog-panel) {
+  background: #30242c;
+}
+
+.close {
+  margin-block-end: 1rem;
+}
+
+.cartItems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cartItems li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-block-start: 1px solid #70545c;
+  padding-block: 0.875rem;
+}
+
+.adjust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dialog .subtotal {
+  border-block: 1px solid #70545c;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.625rem;
+  margin-block: 0.75rem 1.25rem;
+  padding-block: 0.875rem;
+}
+
+.subtotal strong {
+  color: #ffc4b1;
+}
+
+.frame :is(button, select, [tabindex="-1"]):focus-visible {
+  outline: 2px solid #ffb59e;
+  outline-offset: 3px;
+}
+
+@container (min-width: 420px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 840px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (forced-colors: active) {
+  .frame :is(button, select, [tabindex="-1"]):focus-visible {
+    outline-color: Highlight;
+  }
+}

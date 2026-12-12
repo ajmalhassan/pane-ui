@@ -39,6 +39,13 @@ import { LiveTile } from "@pane-ui/react";
 
 ## Behavior and composition
 
-Autoplay pauses while hovered, focused, manually paused, backgrounded or under reduced motion. The controlled `paused` prop represents the manual preference; environmental pauses are independent. Pause/Resume and Next are native buttons and remain available for manual use when there are at least two items.
+Autoplay pauses while offscreen, hovered, focused, manually paused, backgrounded or under reduced motion. The controlled `paused` prop represents the manual preference; environmental pauses are independent. Pause/Resume and Next are native buttons and remain available for manual use when there are at least two items.
 
 The visual region is named by `accessibleLabel`. Frames are decorative and updates are silent: include important information in the stable summary, not only the current frame. Fewer than two items removes cycling controls. Empty items are accepted, but an empty visual rarely helps a user. Supply meaningful presentational content and avoid using a LiveTile as a live notification log.
+
+
+## Fitting a status strip
+
+Use `sizing="content"` for a short advisory outside a grid. The default `sizing="tile"` follows the selected tile size. Keep controls outside the decorative frames. For a queue, keep a list of presentational items in application state and provide a stable summary as it changes.
+
+[Departures](/examples/departures) pairs rotating advisories with a filterable timetable. The timetable keeps the last successful rows during a failed refresh and offers a retry. A ref to the surface feeds `useTileActivity(ref)`. Gate polling on `visible` and decorative transitions on `motionAllowed`. Both start false during server rendering. The hook also reports `reduced`. IntersectionObserver detects offscreen surfaces when available. The application owns manual pause, request cleanup and freshness policy.

@@ -2,7 +2,7 @@ import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteHeader";
 import { HeroTiles } from "@/components/site/HeroTiles";
-import { PhoneIcon } from "@/components/phone/PhoneIcons";
+import { PhoneIcon } from "@/examples/shared/phone/PhoneIcons";
 import { Glyph } from "@/components/site/Glyph";
 import { LandingMotion } from "@/components/site/LandingMotion";
 import {

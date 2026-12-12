@@ -1,6 +1,6 @@
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { PhoneDemo } from "@/components/phone/PhoneDemo";
+import { PhoneDemo } from "@/examples/shared/phone/PhoneDemo";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteHeader";
 import styles from "@/components/site/site.module.css";
 export const metadata = pageMetadata(

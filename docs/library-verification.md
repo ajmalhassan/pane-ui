@@ -1,6 +1,6 @@
 # Library alpha verification — 2026-09-15
 
-This is a working, unpublished alpha, not a claim of final release readiness. The accepted direction and component roadmap live in `library-direction.md` and `component-roadmap.md`.
+For the current example suite, see the [12 December 2026 verification](example-decisions.md#second-pass-verification). The following is the historical alpha report. The accepted direction and component roadmap live in `library-direction.md` and `component-roadmap.md`.
 
 ## Delivered
 

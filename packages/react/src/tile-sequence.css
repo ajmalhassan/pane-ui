@@ -12,7 +12,7 @@
 }
 /* Release the promotion hint at rest; only the fresh entrance needs it. */
 .wp-tile-sequence[data-mode="layered"][data-state="entering"]
-  > .wp-tile-sequence-item {
+  .wp-tile-sequence-item {
   will-change: transform, opacity;
 }
 .wp-tile-sequence-item > .wp-tile {

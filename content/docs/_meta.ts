@@ -6,6 +6,7 @@ export default {
   "accessibility-support": "Accessibility and support",
   composition: "Composition patterns",
   tiles: "Tiles and grid",
+  "tile-editor": "Editing a board",
   "reveal-tile": "RevealTile",
   "live-tile": "LiveTile",
   pressable: "Pressable",

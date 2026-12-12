@@ -1,0 +1,171 @@
+.frame.frame {
+  container-type: inline-size;
+  color-scheme: dark;
+  background: #171820;
+  color: #eef0ff;
+  --wp-focus: #f1ffaf;
+}
+
+.studio {
+  padding: clamp(1rem, 4cqi, 2.75rem);
+}
+
+.studio :is(h2, p) {
+  margin: 0;
+}
+
+.intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+  row-gap: 1rem;
+  padding-block: 0.75rem clamp(1.5rem, 5cqi, 3.5rem);
+}
+
+.eyebrow,
+.discipline,
+.caseStudy dt {
+  font:
+    500 0.75rem / 1.5 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #b7c1fd;
+}
+
+.intro h2 {
+  font:
+    800 clamp(3.875rem, 14cqi, 9rem) / 0.8 system-ui,
+    sans-serif;
+  letter-spacing: -0.055em;
+  margin-block-start: 0.9rem;
+  margin-inline-start: -0.055em;
+}
+
+.intro .bio {
+  max-inline-size: 23ch;
+  font:
+    400 1rem / 1.5 system-ui,
+    sans-serif;
+  color: #e0e2f0;
+}
+
+.work {
+  display: grid;
+  gap: 1rem;
+}
+
+.project {
+  min-inline-size: 0;
+}
+
+.frame .projectButton {
+  background: #242532;
+  color: inherit;
+  width: 100%;
+  display: block;
+  padding: 0;
+  border: 1px solid #5a5e7a;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+
+.frame .projectButton:hover {
+  border-color: #f1ffaf;
+}
+
+.frame button:focus-visible {
+  outline: 2px solid #f1ffaf;
+  outline-offset: 3px;
+}
+
+.art {
+  width: 100%;
+  display: block;
+  aspect-ratio: 540 / 340;
+}
+
+.art[data-project="sound"] {
+  background: #283da6;
+}
+
+.art[data-project="night"] {
+  background: #8e494d;
+}
+
+.art[data-project="paper"] {
+  background: #755aaa;
+}
+
+.caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0.875rem;
+  gap: 0.75rem;
+}
+
+.projectName {
+  display: block;
+  overflow-wrap: anywhere;
+  font:
+    700 clamp(1.125rem, 4cqi, 1.625rem) / 1.1 system-ui,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.discipline {
+  display: block;
+  margin-block-start: 0.375rem;
+}
+
+.arrow {
+  color: #f1ffaf;
+  font-size: 1.125rem;
+}
+
+.detail {
+  color-scheme: dark;
+}
+
+.detail :global(.wp-dialog-panel) {
+  background: #242532;
+  color: #eef0ff;
+  max-inline-size: 38rem;
+}
+
+.detail .art {
+  max-block-size: 25vh;
+}
+
+.caseStudy {
+  display: grid;
+  gap: 0.5rem;
+  margin-block: 1.25rem;
+}
+
+.caseStudy dd {
+  margin: 0 0 0.625rem;
+  line-height: 1.55;
+}
+
+@container (min-width: 450px) {
+  .work {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .project:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .project:first-child .art {
+    height: clamp(12rem, 45cqi, 22rem);
+  }
+}
+
+.close {
+  margin-block-end: 1rem;
+}

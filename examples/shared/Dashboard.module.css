@@ -1,0 +1,265 @@
+.dashboard {
+  container: daybook / inline-size;
+  color: #f8f5ff;
+  color-scheme: dark;
+  background: #14121d;
+  padding: clamp(12px, 4%, 44px);
+  overflow-wrap: anywhere;
+  --wp-board-gap: 6px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 20px;
+}
+
+.header p {
+  margin: 0 0 3px;
+  color: #d0bafe;
+  font-size: 0.75rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: clamp(2rem, 8cqi, 4.5rem);
+  font-weight: 350;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.stage {
+  min-width: 0;
+}
+
+.tile {
+  isolation: isolate;
+  --wp-board-label-size: 0.92rem;
+  --wp-tile-label-inset-inline: 9px;
+}
+
+.tile[data-tile="agenda"] {
+  background: #482478;
+}
+
+.tile[data-tile="tasks"] {
+  background: #04594d;
+}
+
+.tile[data-tile="notes"] {
+  background: #6d3047;
+}
+
+.tile[data-tile="reading"] {
+  background: #234877;
+}
+
+.tile::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(
+      circle at 72% 15%,
+      #ffffff1f 0 21%,
+      transparent 21.3%
+    ),
+    repeating-linear-gradient(
+      126deg,
+      transparent 0 15px,
+      #00000026 16px 17px,
+      transparent 18px 31px
+    );
+}
+
+.tile[data-wide]::before {
+  background: radial-gradient(
+      circle at 79% 31%,
+      #ffffff32 0 16%,
+      transparent 16.2%
+    ),
+    repeating-radial-gradient(
+      circle at 100% 115%,
+      #ffffff18 0 1px,
+      transparent 2px 18px
+    );
+}
+
+.tile[aria-pressed="true"] {
+  box-shadow: inset 0 -4px #fff;
+}
+
+.tile[data-drop-target="true"] {
+  outline: 3px dashed #fff;
+  outline-offset: -6px;
+}
+
+.tile[draggable="true"] {
+  cursor: grab;
+}
+
+.tileBody {
+  display: grid;
+  align-items: end;
+  justify-items: start;
+  align-content: space-between;
+  gap: 6px;
+  padding: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.glyph {
+  font-size: 1.15rem;
+  line-height: 1;
+  color: #faf4ff;
+}
+
+.metric {
+  font-size: clamp(1rem, 3.5cqi, 2.2rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.tile[data-wide] .metric {
+  font-size: clamp(1.7rem, 6cqi, 3.7rem);
+}
+
+.tileLabel {
+  line-height: 1.18;
+}
+
+.panel,
+.empty {
+  min-width: 0;
+  margin: 0;
+  background: #211b2d;
+  padding: clamp(12px, 3.5cqi, 26px);
+  border-inline-start: 2px solid #a58bd0;
+}
+
+.panel h3 {
+  margin: 0 0 0.5em;
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.panel p {
+  margin: 0.5em 0;
+  color: #ddd0ee;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.panel .hint {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+}
+
+.agenda {
+  display: grid;
+  gap: 0.65em;
+  margin: 0;
+}
+
+.agenda div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.7em;
+}
+
+.agenda dt {
+  color: #d9bcff;
+  font-variant-numeric: tabular-nums;
+}
+
+.agenda dd {
+  margin: 0;
+}
+
+.picker {
+  display: grid;
+  gap: 6px;
+  margin-block: 0.9rem;
+}
+
+.picker select,
+.picker textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 10px;
+  color: inherit;
+  background: #14121d;
+  border: 1px solid #9889ac;
+  font: inherit;
+}
+
+.picker textarea {
+  resize: vertical;
+}
+
+.picker :focus-visible {
+  outline: 2px solid #f8ecff;
+  outline-offset: 3px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions button {
+  max-width: 100%;
+  white-space: normal;
+  min-height: 44px;
+}
+
+.actions button[aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.storage {
+  margin-top: 1rem;
+  border-top: 1px solid #5a486f;
+  padding-top: 0.6rem;
+}
+
+.status {
+  margin: 10px 0 0;
+  color: #e7d3ff;
+  min-height: 1.5em;
+  font-size: 0.88rem;
+}
+
+@container daybook (max-width: 570px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .tile[aria-pressed="true"] {
+    border-bottom: 4px solid Highlight;
+  }
+
+  .tile[data-drop-target="true"] {
+    outline-color: Highlight;
+  }
+}

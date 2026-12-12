@@ -53,9 +53,10 @@ for (const mode of ["text-200", "spacing", "both"] as const) {
       await expect(
         page.getByRole("link", { name: "Open music", exact: true }),
       ).toBeVisible();
+      await expect(page.locator(".wp-board-label")).toHaveCount(7);
       await page.evaluate((mode) => {
         const nodes = document.querySelectorAll<HTMLElement>(
-          'span[class*="tileLabel"], div[class*="track"] strong, div[class*="track"] > span, div[class*="phoneText"], div[class*="phoneText"] small, strong[class*="word"]',
+          '.wp-board-label, [class*="track"] strong, [class*="track"] > span, [class*="phoneText"], [class*="phoneText"] small, strong[class*="word"]',
         );
         const sizes = Array.from(nodes, (node) =>
           parseFloat(getComputedStyle(node).fontSize),
@@ -71,14 +72,14 @@ for (const mode of ["text-200", "spacing", "both"] as const) {
       }, mode);
       const problems = await page.evaluate(() => {
         const nodes = document.querySelectorAll<HTMLElement>(
-          'span[class*="tileLabel"], div[class*="track"], div[class*="phoneText"], strong[class*="word"]',
+          '.wp-board-label, [class*="track"], [class*="phoneText"], strong[class*="word"]',
         );
         return Array.from(nodes).flatMap((node) => {
           const tile = node.closest("a")!;
           const rect = node.getBoundingClientRect(),
             bounds = tile.getBoundingClientRect();
           const label = tile
-            .querySelector('[class*="tileLabel"]')!
+            .querySelector(".wp-board-label")!
             .getBoundingClientRect();
           const outside =
             rect.left < bounds.left - 1 ||
@@ -87,8 +88,7 @@ for (const mode of ["text-200", "spacing", "both"] as const) {
             rect.bottom > bounds.bottom + 1 ||
             node.scrollWidth > node.clientWidth + 1;
           const overlap =
-            !node.className.includes("tileLabel") &&
-            rect.bottom > label.top + 1;
+            !node.matches(".wp-board-label") && rect.bottom > label.top + 1;
           return outside || overlap
             ? [{ text: node.textContent, outside, overlap }]
             : [];

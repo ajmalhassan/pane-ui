@@ -11,11 +11,11 @@ Install the public alpha from npm:
 npm install @pane-ui/react@alpha
 ```
 
-The current version is `0.1.0-alpha.0`. APIs may change before 1.0.
+APIs may change before 1.0. The new board components and [runnable examples](/examples) target the local build below.
 
 ## Requirements
 
-Use React and React DOM 19 with an ESM-capable toolchain. Repository development uses Node 22.22.2. The package does not depend on Next.js or Tailwind and does not declare React 18 or CommonJS support.
+Use React and React DOM 19 with an ESM-capable toolchain. Repository development uses Node 24.x. The package does not depend on Next.js or Tailwind and does not declare React 18 or CommonJS support.
 
 ## Build locally (optional)
 
@@ -27,12 +27,12 @@ npm run build:library
 npm pack ./packages/react
 ```
 
-For version `0.1.0-alpha.0`, npm writes `pane-ui-react-0.1.0-alpha.0.tgz` into the current directory. Use the filename printed by `npm pack` if the version changes.
+For version `0.1.0-alpha.1`, npm writes `pane-ui-react-0.1.0-alpha.1.tgz` into the current directory. Use the filename printed by `npm pack` if the version changes.
 
 In your separate React 19 project, install that file using its actual path:
 
 ```sh
-npm install /absolute/path/to/pane-ui-react-0.1.0-alpha.0.tgz
+npm install /absolute/path/to/pane-ui-react-0.1.0-alpha.1.tgz
 ```
 
 The `/absolute/path/to/` prefix is a placeholder for your checkout location. `npm pack` creates an archive; it does not publish anything.
@@ -61,6 +61,8 @@ export function Start() {
 ```
 
 Create an `/inbox` destination in your application, or replace that href. Import the full stylesheet once from your application entry or root layout. It includes motion styles and applies no global reset. The separately exported `@pane-ui/react/motion.css` is available for motion-only usage; do not import it in addition to the full stylesheet.
+
+For TileBoard, BoardLink, BoardButton, TileMotion, FlipArtwork and TileMosaic, also load `@pane-ui/react/tiles.css`. See [the Start recipe](/docs/tiles#build-a-start-screen).
 
 ## Server rendering
 

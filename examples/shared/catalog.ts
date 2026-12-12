@@ -1,0 +1,143 @@
+/** Source allowlist shared by the gallery, starter and Markdown endpoints. */
+export const catalog = {
+  home: {
+    name: "Smart home",
+    title: "set the mood.",
+    description:
+      "Choose a scene, change the temperature and see how much power each room uses in this simulated home.",
+    uses: "TileBoard, BoardButton, Button, Dialog, spatial navigation",
+    files: ["HomeExample.tsx", "Home.module.css"],
+  },
+  portfolio: {
+    name: "Studio Nila",
+    title: "selected work.",
+    description:
+      "Step inside a design studio. Explore the brief and artwork behind a radio identity, a night bus map and an exhibition guide.",
+    uses: "Pressable, Dialog, Button, SVG",
+    files: ["PortfolioExample.tsx", "Portfolio.module.css"],
+  },
+  dashboard: {
+    name: "Personal dashboard",
+    title: "arrange your day.",
+    description:
+      "Pin, resize and reorder tiles. Undo an edit or save your layout on this device.",
+    uses: "TileBoard, BoardButton, Checkbox, placeTiles, applyTileEdit, restoreTileLayout",
+    files: ["DashboardExample.tsx", "Dashboard.module.css"],
+  },
+  shop: {
+    name: "Counterform",
+    title: "the desk shop.",
+    description:
+      "Browse desk objects, fill a cart and try a simulated checkout. No personal or payment details required.",
+    uses: "Field, Select, Button, IconButton, Dialog, EmptyState",
+    files: ["ShopExample.tsx", "Shop.module.css"],
+  },
+  blog: {
+    name: "Field Notes",
+    title: "a journal for the curious.",
+    description:
+      "Find a story, settle in for a short read and save a favorite to return to during this visit.",
+    uses: "Field, TextField, Button, BackButton, EmptyState",
+    files: ["BlogExample.tsx", "Blog.module.css"],
+  },
+  beats: {
+    name: "Pocket Beats",
+    title: "make a loop.",
+    description:
+      "Build a beat with four sounds and eight steps. Change the tempo or remix a preset while it plays.",
+    uses: "TileBoard, BoardButton, Field, Slider, Web Audio",
+    files: ["BeatExample.tsx", "Beat.module.css"],
+  },
+
+  analytics: {
+    name: "Delivery analytics",
+    title: "follow the numbers.",
+    description:
+      "Compare completed and late deliveries across a week or a month. Inspect each point or read the underlying table.",
+    uses: "Theme, Button, accessible SVG charts",
+    files: ["AnalyticsExample.tsx", "Analytics.module.css"],
+  },
+  departures: {
+    name: "Departures",
+    title: "find your flight.",
+    description:
+      "Filter a simulated flight board, follow changes at the gate and recover from a service interruption.",
+    uses: "LiveTile, useTileActivity, Button, Field, TextField",
+    files: ["DeparturesExample.tsx", "Departures.module.css"],
+  },
+  music: {
+    name: "Nearfield",
+    title: "put on a record.",
+    description:
+      "Choose an album and listen to original electronic miniatures synthesized in your browser.",
+    uses: "BoardButton, Transition, BackButton, Progress, Web Audio",
+    files: ["MusicExample.tsx", "Music.module.css"],
+  },
+  projects: {
+    name: "Field Atlas",
+    title: "from idea to print.",
+    description:
+      "Plan a pocket guide with a project board. Assign a task, move it through production and undo a change.",
+    uses: "Field, TextField, Select, List, Progress, Button",
+    files: ["ProjectsExample.tsx", "Projects.module.css"],
+  },
+  pack: {
+    name: "Weekend planner",
+    title: "pack a little lighter.",
+    description:
+      "Choose a destination, add what you need and check it off. Undo a removal or switch trips without losing your list.",
+    uses: "TileBoard, BoardButton, Checkbox, Field, Progress",
+    files: ["PackExample.tsx", "Pack.module.css"],
+  },
+  focus: {
+    name: "Focus timer",
+    title: "one thing at a time.",
+    description:
+      "Name a task and pick a timer. Pause, resume or finish a session to add it to your list.",
+    uses: "TileBoard, BoardButton, TextField, Progress",
+    files: ["FocusExample.tsx", "Focus.module.css"],
+  },
+  start: {
+    name: "Start screen",
+    title: "build your own Start.",
+    description:
+      "Open a tile and come back the way you came. The homepage runs this same launcher, including the People mosaic and photo flips.",
+    uses: "TileBoard, BoardLink, TileMosaic, FlipArtwork, TileMotion, useTileNavigation, Transition",
+    files: [
+      "start/StartExample.tsx",
+      "start/StartArtwork.tsx",
+      "start/ExampleArt.tsx",
+      "start/StartAppViews.tsx",
+      "start/Glyph.tsx",
+      "start/Mark.tsx",
+      "start/start.module.css",
+      "phone/PhoneDemo.tsx",
+      "phone/StartScreen.tsx",
+      "phone/AppScreens.tsx",
+      "phone/PhoneIcons.tsx",
+      "phone/state.ts",
+      "phone/phone.module.css",
+    ],
+  },
+  settings: {
+    name: "Settings",
+    title: "make it yours.",
+    description:
+      "Edit your profile, preview a theme and restore your last saved preferences. Try an invalid email to see validation in action.",
+    uses: "Field, Switch, RadioGroup, Select, MessageBanner",
+    files: ["SettingsExample.tsx", "formValidation.ts", "Examples.module.css"],
+  },
+  inbox: {
+    name: "Inbox",
+    title: "your people.",
+    description:
+      "Search your inbox, open a conversation and compose a message. Sent mail stays in this tab.",
+    uses: "List, Dialog, TextArea, EmptyState, Switch",
+    files: ["InboxExample.tsx", "formValidation.ts", "Examples.module.css"],
+  },
+} as const;
+export type ExampleId = keyof typeof catalog;
+export const exampleIds = Object.keys(catalog) as ExampleId[];
+export function isExample(name: string): name is ExampleId {
+  return Object.prototype.hasOwnProperty.call(catalog, name);
+}

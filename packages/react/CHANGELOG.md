@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- Added independent group sizes and responsive stacking, optional spatial navigation and badges. Added `useSpatialNavigation` for custom groups.
+- Added `applyTileEdit`, `placeTiles` and `restoreTileLayout` for controlled tile editing.
+- Added `useTileActivity` and offscreen pausing for LiveTile and TileMotion. LiveTile supports content sizing for short advisories.
+- Added a generated `@pane-ui/react/api.json` export describing components, functions and types.
+
+- Added `TileBoard`, `BoardLink` and `BoardButton` for responsive, named layouts in a shared tile sequence.
+- Added `FlipArtwork`, `TileMosaic`, `TileMotion` and the optional `@pane-ui/react/tiles.css` stylesheet.
+- Added `useTileNavigation` for reversible board and detail transitions with focus restoration.
+- Added optional `area` on sequence items and an `overlay` slot on TileSequence.
+- Fixed stale dialog name and description references when a closed server-rendered dialog opens after hydration.
+
 ## 0.1.0-alpha.1 — 2026-09-23
 
 - Prepare layered `TileSequence` surfaces before entrance playback to prevent choppy tile returns.

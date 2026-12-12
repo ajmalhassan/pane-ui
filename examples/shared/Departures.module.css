@@ -1,0 +1,257 @@
+.board[data-mode] {
+  --board-back: #111110;
+  --board-panel: #1d1c18;
+  --board-highlight: #f4bb5a;
+  --board-ink: #f6e8cc;
+  --board-muted: #c7bdab;
+  --board-border: #544939;
+  --wp-accent-text: var(--board-highlight);
+  --wp-foreground: var(--board-ink);
+  --wp-background: var(--board-back);
+  --wp-border: var(--board-border);
+  container: terminal / inline-size;
+  color: var(--board-ink);
+  background: var(--board-back);
+  border: 1px solid var(--board-border);
+  padding: clamp(10px, 3%, 30px);
+  font-family: ui-monospace, monospace;
+}
+
+.header,
+.identity,
+.connection,
+.commands,
+.filters,
+.search,
+.listHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header,
+.connection,
+.search,
+.listHeader {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.header {
+  border-block-end: 1px solid var(--board-border);
+  padding: 0 0 10px;
+}
+.identity svg {
+  width: clamp(30px, 6cqi, 52px);
+  height: auto;
+  flex: none;
+  fill: none;
+  stroke: var(--board-highlight);
+  stroke-width: 1.6;
+}
+.identity p,
+.identity h2,
+.time {
+  margin: 0;
+}
+.identity p,
+.time span {
+  color: var(--board-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.65rem;
+}
+.identity h2 {
+  color: var(--board-highlight);
+  font-size: clamp(1.45rem, 5.7cqi, 3.4rem);
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.time {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+}
+.time strong {
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--board-highlight);
+}
+
+.connection {
+  margin-block: 12px 18px;
+}
+.connection p,
+.listHeader p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--board-muted);
+}
+.connection p[data-feed="stale"] {
+  color: var(--board-highlight);
+}
+.commands,
+.filters {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.board .control {
+  background: #28241d;
+  color: var(--board-ink);
+  border: 1px solid var(--board-border);
+  font: inherit;
+  font-size: 0.75rem;
+  min-height: 33px;
+  padding: 6px 8px;
+}
+.board .control[aria-pressed="true"] {
+  color: #211809;
+  border-color: var(--board-highlight);
+  background: var(--board-highlight);
+}
+.board :is(.control, input):focus-visible {
+  outline: 2px solid var(--board-highlight);
+  outline-offset: 2px;
+}
+.search {
+  align-items: flex-end;
+  margin-block-end: 14px;
+}
+.field {
+  flex: 1 1 160px;
+  max-width: min(310px, 100%);
+  min-width: 0;
+  font-family: inherit;
+}
+.field input {
+  background: var(--board-panel);
+}
+
+.schedule {
+  min-width: 0;
+  border: 1px solid var(--board-border);
+  background: var(--board-panel);
+}
+.listHeader {
+  padding: 9px;
+  min-height: 40px;
+}
+.listHeader h3 {
+  color: var(--board-highlight);
+  font-size: 0.86rem;
+  font-weight: 500;
+  margin: 0;
+}
+.schedule table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.schedule th,
+.schedule td {
+  text-align: start;
+  overflow-wrap: anywhere;
+  padding: 7px min(2cqi, 14px);
+}
+.schedule thead {
+  color: var(--board-muted);
+  background: #2b261d;
+  font-size: 0.72rem;
+}
+.schedule thead th:first-child {
+  width: 17%;
+}
+.schedule thead th:nth-child(2) {
+  width: 38%;
+}
+.schedule thead th:nth-child(3) {
+  width: 18%;
+}
+
+.schedule tbody tr {
+  border-block-start: 1px solid #3d362c;
+  background: linear-gradient(
+    180deg,
+    #211e19 0 49%,
+    #28241c 49% 51%,
+    #181612 51% 100%
+  );
+}
+.schedule tbody tr:nth-child(even) {
+  background: linear-gradient(
+    180deg,
+    #28241d 0 49%,
+    #30291e 49% 51%,
+    #1d1a15 51% 100%
+  );
+}
+.schedule tbody :is(td, th) {
+  font-size: clamp(0.7rem, 2.25cqi, 1rem);
+  font-weight: 500;
+}
+.flightTime time,
+.gate {
+  font-variant-numeric: tabular-nums;
+}
+.destination span {
+  color: #fff0cc;
+}
+.destination small,
+.flightTime small {
+  display: block;
+  margin-block-start: 2px;
+  color: var(--board-muted);
+  font-size: 0.7rem;
+  font-weight: 400;
+}
+.flightStatus[data-status="Delayed"],
+.flightStatus[data-status="Boarding"] {
+  color: var(--board-highlight);
+}
+.flightStatus[data-status="Cancelled"] {
+  color: #ffa890;
+}
+.flightStatus[data-status="Departed"] {
+  color: var(--board-muted);
+}
+.empty {
+  padding: 18px 9px;
+  margin: 0;
+  color: var(--board-muted);
+}
+.empty p {
+  margin: 0 0 8px;
+}
+
+.board .advisory {
+  min-height: 86px;
+  margin-block-start: 14px;
+  color: var(--board-ink);
+  border: 1px solid var(--board-border);
+  background: #2c2418;
+}
+.advisory :global(.wp-live-visual) {
+  font-size: clamp(0.85rem, 2.4cqi, 1.1rem);
+}
+.advisory :global(.wp-live-frame) {
+  padding-inline: 8px;
+  overflow-wrap: anywhere;
+}
+@container terminal (max-width: 340px) {
+  .identity svg {
+    display: none;
+  }
+  .search {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .field {
+    flex-basis: auto;
+  }
+  .schedule th,
+  .schedule td {
+    padding-inline: 3px;
+  }
+  .schedule thead th:nth-child(2) {
+    width: 38%;
+  }
+}

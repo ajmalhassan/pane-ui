@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -25,8 +25,10 @@ const result = JSON.parse(
 const files = result.files.map((file) => file.path);
 for (const path of [
   "dist/index.js",
+  "dist/api.json",
   "dist/index.d.ts",
   "dist/styles.css",
+  "dist/tiles.css",
   "dist/motion.css",
   "README.md",
   "LICENSE",
@@ -56,6 +58,11 @@ for (const name of [
   "Pivot",
   "Panorama",
   "TileSequence",
+  "TileBoard",
+  "TileArtwork",
+  "useTileNavigation",
+  "useTileActivity",
+  "useSpatialNavigation",
   "Progress",
   "MessageBanner",
   "Dialog",
@@ -161,6 +168,7 @@ assert(html.includes('href="/weekend"'));
 assert(html.includes('No collections'));
 assert(html.includes('aria-haspopup="menu"'));
 assert(!/<dialog[^>]* open/.test(html));
+assert(import.meta.resolve('@pane-ui/react/tiles.css').endsWith('/dist/tiles.css'));
 assert(import.meta.resolve('@pane-ui/react/styles.css').endsWith('/dist/styles.css'));
 console.log('Packed package renders in a clean plain React consumer without browser globals.');
 `,
@@ -169,10 +177,41 @@ execFileSync(process.execPath, [join(temp, "verify.mjs")], {
   cwd: temp,
   stdio: "inherit",
 });
+// Compile the same complete snippets an agent reads, without repo path aliases.
+const snippets = [];
+for (const guide of [
+  "skills/pane-ui/SKILL.md",
+  "content/docs/installation.mdx",
+  "content/docs/tile-editor.mdx",
+  "content/docs/tiles.mdx",
+  "content/docs/tile-sequence.mdx",
+]) {
+  const source = readFileSync(join(root, guide), "utf8");
+  for (const [, code] of source.matchAll(/```tsx\n([\s\S]*?)\n```/g)) {
+    if (!code.includes("export ") || !code.includes("function ")) continue;
+    const path = "recipe-" + snippets.length + ".tsx";
+    writeFileSync(join(temp, path), code);
+    snippets.push(path);
+  }
+}
+assert(snippets.length >= 7, "Missing documented examples");
+// Compile every recipe against the installed tarball, outside the workspace.
+cpSync(join(root, "examples/shared"), join(temp, "shared"), {
+  recursive: true,
+});
+writeFileSync(
+  join(temp, "examples.d.ts"),
+  'declare module "*.module.css" {const names:Record<string,string>;export default names;}',
+);
 writeFileSync(
   join(temp, "consumer.tsx"),
   `
 import { createRef } from 'react';
+import {BoardLink,BoardButton} from '@pane-ui/react';
+// @ts-expect-error Board links always have a destination.
+const noHref = <BoardLink label="mail" />;
+// @ts-expect-error Icon buttons need a name.
+const noLabel = <BoardButton iconOnly>+</BoardButton>;
 import { Theme, TileLink, RevealTile, Transition, Panorama, TileSequence, Button, IconButton, AppBarLink, AppBarOverflow, ProgressDots, Field, TextField, TextArea, Checkbox, Switch, RadioGroup, Select, Slider, Progress, ProgressRing, MessageBanner, Dialog, AlertDialog, Menu, Popover, List, ListItem, SectionHeader, EmptyState } from '@pane-ui/react';
 const link = createRef<HTMLAnchorElement>();
 const valid = <Theme mode="light"><Transition show preset="turnstile"><TileLink ref={link} href="/hello" label="hello">world</TileLink><RevealTile label="details" front="front" back="back" /></Transition></Theme>;
@@ -248,6 +287,29 @@ execFileSync(
     "--lib",
     "ES2020,DOM",
     "consumer.tsx",
+  ],
+  { cwd: temp, stdio: "inherit" },
+);
+execFileSync(
+  process.execPath,
+  [
+    join(root, "node_modules/typescript/bin/tsc"),
+    "--strict",
+    "--noEmit",
+    "--jsx",
+    "react-jsx",
+    "--module",
+    "ESNext",
+    "--moduleResolution",
+    "Bundler",
+    "--target",
+    "ES2022",
+    "--lib",
+    "ES2022,DOM,DOM.Iterable",
+    "examples.d.ts",
+    ...snippets,
+    "shared/Demo.tsx",
+    "shared/start/StartExample.tsx",
   ],
   { cwd: temp, stdio: "inherit" },
 );

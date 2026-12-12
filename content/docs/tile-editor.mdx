@@ -1,0 +1,106 @@
+---
+title: "Tile editing"
+description: "Build an editable TileBoard with controlled pinning, reordering, resizing, and layout restoration."
+---
+
+# Tile editing
+
+The tile editor helpers work with plain data. Keep a catalog of known tiles and their allowed sizes, then store a layout that lists only pinned tiles in reading order. Your application owns the layout state, edit controls, undo history and persistence.
+
+Try [the editable dashboard](/examples/dashboard). Drag a tile, use the move buttons, undo an edit, then explicitly save or reset the layout.
+
+## From layout state to a board
+
+The example assumes [the stylesheet and a Theme](/docs/installation) are present. See [Tiles](/docs/tiles) for the board styles and sizing behavior.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import {
+  applyTileEdit,
+  BoardButton,
+  Button,
+  placeTiles,
+  TileBoard,
+  type TileEditorTile,
+  type TileLayout,
+} from "@pane-ui/react";
+
+const catalog: readonly TileEditorTile[] = [
+  { id: "tasks", sizes: [{ columns: 1, rows: 1 }] },
+  {
+    id: "notes",
+    sizes: [
+      { columns: 2, rows: 1 },
+      { columns: 1, rows: 1 },
+    ],
+  },
+];
+const initial: TileLayout = catalog.map(({ id, sizes }) => ({
+  id,
+  span: sizes[0],
+}));
+
+export function MyBoard() {
+  const [layout, setLayout] = useState(initial);
+  const [active, setActive] = useState("tasks");
+  const index = layout.findIndex(({ id }) => id === active);
+
+  return (
+    <>
+      {layout.length ? (
+        <TileBoard
+          groups={[
+            {
+              rows: placeTiles(layout, 2),
+              items: layout.map(({ id }) => ({
+                id,
+                content: (
+                  <BoardButton
+                    label={id === "tasks" ? "Tasks" : "Notes"}
+                    aria-pressed={active === id}
+                    onClick={() => setActive(id)}
+                  />
+                ),
+              })),
+            },
+          ]}
+        />
+      ) : (
+        <p>No pinned tiles.</p>
+      )}
+      <Button
+        disabled={index <= 0}
+        onClick={() =>
+          setLayout((previous) =>
+            applyTileEdit(
+              previous,
+              { type: "reorder", id: active, index: index - 1 },
+              catalog,
+            ),
+          )
+        }
+      >
+        Move selected tile earlier
+      </Button>
+    </>
+  );
+}
+```
+
+`placeTiles` scans in row-major order and reserves each tile's full rectangle. Holes can occur when a later tile would otherwise appear before an earlier tile. Pass `items` in the same order to keep visual and keyboard order aligned. Every allowed span should fit the board width. An empty layout returns no rows, so render an empty state in place of the board.
+
+## Actions and persistence
+
+| Export or type                           | Behavior                                                                                                                                         |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TileLayout`                             | Readonly array of pinned items with an ID and a span in columns and rows.                                                                        |
+| `TileEditorTile`                         | Stable ID and an array of allowed sizes. The first size is used when pinning.                                                                    |
+| `applyTileEdit(layout, action, catalog)` | Returns the next layout without mutating the original. Invalid and redundant edits preserve reference identity.                                  |
+| `placeTiles(layout, columns)`            | Returns rows for one board group. Invalid IDs, spans and column counts throw.                                                                    |
+| `restoreTileLayout(data, catalog)`       | Accepts parsed data. Returns a clean layout or `null` when any entry is duplicated, unknown or has an unsupported size. An empty array is valid. |
+
+Use `{ type: "pin", id }` to append a tile, `{ type: "unpin", id }` to remove it, `{ type: "resize", id, span }` to choose an allowed size, and `{ type: "reorder", id, index }` to move it to a zero-based final index. Every access path can dispatch the same reorder action. Provide keyboard-operable move buttons when offering drag and drop, and announce the resulting position through a status region.
+
+To add undo, keep previous layout references when an edit returns a new array. To save, serialize the layout after the user opts in. Read from browser storage after hydration, catch storage and JSON errors, and call `restoreTileLayout` before using the data. Keep a default layout for recovery and a reset command that can clear the saved copy.

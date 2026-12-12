@@ -17,11 +17,17 @@ export interface TileSequenceItem {
   id: string;
   content: ReactNode;
   size?: TileAppearance["size"];
+  /** Optional named area in a custom CSS grid. */
+  area?: string;
 }
 export interface TileSequenceProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   items: readonly TileSequenceItem[];
   show: boolean;
+  /** Arrange the measured tile wrappers without changing their positioning context. */
+  renderItems?: (tiles: readonly ReactNode[]) => ReactNode;
+  /** Static decorations sharing the grid, outside the animated tracks. */
+  overlay?: ReactNode;
   /** A tile wave in a shared perspective by default. */
   mode?: "layered" | "group" | "individual";
   /** Used only by individual mode. */
@@ -42,6 +48,8 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
   function TileSequence(
     {
       items,
+      overlay,
+      renderItems = (tiles) => tiles,
       show,
       selectedId,
       mode = "layered",
@@ -229,7 +237,7 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
                 duration: milliseconds,
                 // Interrupted frames move immediately; replaying their old stagger
                 // would freeze partially turned tiles at the reversal point.
-                delay: sampled || group ? 0 : Math.min(240, index * spacing),
+                delay: sampled || group ? 0 : index * spacing,
                 easing: layered
                   ? entering
                     ? "cubic-bezier(0, 0, 0.58, 1)"
@@ -304,20 +312,24 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
         aria-hidden={unavailable ? true : props["aria-hidden"]}
       >
         {phase !== "exited"
-          ? items.map((item) => (
-              <div
-                key={item.id}
-                ref={(element) => {
-                  if (element) nodes.current.set(item.id, element);
-                  else nodes.current.delete(item.id);
-                }}
-                className="wp-tile-sequence-item"
-                data-size={item.size ?? "small"}
-              >
-                {item.content}
-              </div>
-            ))
+          ? renderItems(
+              items.map((item) => (
+                <div
+                  key={item.id}
+                  ref={(element) => {
+                    if (element) nodes.current.set(item.id, element);
+                    else nodes.current.delete(item.id);
+                  }}
+                  className="wp-tile-sequence-item"
+                  style={item.area ? { gridArea: item.area } : undefined}
+                  data-size={item.size ?? "small"}
+                >
+                  {item.content}
+                </div>
+              )),
+            )
           : null}
+        {overlay}
       </div>
     );
   },

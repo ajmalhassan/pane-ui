@@ -1,0 +1,307 @@
+.wp-flip-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  display: block;
+  min-height: 0;
+  perspective: 700px;
+}
+.wp-flip-rotor {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: wp-tile-flip var(--wp-flip-duration, 12s) var(--wp-flip-delay, 0s)
+    infinite;
+}
+.wp-flip-front,
+.wp-flip-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+.wp-flip-back {
+  transform: rotateX(180deg);
+}
+/* A newly mounted Start wave only needs the front artwork. Build the nested
+   3D flip surfaces after it settles, not while every outer tile is rotating.
+   This also starts the decorative timers after the entrance is visible. */
+.wp-tile-sequence[data-state="entering"] .wp-flip-scene {
+  perspective: none;
+}
+.wp-tile-sequence[data-state="entering"] .wp-flip-rotor {
+  animation: none;
+  transform-style: flat;
+}
+.wp-tile-sequence[data-state="entering"] .wp-flip-front {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
+.wp-tile-sequence[data-state="entering"] .wp-flip-back {
+  display: none;
+}
+.wp-flip-front > img,
+.wp-flip-back > img,
+.wp-board-art > img,
+.wp-tile-mosaic > img,
+.wp-flip-front > svg,
+.wp-flip-back > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+/* Most of each cycle is still. Both half-turns accelerate into the edge and settle. */
+@keyframes wp-tile-flip {
+  0%,
+  32% {
+    transform: rotateX(0deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.25, 1);
+  }
+  38%,
+  76% {
+    transform: rotateX(-180deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.25, 1);
+  }
+  82%,
+  100% {
+    transform: rotateX(-360deg);
+  }
+}
+[data-tile-motion][data-paused="true"] .wp-flip-rotor,
+.wp-flip-scene:hover .wp-flip-rotor,
+.wp-board-tile:hover .wp-flip-rotor,
+button:focus-visible .wp-flip-rotor,
+a:focus-visible .wp-flip-rotor {
+  animation-play-state: paused;
+}
+.wp-flip-toggle {
+  display: block;
+  align-self: center;
+  margin: 16px auto 0;
+  padding: 8px 12px;
+  min-height: 36px;
+  border: 1px solid #505c69;
+  background: transparent;
+  color: #b9c5d2;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.wp-theme[data-mode="light"] .wp-flip-toggle {
+  color: var(--wp-muted);
+}
+.wp-flip-toggle:focus-visible {
+  outline: 2px solid #71c1ff;
+  outline-offset: 4px;
+}
+.wp-flip-toggle:disabled {
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wp-flip-rotor {
+    animation: none;
+    transform: none;
+  }
+  .wp-flip-back {
+    display: none;
+  }
+}
+
+.wp-tile-mosaic {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.wp-board-container {
+  display: flow-root;
+  container: wp-board / inline-size;
+}
+.wp-board.wp-tile-grid {
+  --wp-tile-gap: var(--wp-board-gap, 10px);
+  --wp-separation: calc(var(--wp-board-spacer, 20px) + 2 * var(--wp-tile-gap));
+  --wp-stacked: var(--wp-cell);
+  --wp-cell: calc(
+    (
+        100cqw - var(--wp-spaces) * var(--wp-separation) -
+          (var(--wp-total) - 1 - var(--wp-spaces)) * var(--wp-tile-gap)
+      ) / var(--wp-total)
+  );
+  grid-template-columns: var(--wp-board-tracks, var(--wp-group-tracks));
+  grid-auto-rows: auto;
+  gap: 0 var(--wp-separation);
+}
+/* Keep groups unpositioned. Every tile uses the sequence as its offset parent.
+   Subgrid aligns long captions while each map keeps its own row heights. */
+.wp-board > .wp-board-group {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  grid-row: span 2;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wp-board-map {
+  display: grid;
+  grid-row: 2;
+  grid-template-columns: repeat(var(--wp-columns), minmax(0, 1fr));
+  --wp-square: var(
+    --wp-stacked,
+    calc(
+      (100cqw - (var(--wp-columns) - 1) * var(--wp-tile-gap)) /
+        var(--wp-columns)
+    )
+  );
+  grid-template-rows: repeat(var(--wp-rows), minmax(var(--wp-square), auto));
+  grid-template-areas: var(--wp-areas);
+  gap: var(--wp-tile-gap);
+  align-content: start;
+}
+.wp-board-map > .wp-tile-sequence-item {
+  min-height: min-content;
+}
+.wp-board .wp-board-caption {
+  margin: 0;
+  padding-block-end: 12px;
+  color: var(--wp-board-caption, var(--wp-muted, #c1bec9));
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+.wp-board[data-captions="never"] .wp-board-caption {
+  display: none;
+}
+/* Reset the common unit when stacked. Each map then computes its own unit
+   from the full container width and its local column count. */
+.wp-board.wp-tile-grid[data-stack="always"] {
+  --wp-board-tracks: minmax(0, 1fr);
+  --wp-stacked: initial;
+  row-gap: var(--wp-tile-gap);
+}
+@container wp-board (max-width:1080px) {
+  .wp-board.wp-tile-grid[data-stack="wide"] {
+    --wp-board-tracks: minmax(0, 1fr);
+    --wp-stacked: initial;
+    row-gap: var(--wp-tile-gap);
+  }
+}
+@container wp-board (max-width:810px) {
+  .wp-board.wp-tile-grid[data-stack="medium"] {
+    --wp-board-tracks: minmax(0, 1fr);
+    --wp-stacked: initial;
+    row-gap: var(--wp-tile-gap);
+  }
+}
+@container wp-board (max-width:540px) {
+  .wp-board.wp-tile-grid {
+    --wp-tile-gap: var(--wp-board-gap, 8px);
+  }
+  .wp-board.wp-tile-grid[data-stack="narrow"] {
+    --wp-board-tracks: minmax(0, 1fr);
+    --wp-stacked: initial;
+    row-gap: var(--wp-tile-gap);
+  }
+  .wp-board[data-captions="auto"] .wp-board-caption {
+    display: none;
+  }
+}
+:where(.wp-board-tile) {
+  --wp-board-label-size: var(--wp-tile-label-size, 17px);
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+  height: 100%;
+  min-height: min-content;
+  background: var(--wp-tile-background, var(--wp-accent, #0063b1));
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  overflow: hidden;
+  transition: filter 0.15s;
+  cursor: pointer;
+}
+.wp-board-tile {
+  color: var(--wp-board-ink, white);
+}
+.wp-board-tile[hidden] {
+  display: none;
+}
+.wp-board-tile:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.wp-board-tile:hover:not(:disabled) {
+  filter: brightness(1.13);
+}
+.wp-board-tile:focus-visible {
+  outline: 3px solid var(--wp-tile-focus, white);
+  outline-offset: -6px;
+}
+.wp-board-badge {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 8px;
+  font-size: var(--wp-tile-badge-size, 1rem);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.wp-board-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+:where(.wp-board-body) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: var(--wp-board-padding, 12px 16px 8px);
+}
+.wp-board-body svg {
+  flex-shrink: 0;
+}
+:where(.wp-board-label) {
+  position: relative;
+  grid-row: 2;
+  font-size: var(--wp-board-label-size);
+  font-weight: 400;
+  text-shadow: 0 1px 5px #0009;
+  min-width: 0;
+  margin: 0 var(--wp-tile-label-inset-inline, 12px)
+    var(--wp-tile-label-inset-bottom, 8px);
+  overflow-wrap: anywhere;
+  z-index: 1;
+}
+.wp-board-tile[data-icon-only]:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+.wp-board-tile[data-icon-only] .wp-board-body {
+  padding: 0;
+}
+@container wp-board (max-width:540px) {
+  :where(.wp-board-body) {
+    padding: var(--wp-board-padding, 4px 12px);
+  }
+  :where(.wp-board-tile) {
+    --wp-board-label-size: var(--wp-tile-label-size, 14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wp-board-tile {
+    transition: none;
+  }
+}

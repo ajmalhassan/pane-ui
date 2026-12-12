@@ -2,6 +2,7 @@ import { siteMetadata } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import "@pane-ui/react/styles.css";
+import "@pane-ui/react/tiles.css";
 import "./site.css";
 export const metadata: Metadata = {
   ...siteMetadata,

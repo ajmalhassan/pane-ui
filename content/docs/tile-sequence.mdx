@@ -63,3 +63,50 @@ Initial visible content skips entrance and callbacks. Exiting content becomes in
 Fresh layered entrances prepare their composited surfaces over two animation frames before starting the wave. The `duration` and `interval` values describe playback after that preparation; departures and interrupted reversals start immediately. Reduced motion and zero duration skip preparation.
 
 Use `onExited` to open the next surface, rather than a timer. Focus and application navigation are yours to coordinate. Real cross-route destinations should retain anchor semantics.
+
+## From board to detail and back
+
+The repository build includes `useTileNavigation` for coordinating a [TileBoard](/docs/tiles#build-a-start-screen) and a Transition. Import the base stylesheet and `@pane-ui/react/tiles.css`.
+
+```tsx
+"use client";
+import {
+  BackButton, BoardButton, TileBoard, Transition, useTileNavigation,
+} from "@pane-ui/react";
+
+export function Launcher() {
+  const nav = useTileNavigation<"notes">();
+  return (
+    <>
+      <TileBoard
+        {...nav.boardProps}
+        groups={[{
+          rows: ["notes"],
+          items: [{
+            id: "notes",
+            content: (
+              <BoardButton
+                label="Notes"
+                ref={nav.triggerRef("notes")}
+                onClick={() => nav.navigate("notes")}
+              />
+            ),
+          }],
+        }]}
+      />
+      <Transition {...nav.transitionProps}>
+        <BackButton
+          label="Back to tiles"
+          disabled={nav.phase !== "detail"}
+          onClick={() => nav.navigate(null)}
+        />
+        <h2 tabIndex={-1} ref={nav.headingRef}>{nav.current}</h2>
+      </Transition>
+    </>
+  );
+}
+```
+
+Keep both components mounted and preserve the returned completion callbacks. `current` is the detail being rendered, including during exit. `boardVisible` lets you hide a surrounding heading while in a detail. The most recent requested key wins. The hook moves focus to the detail heading and restores it through the corresponding trigger ref after return. It never writes browser history. For real links, preserve modified clicks and call `navigate` on route changes as shown in [Start](/examples/start/source.md).
+
+For custom grids outside TileBoard, set `area` on each sequence item to its CSS grid area. The optional `overlay` slot renders after the tracks and receives no per-tile animation. Keep ornaments out of grid flow.

@@ -15,9 +15,13 @@
     "bytes": 72000,
     "gzip": 26500
   },
+  "board": { "bytes": 15600, "gzip": 6250 },
+  "spatial": { "bytes": 2500, "gzip": 1350 },
+  "editor": { "bytes": 2150, "gzip": 1050 },
+  "tiles-css": { "bytes": 6000, "gzip": 1800 },
   "full": {
-    "bytes": 113000,
-    "gzip": 39000
+    "bytes": 117000,
+    "gzip": 40960
   },
   "styles": {
     "bytes": 29000,

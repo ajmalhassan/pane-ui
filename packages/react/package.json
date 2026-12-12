@@ -11,7 +11,9 @@
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./motion.css": "./dist/motion.css"
+    "./tiles.css": "./dist/tiles.css",
+    "./motion.css": "./dist/motion.css",
+    "./api.json": "./dist/api.json"
   },
   "files": [
     "dist",

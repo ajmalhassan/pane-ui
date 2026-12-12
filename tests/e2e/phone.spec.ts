@@ -87,7 +87,7 @@ test("whole tile and contact flips have independent motion and a persistent paus
   await expect(people.locator("[data-flip-artwork]")).toHaveCount(6);
   await expect(photos.locator("[data-flip-artwork]")).toHaveCount(1);
   const delays = await people
-    .locator("[data-flip-artwork] > div")
+    .locator("[data-flip-artwork] > .wp-flip-rotor")
     .evaluateAll((nodes) =>
       nodes.map((node) => getComputedStyle(node).animationDelay),
     );
@@ -110,20 +110,18 @@ test("whole tile and contact flips have independent motion and a persistent paus
   expect(poses.edge).not.toBe("none");
   expect(poses.edge).not.toBe(poses.back);
   await page.getByRole("button", { name: "Pause tile flips" }).click();
-  await expect(people.locator("[data-flip-artwork] > div").first()).toHaveCSS(
-    "animation-play-state",
-    "paused",
-  );
+  await expect(
+    people.locator("[data-flip-artwork] > .wp-flip-rotor").first(),
+  ).toHaveCSS("animation-play-state", "paused");
   await people.click();
   await phone.getByRole("button", { name: "Phone back", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Resume tile flips" }),
   ).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(photos.locator("[data-flip-artwork] > div")).toHaveCSS(
-    "animation-name",
-    "none",
-  );
+  await expect(
+    photos.locator("[data-flip-artwork] > .wp-flip-rotor"),
+  ).toHaveCSS("animation-name", "none");
 });
 
 test("app back retraces its entrance around the same hinge", async ({

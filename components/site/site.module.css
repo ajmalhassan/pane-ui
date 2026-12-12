@@ -1250,3 +1250,198 @@
   color: white;
   padding: 2px 4px;
 }
+.beatPreview,
+.focusPreview,
+.packPreview,
+.startPreview {
+  height: 228px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: hidden;
+}
+.beatPreview {
+  background: #191326;
+}
+.beatPreview > div {
+  width: min(100%, 366px);
+  display: grid;
+  gap: 6px;
+}
+.beatPreview > div > div {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+.beatPreview i {
+  aspect-ratio: 1;
+  background: #38304a;
+}
+.beatPreview [data-on="1"] {
+  background: #bb8aff;
+}
+.beatPreview > div > div:nth-child(2) [data-on="1"] {
+  background: #ff748f;
+}
+.beatPreview > div > div:nth-child(3) [data-on="1"] {
+  background: #ffce5d;
+}
+.beatPreview > div > div:nth-child(4) [data-on="1"] {
+  background: #42dfc2;
+}
+.packPreview {
+  background: #10272c;
+  gap: 7px;
+}
+.packPreview svg {
+  width: min(31%, 148px);
+  aspect-ratio: 1;
+  background: #11676b;
+}
+.packPreview svg:nth-child(2) {
+  background: #096e99;
+}
+.packPreview svg:nth-child(3) {
+  background: #b04661;
+}
+.focusPreview {
+  background: linear-gradient(120deg, #133932, #0c2429);
+  flex-direction: column;
+}
+.focusPreview span {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: #72f6d0;
+}
+.focusPreview strong {
+  font-size: clamp(56px, 8vw, 100px);
+  font-weight: 300;
+  letter-spacing: -0.05em;
+}
+.focusPreview i {
+  width: 62%;
+  height: 4px;
+  background: linear-gradient(to right, #68f6d1 12%, #346363 12%);
+  margin-top: 12px;
+}
+.startPreview {
+  background: #15151d;
+}
+.startPreview > div {
+  display: grid;
+  width: min(100%, 300px);
+  aspect-ratio: 1.55;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.startPreview span {
+  display: flex;
+  align-items: flex-end;
+  background: #0073c4 center / cover;
+  font-size: 12px;
+  padding: 6px;
+  text-shadow: 1px 1px 4px black;
+}
+.startPreview span:first-child {
+  background-image: url("/images/start/contacts.webp");
+}
+.startPreview span:nth-child(2) {
+  background-image: url("/images/start/football.png");
+  grid-column: span 2;
+}
+.startPreview span:nth-child(3) {
+  background-image: url("/images/start/lenka-everything-at-once.png");
+  grid-column: span 2;
+}
+.source h2 {
+  font-size: 32px;
+  font-weight: 300;
+  margin-bottom: 10px;
+}
+.source p {
+  color: #b8c1ce;
+  line-height: 1.7;
+  max-width: 60ch;
+}
+.source a,
+.pageHeading p a {
+  color: #89ceff;
+}
+.source details {
+  border-top: 1px solid #343a40;
+  overflow-wrap: anywhere;
+}
+.source pre:focus-visible {
+  outline: 2px solid #89ceff;
+}
+
+.exampleFilters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0 0 26px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #2b3037;
+}
+.exampleFilters button {
+  padding: 10px 0;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: #b2bcc7;
+  font-size: 16px;
+}
+.exampleFilters button:hover {
+  color: white;
+}
+.exampleFilters button[aria-pressed="true"] {
+  color: #7dcaff;
+  border-color: currentColor;
+}
+.exampleFilters span {
+  margin-left: auto;
+  font-size: 13px;
+  color: #a6afbb;
+}
+.artPreview {
+  display: flex;
+  height: 228px;
+}
+.artPreview svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.gallery .exampleCards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px;
+}
+.gallery .exampleCards > a {
+  min-width: 0;
+  padding: 0 0 26px;
+  overflow-wrap: anywhere;
+}
+.gallery .exampleCards > a > :is(.eyebrow, h2) {
+  display: block;
+  margin-inline: 22px;
+}
+.gallery .exampleCards > a > p {
+  max-width: none;
+  margin-inline: 22px 58px;
+}
+.gallery .exampleCards a:hover > div {
+  filter: brightness(1.12);
+}
+@media (max-width: 540px) {
+  .exampleFilters {
+    gap: 4px 15px;
+  }
+  .exampleFilters button {
+    font-size: 14px;
+  }
+  .gallery .exampleCards > a > div > div {
+    height: 180px;
+  }
+}

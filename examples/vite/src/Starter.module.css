@@ -41,3 +41,33 @@
 .footer {
   padding-top: 1.5rem;
 }
+:global(html) {
+  background: #101114;
+  color-scheme: dark;
+}
+:global(*) {
+  box-sizing: border-box;
+}
+.navigation a {
+  color: white;
+  padding: 10px 14px;
+  text-decoration: none;
+  border: 1px solid var(--wp-border);
+}
+.navigation a[aria-current] {
+  background: var(--wp-accent);
+}
+.navigation a:focus-visible {
+  outline: 2px solid var(--wp-accent-text);
+  outline-offset: 3px;
+}
+
+:global(button),
+:global(input),
+:global(textarea),
+:global(select) {
+  font: inherit;
+}
+:global(body) {
+  -webkit-font-smoothing: antialiased;
+}

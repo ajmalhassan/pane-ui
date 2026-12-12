@@ -1,3 +1,4 @@
+import { exampleIds } from "../../examples/shared/catalog";
 import { expect, test } from "@playwright/test";
 
 const origin = "https://pane.ajmalhassan.com";
@@ -9,8 +10,7 @@ test("public routes expose canonical and social metadata", async ({ page }) => {
     "/docs/tile-sequence",
     "/phone",
     "/examples",
-    "/examples/inbox",
-    "/examples/settings",
+    ...exampleIds.map((id) => "/examples/" + id),
   ]) {
     await page.goto(path);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -50,8 +50,8 @@ test("crawler files cover docs, omit legacy pages, and serve a social image", as
   expect(sitemap.ok()).toBeTruthy();
   const xml = await sitemap.text();
   expect(xml).toContain(`${origin}/docs/tile-sequence`);
-  expect(xml).not.toContain("/portfolio");
-  expect(xml).not.toContain("/blog");
+  expect(xml).not.toContain(origin + "/portfolio");
+  expect(xml).not.toContain(origin + "/blog");
   expect(await (await request.get("/robots.txt")).text()).toContain(
     `Sitemap: ${origin}/sitemap.xml`,
   );

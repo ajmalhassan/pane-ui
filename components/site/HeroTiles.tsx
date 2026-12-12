@@ -1,7 +1,13 @@
 "use client";
-import { Theme, TileGrid, TileLink, RevealTile } from "@pane-ui/react";
-import { FlipArtwork, TileMotion } from "../tiles/TileArtwork";
-import { Portrait, Landscape } from "../phone/PhoneIcons";
+import {
+  Theme,
+  TileGrid,
+  TileLink,
+  RevealTile,
+  FlipArtwork,
+  TileMotion,
+} from "@pane-ui/react";
+import { Portrait, Landscape } from "@/examples/shared/phone/PhoneIcons";
 import { Glyph } from "./Glyph";
 import polish from "./landing.module.css";
 import styles from "./site.module.css";

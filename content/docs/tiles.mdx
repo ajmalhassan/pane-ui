@@ -55,3 +55,111 @@ Tile labels use `--wp-tile-label-inset-inline` (12px) and
 Override these properties on a `Theme` or individual tile to customize the
 insets. Labels remain in document flow so wrapped text and live-tile controls
 continue to reserve space.
+
+## Build a Start screen
+
+The board API is in the repository build. Use the [local package instructions](/docs/installation#build-locally-optional) before trying it. Load both stylesheets once. [Start](/examples/start) uses this same API for the entire launcher.
+
+```tsx
+"use client";
+import { useState } from "react";
+import { BoardButton, BoardLink, Theme, TileBoard } from "@pane-ui/react";
+import "@pane-ui/react/styles.css";
+import "@pane-ui/react/tiles.css";
+
+export function Dashboard() {
+  const [quiet, setQuiet] = useState(false);
+  return (
+    <Theme mode="dark">
+      <TileBoard
+        groups={[
+          {
+            rows: ["mail mail quiet", "mail mail notes"],
+            items: [
+              {
+                id: "mail",
+                content: <BoardLink href="/inbox" label="Inbox" />,
+              },
+              {
+                id: "quiet",
+                content: (
+                  <BoardButton
+                    label="Quiet hours"
+                    aria-pressed={quiet}
+                    onClick={() => setQuiet(!quiet)}
+                  >
+                    {quiet ? "On" : "Off"}
+                  </BoardButton>
+                ),
+              },
+              {
+                id: "notes",
+                content: <BoardLink href="/notes" label="Notes" />,
+              },
+            ],
+          },
+        ]}
+      />
+    </Theme>
+  );
+}
+```
+
+Replace the URLs with routes in your project. Use `TileGrid` for automatic placement. Choose `TileBoard` when the arrangement matters or several tiles should move as one.
+
+### Layout and actions
+
+- Each group has `rows`, `items`, an optional `label` and an optional `labelId`. Give related actions `aria-describedby` pointing to that heading when it provides useful context.
+- Each space-separated word is one cell. Repeat an ID in a rectangle to span cells. A dot leaves a hole. Every ID must be unique across groups, contain no whitespace and appear in its own map. Invalid maps throw a descriptive error.
+- Supply one or more groups. Each group has its own dimensions. The board shares a cell size across groups until they stack. Each stacked group then fills the available width. Rows grow to accommodate enlarged labels. Override `--wp-board-gap`, `--wp-board-spacer` (additional space between groups), `--wp-board-caption` and `--wp-board-ink` on the board. The class, native props and ref target the grid inside the query container.
+- Keep the `items` array in meaningful reading order. It determines DOM order, tab order and the animation wave independently of the map.
+- Use `BoardLink` for navigation and `BoardButton` for an action. Both require a string `label`, forward native props and refs, and accept `children`, `artwork`, `bodyClassName` and `labelClassName`. Links require `href`. Buttons default to `type="button"`. Set `iconOnly` for centered artwork with an accessible name. Use `aria-pressed` for toggles and include the visible label if you override the accessible name.
+- `show` defaults to true. [TileSequence](/docs/tile-sequence) handles mode, timing, direction and completion. Keep related groups in the same board for one shared perspective.
+
+### Choosing an API
+
+| Need                                     | Public API                                                                  | Working example                                                                 |
+| ---------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Automatic flow with standard sizes       | `TileGrid` with `Tile` or `TileLink`                                        | [Installation](/docs/installation)                                              |
+| A designed map with spans or empty space | `TileBoard` with `BoardLink` for destinations and `BoardButton` for actions | [Start](/examples/start)                                                        |
+| An editable arrangement                  | `placeTiles` and `applyTileEdit` with `TileBoard`                           | [Personal dashboard](/examples/dashboard) and [editor guide](/docs/tile-editor) |
+| Related controls with one Tab stop       | A named group with `navigation="spatial"`                                   | [Smart home](/examples/home) and [Pocket Beats](/examples/beats)                |
+| Rotating announcements                   | `LiveTile` with a stable summary and manual advancement                     | [Departures](/examples/departures)                                              |
+
+### Responsive groups and keyboard movement
+
+The `stackAt` prop selects a container width. Choose `narrow` (540px), `medium` (810px, default), `wide` (1080px), `always` or `never`. Allow enough room for all columns. Captions default to `auto` and disappear at 540px. Set `captions="always"` for essential labels such as room names. Use `never` to hide them at every size.
+
+Keep the default `navigation="native"` for ordinary links and forms. For a matrix of actions, set `navigation="spatial"`, `role="group"` and `aria-label`. Tab enters the group once. Arrows use the rendered positions of eligible board tiles, including in RTL and when the board stacks. Disabled cells are skipped. Pass `wrap` to continue at the opposite edge of the same row or column. Keep form inputs outside this group. For custom collections, call `useSpatialNavigation(ref, { selector, enabled, wrap })` on a stable container. The hook manages tab indices while enabled. The default selector matches buttons and anchors with hrefs.
+
+Board buttons and links accept a visual `badge` such as a remaining task count. Include its meaning in the accessible name or description. Use `--wp-tile-badge-size`, `--wp-board-padding` and `--wp-tile-focus` to customize the board. Both tile families share `--wp-tile-background`, `--wp-tile-label-size` and the two inset tokens. Choose foreground and background together and check contrast on every face.
+
+### Living artwork
+
+Wrap decorative flips in `TileMotion`. Its button pauses the composition, and its optional `labels` object accepts `pause`, `resume` and `reduced` text. The system motion preference and document visibility take precedence. Use one `FlipArtwork` for the entire face or use a `TileMosaic` with independently timed cells. Set `duration` and `delay` in **seconds**. Defaults are 12 and 0. The front stays visible with reduced motion. Put essential text and controls outside artwork.
+
+```tsx
+import { BoardLink, FlipArtwork, TileMosaic, TileMotion } from "@pane-ui/react";
+
+<TileMotion>
+  <BoardLink
+    href="/people"
+    label="People"
+    style={{ width: 200, height: 200 }}
+    artwork={
+      <TileMosaic columns={2}>
+        {["Ada", "Lin", "Nia", "Sam"].map((name, index) => (
+          <FlipArtwork
+            key={name}
+            delay={index * 0.6}
+            front={<img alt="" src={`/portraits/${name}.webp`} />}
+            back={<span>{name}</span>}
+          />
+        ))}
+      </TileMosaic>
+    }
+  />
+</TileMotion>;
+```
+
+Use your own image files. The [Start source](/examples/start/source.md) shows a whole-tile photo flip, nine independently timed cells and reversible detail views. [Pocket Beats](/examples/beats) shows a keyboard-operated matrix of toggle buttons.

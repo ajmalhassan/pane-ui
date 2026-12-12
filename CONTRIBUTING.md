@@ -21,15 +21,15 @@ Open `/` for the interactive Start homepage, `/about` for the project introducti
 
 Nextra 4 renders `content/docs` through the documentation route group. `npm run build` builds the library and Next.js site, then runs `scripts/index-docs.mjs` through `postbuild`. Pagefind indexes only generated docs HTML into ignored `public/_pagefind/`; it excludes legacy portfolio pages. Development does not rebuild this index. Verify search against a fresh production build, and rebuild after docs edits to refresh its results.
 
-For the standalone React consumer, follow [examples/vite/README.md](examples/vite/README.md). Its settings and inbox components share source with the gallery. The starter uses a local package dependency, not a public registry package.
+For the standalone React consumer, follow [examples/vite/README.md](examples/vite/README.md). All fifteen examples share source with the site. The starter uses a local package dependency, not a public registry package.
 
 ## Where code belongs
 
 - `packages/react/src`: framework-independent library, CSS, and types.
 - `app/(site)` and `components/site`: project homepage, gallery, example routes and site presentation.
 - `app/(documentation)`, `content/docs`, `components/docs` and `mdx-components.tsx`: Nextra routing, MDX reference and interactive previews.
-- `components/phone`: phone recreation, application state and screen content.
-- `examples/shared`: settings and inbox applications consumed by both the gallery and Vite starter.
+- `examples/shared/phone`: phone recreation, application state and screen content.
+- `examples/shared`: the shared example components, their CSS modules and the catalog used by the gallery, Markdown routes and Vite.
 - `examples/vite`: independent React consumer, its own manifest and lockfile.
 - `app/(legacy)/library`: detailed component and motion workshop.
 - `app/(legacy)`: portfolio and supporting routes.
@@ -40,6 +40,13 @@ For the standalone React consumer, follow [examples/vite/README.md](examples/vit
 - `tests/e2e/project-site.spec.ts` and `phone.spec.ts`: site navigation, production search and phone journeys.
 
 Keep React as a peer dependency. Core components must not import Next.js, application content, or application path aliases. CSS must use component-scoped classes and themed variables, without a page-wide reset.
+
+## Add an example
+
+1. Pick a real task and define a successful outcome using the [quality standard](docs/quality-standard.md). Record API gaps and tradeoffs in the [decision log](docs/example-decisions.md).
+2. Keep the example and styles in `examples/shared`. Use React and public Pane UI imports. Own the demo data, storage and routing in the application.
+3. Register the entry point and every source file in [catalog.ts](examples/shared/catalog.ts), add a lazy loader in [Demo.tsx](examples/shared/Demo.tsx) and provide gallery artwork. Check the gallery, Markdown source and standalone Vite route.
+4. Add interaction coverage in [start-examples.spec.ts](tests/e2e/start-examples.spec.ts). Check narrow layouts, keyboard use, reduced motion, focus after closing, empty states and recovery. Run the package verifier to catch hidden dependencies.
 
 ## Verify changes
 
@@ -56,6 +63,7 @@ npm run test:library:cross-browser
 LIBRARY_PRODUCTION=1 npm run test:site:browser
 npm --prefix examples/vite ci
 npm --prefix examples/vite run build
+npm run test:starter
 ```
 
 Install the pinned browser engines with `npx playwright install --with-deps chromium firefox webkit`. The cross-browser command and the site command with `LIBRARY_PRODUCTION=1` run the already-built production app on port 3100, then shut it down. Set `ARTIFACT_BASE_URL` to reuse a running production preview. Do not start development and production servers against the same `.next` directory: the development server rewrites files needed by the production preview. Package verification creates a temporary consumer and installs the packed tarball plus the repository's React versions from npm's cache. Run `npm ci` first to populate that cache.

@@ -355,3 +355,11 @@ The repository [support and quality contract](../../docs/library-support.md) rec
 ## License
 
 MIT © 2026 Ajmal Hassan. See [LICENSE](./LICENSE).
+
+## Tile boards in the local build
+
+Import `@pane-ui/react/styles.css` and `@pane-ui/react/tiles.css` once. Use `TileBoard` for a named grid of independently sized groups, `BoardLink` for destinations and `BoardButton` for actions. Compose `TileMosaic` and `FlipArtwork` inside `TileMotion` for pausable artwork. `useTileNavigation` coordinates TileBoard and Transition while the application owns its URL.
+
+The repository includes fifteen [runnable examples](https://github.com/ajmalhassan/pane-ui/tree/main/examples). Build the local tarball for these APIs until the next alpha is published.
+
+For related controls use `navigation="spatial"` on a named board. Build an editable layout with `placeTiles`, `applyTileEdit` and `restoreTileLayout`. Read `@pane-ui/react/api.json` for the public exports and their types. The manifest is a separate tooling asset. It adds no JavaScript to application bundles.

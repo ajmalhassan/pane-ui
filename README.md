@@ -4,6 +4,8 @@ A React component library inspired by Windows Phone: bold typography, living til
 
 **Public alpha.** Install `@pane-ui/react@alpha` from npm. Licensed under MIT; APIs may change before 1.0. See the support documentation for verified coverage and remaining manual checks.
 
+For the new board, editing and spatial navigation APIs, use the [local build](examples/vite/README.md#outside-this-checkout) until the next release. See the [15 examples](examples/README.md) and [build guide for coding agents](skills/pane-ui/SKILL.md).
+
 ## Run the project site
 
 Use Node 24.x:
@@ -16,17 +18,33 @@ npm run dev
 
 Open [the project homepage](http://localhost:3000). The site includes:
 
-| Route                | What to explore                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| `/`                  | Interactive Start homepage with live tiles and app transitions                                |
-| `/about`             | Project introduction, foundations and component showcases                                     |
-| `/docs`              | Installation, foundations and component API documentation with interactive previews           |
-| `/examples`          | Example gallery and reusable source                                                           |
-| `/examples/settings` | Settings form with validation, theme preview, save and reset                                  |
-| `/examples/inbox`    | Search, read state, compose dialog and local Sent messages                                    |
-| `/phone`             | Interactive phone recreation with Start, app list, People, Messages, Photos and Settings      |
-| `/library`           | Detailed component and motion workshop                                                        |
-| `/portfolio`         | Original portfolio; supporting `/blog`, `/projects/...` and `/resume` routes remain available |
+| Route                  | What to explore                                                                               |
+| ---------------------- | --------------------------------------------------------------------------------------------- |
+| `/`                    | Interactive Start homepage with live tiles and app transitions                                |
+| `/about`               | Project introduction, foundations and component showcases                                     |
+| `/docs`                | Installation, foundations and component API documentation with interactive previews           |
+| `/examples`            | Example gallery and reusable source                                                           |
+| `/examples/home`       | Smart home · Change a scene and inspect individual devices                                    |
+| `/examples/dashboard`  | Personal dashboard · Move, resize and pin tiles, undo an edit and save locally                |
+| `/examples/blog`       | Field Notes · Search the journal, open a story and save it for later                          |
+| `/examples/portfolio`  | Studio Nila · Read a design brief and return to the selected project                          |
+| `/examples/analytics`  | Delivery analytics · Compare periods and inspect the underlying data table                    |
+| `/examples/departures` | Departures · Filter flights, simulate a failed update and retry                               |
+| `/examples/music`      | Nearfield · Browse records and play a synthesized preview                                     |
+| `/examples/shop`       | Counterform · Adjust basket quantities and complete a simulated order                         |
+| `/examples/projects`   | Field Atlas · Create a task, change its stage and undo                                        |
+| `/examples/start`      | The complete Start launcher, artwork and reversible navigation                                |
+| `/examples/beats`      | A playable Web Audio step sequencer                                                           |
+| `/examples/pack`       | Illustrated packing lists with undo                                                           |
+| `/examples/focus`      | A countdown timer with a session history                                                      |
+| `/api.json`            | Generated API manifest with exports, signatures and types                                     |
+| `/agent.md`            | A coding guide for building boards and editors from the public API                            |
+| `/llms.txt`            | Index of example source and setup guides                                                      |
+| `/examples/settings`   | Settings form with validation, theme preview, save and reset                                  |
+| `/examples/inbox`      | Search, read state, compose dialog and local Sent messages                                    |
+| `/phone`               | Interactive phone recreation with Start, app list, People, Messages, Photos and Settings      |
+| `/library`             | Detailed component and motion workshop                                                        |
+| `/portfolio`           | Original portfolio; supporting `/blog`, `/projects/...` and `/resume` routes remain available |
 
 The phone is a web demonstration, not an operating-system emulator. Sample messages and preferences stay local to the page session.
 
@@ -43,13 +61,15 @@ Open [the production preview](http://localhost:3101). The `postbuild` script ind
 
 ### Plain React examples
 
-The [Vite starter](examples/vite/README.md) runs the same settings and inbox source without Next.js. After the root install:
+The [Vite starter](examples/vite/README.md) runs all fifteen examples without Next.js. After the root install:
 
 ```sh
 npm run build:library
 npm --prefix examples/vite ci
 npm --prefix examples/vite run dev
 ```
+
+See the [quality standard](docs/quality-standard.md), [agent guide](skills/pane-ui/SKILL.md) and [example decision log](docs/example-decisions.md) for design choices, gaps and follow-up work. Each gallery example serves complete source at `/examples/<id>/source.md`.
 
 The starter consumes the local built package and keeps its own exact dependencies and lockfile. See [example source and reuse notes](examples/README.md).
 
@@ -94,6 +114,7 @@ Read the [component API](packages/react/README.md), [design direction](docs/libr
 ## Included
 
 - Scoped light, dark, and system themes with five accents.
+- TileBoard, BoardButton, BoardLink, spatial keyboard navigation and controlled tile editing in the local build.
 - Tile, TileLink, RevealTile, LiveTile, and container-based TileGrid.
 - Native Pressable with contact-point tilt; Button and labeled IconButton with loading states.
 - Composable AppBar, AppBarAction, AppBarLink, and inline AppBarOverflow.
@@ -127,6 +148,7 @@ npm run build
 LIBRARY_PRODUCTION=1 npm run test:site:browser
 npm --prefix examples/vite ci
 npm --prefix examples/vite run build
+npm run test:starter
 ```
 
 `test:package` installs the packed distribution into a clean temporary React consumer and server-renders it. Browser tests check tile geometry, touch contact, reduced motion, workshop interactions, and accessibility. The site browser gate uses the production build for docs search and phone journeys; install Playwright Chromium first with `npx playwright install chromium`. Set `ARTIFACT_BASE_URL=http://127.0.0.1:3101` to test an existing production preview instead of starting a managed server. See [the verification report](docs/library-verification.md) for measured results and remaining release work.

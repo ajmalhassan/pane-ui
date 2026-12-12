@@ -133,6 +133,10 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean }>(
     const release = useRef<(() => void) | null>(null);
     const backdropStart = useRef(false);
     const [revision, setRevision] = useState(0);
+    // The closed SSR shell has no heading. Install both ID references with
+    // the panel, and retain its name through the native modal's exit.
+    const [present, setPresent] = useState(open);
+    if (open && !present) setPresent(true);
     const id = useId();
     const latest = useRef({ open, onOpenChange, finalFocusRef });
     useBrowserLayoutEffect(() => {
@@ -207,10 +211,10 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean }>(
         className={`wp-dialog ${className}`}
         role={alert ? "alertdialog" : "dialog"}
         aria-modal="true"
-        aria-labelledby={`${id}-title`}
+        aria-labelledby={present ? `${id}-title` : undefined}
         aria-describedby={
           [
-            description ? `${id}-description` : undefined,
+            present && description ? `${id}-description` : undefined,
             props["aria-describedby"],
           ]
             .filter(Boolean)
@@ -289,7 +293,10 @@ const Modal = forwardRef<HTMLDialogElement, DialogProps & { alert?: boolean }>(
           duration={duration}
           className="wp-dialog-panel"
           onExited={() => {
-            if (!latest.current.open) close();
+            if (!latest.current.open) {
+              close();
+              setPresent(false);
+            }
           }}
         >
           <h2 className="wp-dialog-title" id={`${id}-title`}>

@@ -41,9 +41,14 @@ npm run test:package
 npm run test:bundle
 npx playwright install --with-deps chromium firefox webkit
 npm run test:library:cross-browser
+LIBRARY_PRODUCTION=1 LIBRARY_CROSS_BROWSER=1 npm run test:site:browser
+LIBRARY_PRODUCTION=1 LIBRARY_CROSS_BROWSER=1 npx playwright test tests/e2e/site-accessibility.spec.ts
+npm ci --prefix examples/vite
+npm --prefix examples/vite run build
+npm run test:starter
 ```
 
-The cross-browser command starts the already-built production app on port 3100 and stops it after the run. To use an existing preview, set `ARTIFACT_BASE_URL=http://127.0.0.1:3101`. Do not run a managed development server against the same `.next` directory as a production preview. The original Chromium-only development browser command remains available.
+The starter test runs a separate Vite preview on port 4179. Each site or library cross-browser command starts the already-built production app on port 3100 and stops it after the run. To use an existing preview, set `ARTIFACT_BASE_URL=http://127.0.0.1:3101`. Do not run a managed development server against the same `.next` directory as a production preview. The original Chromium-only development browser command remains available.
 
 The matrix covers keyboard interaction, focus return, menu/dialog composition, motion interruption, native form submission/reset, RTL, theme contrast via axe, 320px layouts and selected doubled-text/spacing flows. Forced-colors checks cover checkbox state and focus in Chromium/Firefox. Native swipe injection is Chromium-only because Playwright CDP is Chromium-only; the other two projects report that test as skipped. WebKit forced-colors is also explicitly skipped. These skips are coverage gaps, not passes.
 
@@ -57,19 +62,23 @@ See [verification history](library-verification.md) for exact results and known 
 
 | Consumer import | Minified bytes | Gzip bytes | Gzip budget |
 | --- | ---: | ---: | ---: |
-| Button | 2,908 | 1,156 | 1,300 |
-| Field, TextField, Checkbox, Select | 4,690 | 1,644 | 1,850 |
-| Transition, Stagger, TileSequence | 6,154 | 2,436 | 2,750 |
-| Menu, Popover | 65,416 | 23,796 | 26,500 |
-| All JavaScript exports | 102,555 | 35,333 | 39,000 |
-| Complete stylesheet | 25,940 | 5,692 | 6,400 |
+| Button | 3,311 | 1,357 | 1,375 |
+| Field, TextField, Checkbox, Select | 4,690 | 1,641 | 1,850 |
+| Transition, Stagger, TileSequence | 6,859 | 2,747 | 2,750 |
+| Board with artwork and navigation | 14,789 | 5,886 | 6,250 |
+| applyTileEdit, placeTiles, restoreTileLayout | 1,918 | 936 | 1,050 |
+| useSpatialNavigation | 2,262 | 1,207 | 1,350 |
+| Menu, Popover | 65,826 | 24,008 | 26,500 |
+| All JavaScript exports | 113,855 | 39,605 | 40,960 |
+| Core stylesheet | 26,820 | 5,858 | 6,400 |
 | Standalone motion stylesheet | 711 | 341 | 400 |
+| Tile board stylesheet | 5,869 | 1,775 | 1,800 |
 
-Baseline: esbuild 0.28.2 on Node 22.22.2. Budgets allow roughly 10–15% headroom and also cap raw minified bytes in `scripts/library-budgets.json`. The gate rejects Floating UI appearing in Button/field/motion output. Review unexpected growth before adjusting budgets. The full stylesheet already includes motion; do not add those CSS numbers together. These are reproducible library import costs, not a competitor comparison, app payload, React cost or Brotli transfer measurement.
+Measured with esbuild 0.28.2 on Node 24.21.0. The [budgets](../scripts/library-budgets.json) also cap raw minified bytes. Check the [consumer imports](../scripts/measure-library.mjs) before comparing numbers. The core stylesheet includes motion. Import the board stylesheet separately for board layouts. Review growth against the [decision log](example-decisions.md) before changing a limit. The motion import has just three gzip bytes of headroom.
 
 ## Latest accessibility audit
 
-See the [11 December 2026 audit](accessibility-audit-2026-12-11.md) for fresh cross-browser results, the Start text-reflow fix and regression coverage, and the pending manual checklist. Passing automated checks does not close the manual gates.
+See the [15-example verification](example-decisions.md#second-pass-verification) for the latest gallery checks and the [11 December 2026 audit](accessibility-audit-2026-12-11.md) for fresh cross-browser results, the Start text-reflow fix and regression coverage, and the pending manual checklist. Passing automated checks does not close the manual gates.
 
 ## Manual release gates — not yet completed
 

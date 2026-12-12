@@ -152,3 +152,37 @@ it("honors explicit final focus on native close and unmount without taking anoth
   target.remove();
   document.body.removeAttribute("tabindex");
 });
+
+it("only references mounted title and description nodes from a closed server shell", () => {
+  const props = {
+    title: "Preview",
+    description: "A local preview",
+    onOpenChange: () => {},
+    duration: 0,
+  };
+  const server = renderToString(
+    <Dialog {...props} open={false}>
+      Preview body
+    </Dialog>,
+  );
+  expect(server).not.toMatch(/aria-(labelledby|describedby)=/);
+  const view = render(
+    <Dialog {...props} open={false}>
+      Preview body
+    </Dialog>,
+  );
+  view.rerender(
+    <Dialog {...props} open>
+      Preview body
+    </Dialog>,
+  );
+  const dialog = screen.getByRole("dialog", { name: "Preview" });
+  expect(dialog).toHaveAccessibleDescription("A local preview");
+  view.rerender(
+    <Dialog {...props} open={false}>
+      Preview body
+    </Dialog>,
+  );
+  expect(dialog).not.toHaveAttribute("aria-labelledby");
+  expect(dialog).not.toHaveAttribute("aria-describedby");
+});

@@ -206,7 +206,10 @@ test("Start defers decorative 3D flips until the entrance wave has settled", asy
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (frames, options) {
       const sequence = this.closest('.wp-tile-sequence[data-state="entering"]');
-      if (sequence && this === sequence.firstElementChild) {
+      if (
+        sequence &&
+        this === sequence.querySelector(".wp-tile-sequence-item")
+      ) {
         samples.push(
           sequence.getAnimations({ subtree: true }).filter((animation) => {
             const target = (animation.effect as KeyframeEffect | null)?.target;
@@ -218,7 +221,10 @@ test("Start defers decorative 3D flips until the entrance wave has settled", asy
         );
       }
       const animation = animate.call(this, frames, options);
-      if (sequence && this === sequence.firstElementChild) {
+      if (
+        sequence &&
+        this === sequence.querySelector(".wp-tile-sequence-item")
+      ) {
         // Observe the real animation after the component has finished setup,
         // before its first frame. No timing or playback methods are replaced.
         queueMicrotask(() => {
@@ -278,7 +284,7 @@ test("Start defers decorative 3D flips until the entrance wave has settled", asy
   }
   expect(
     await sequence.evaluate((root) =>
-      Array.from(root.children).every(
+      Array.from(root.querySelectorAll(".wp-tile-sequence-item")).every(
         (child) => getComputedStyle(child).willChange === "auto",
       ),
     ),

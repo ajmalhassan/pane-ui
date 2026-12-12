@@ -1,3 +1,4 @@
+import { exampleIds } from "@/examples/shared/catalog";
 import type { MetadataRoute } from "next";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
@@ -14,8 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/about",
     "/phone",
     "/examples",
-    "/examples/settings",
-    "/examples/inbox",
+    ...exampleIds.map((id) => "/examples/" + id),
     ...docs,
   ]
     .sort()

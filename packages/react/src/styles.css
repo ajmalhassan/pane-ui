@@ -127,7 +127,7 @@
   padding: var(--wp-tile-content-padding);
   border: 0;
   border-radius: 0;
-  background: var(--wp-accent, #0063b1);
+  background: var(--wp-tile-background, var(--wp-accent, #0063b1));
   color: var(--wp-on-accent, #fff);
   font-family: var(--wp-font, "Segoe UI", sans-serif);
   text-align: start;
@@ -150,7 +150,7 @@
 }
 .wp-tile-label {
   display: block;
-  font-size: 0.95rem;
+  font-size: var(--wp-tile-label-size, 0.95rem);
   font-weight: 500;
   line-height: 1.35;
 }
@@ -240,6 +240,9 @@
   transform: rotateX(0deg);
   opacity: 1;
   visibility: visible;
+}
+.wp-live-tile[data-sizing="content"] {
+  aspect-ratio: auto;
 }
 .wp-live-visual {
   flex: 1;

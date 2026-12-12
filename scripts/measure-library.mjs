@@ -12,6 +12,18 @@ const scenarios = {
   button: ["Button"],
   fields: ["Field", "TextField", "Checkbox", "Select"],
   motion: ["Transition", "Stagger", "TileSequence"],
+  board: [
+    "TileBoard",
+    "BoardButton",
+    "BoardLink",
+    "TileMotion",
+    "TileMosaic",
+    "FlipArtwork",
+    "useTileNavigation",
+    "Transition",
+  ],
+  editor: ["applyTileEdit", "placeTiles", "restoreTileLayout"],
+  spatial: ["useSpatialNavigation"],
   floating: ["Menu", "Popover"],
   full: null,
 };
@@ -48,8 +60,8 @@ for (const [name, exports] of Object.entries(scenarios)) {
     ),
   });
 }
-for (const name of ["styles", "motion-css"]) {
-  const file = name === "styles" ? "styles.css" : "motion.css";
+for (const name of ["styles", "motion-css", "tiles-css"]) {
+  const file = name === "styles" ? "styles.css" : name.replace("-css", ".css");
   const result = await build({
     entryPoints: [path.join(root, "packages/react/dist", file)],
     bundle: true,
@@ -70,7 +82,9 @@ for (const row of rows) {
 }
 // Catch lost tree-shaking even before it grows past a byte budget.
 for (const row of rows.filter((row) =>
-  ["button", "fields", "motion"].includes(row.name),
+  ["button", "fields", "motion", "board", "editor", "spatial"].includes(
+    row.name,
+  ),
 )) {
   if (row.includesFloatingUI) {
     console.error(`${row.name} unexpectedly includes Floating UI`);
