@@ -75,6 +75,7 @@ export function Dashboard() {
         groups={[
           {
             rows: ["mail mail quiet", "mail mail notes"],
+            rowsAt: { narrow: ["mail mail", "quiet notes"] },
             items: [
               {
                 id: "mail",
@@ -187,6 +188,34 @@ Outside a tile sequence, `BoardLink` and `BoardButton` use natural height. Give 
 | An editable arrangement                    | `placeTiles` and `applyTileEdit` with `TileBoard`                           | [Personal dashboard](/examples/dashboard) and [editor guide](/docs/tile-editor) |
 | Related controls with one Tab stop         | A named group with `navigation="spatial"`                                   | [Smart home](/examples/home) and [Pocket Beats](/examples/beats)                |
 | Rotating announcements                     | `LiveTile` with a stable summary and manual advancement                     | [Departures](/examples/departures)                                              |
+
+### Responsive tile maps
+
+Turn on the wall light. Drag the board width across 540px. The desk light takes the first row and the two smaller controls move together. The same three buttons keep their state. On a small screen the slider stops at the available space.
+
+<ComponentPreview name="board-width" />
+
+This preview uses one group with the following layout. Each word occupies one cell. Read each line from the leading edge.
+
+```ts
+const layout = {
+  rows: ["desk desk wall shelf"],
+  rowsAt: { narrow: ["desk desk", "wall shelf"] },
+};
+```
+
+Pass `rows` and optional `rowsAt` alongside `items` in a `TileBoard` or `TileHub` group. Choose by the **board's available width**. At exactly the limit the smaller layout applies. The first defined map in each row wins.
+
+| Board width  | Map priority                          |
+| ------------ | ------------------------------------- |
+| Above 1080px | `rows`                                |
+| Up to 1080px | `wide` → `rows`                       |
+| Up to 810px  | `medium` → `wide` → `rows`            |
+| Up to 540px  | `narrow` → `medium` → `wide` → `rows` |
+
+Draw only the maps that change. To restore the base layout at phone width, set `narrow` to the original rows. Each map may change column count or spans. Keep every ID in the same group and fill one rectangle per ID. All maps are validated before the board renders, including inactive ones. CSS selects the layout without remounting tiles or replaying the entrance.
+
+`stackAt` controls when groups move below one another. `rowsAt` controls the cells **inside** each group. They work independently. Keep `items` in reading order across every layout. With `linearize` (built into TileHub), the single-column reading layout takes precedence below 16rem. See [Airwaves](/docs/tile-hub#small-square-and-wide-tiles) for a two-group board.
 
 ### Responsive groups and keyboard movement
 

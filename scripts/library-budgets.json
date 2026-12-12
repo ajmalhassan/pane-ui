@@ -3,7 +3,7 @@
     "bytes": 3350,
     "gzip": 1375
   },
-  "collection": { "bytes": 15000, "gzip": 6200 },
+  "collection": { "bytes": 10500, "gzip": 4250 },
   "links": { "bytes": 2500, "gzip": 1120 },
   "fields": {
     "bytes": 5200,
@@ -19,10 +19,10 @@
     "gzip": 26500
   },
   "hub": { "bytes": 19200, "gzip": 7450 },
-  "board": { "bytes": 15600, "gzip": 6250 },
+  "board": { "bytes": 16000, "gzip": 6450 },
   "spatial": { "bytes": 2500, "gzip": 1350 },
   "editor": { "bytes": 2150, "gzip": 1050 },
-  "tiles-css": { "bytes": 10240, "gzip": 2750 },
+  "tiles-css": { "bytes": 11000, "gzip": 2850 },
   "full": {
     "bytes": 126000,
     "gzip": 44100

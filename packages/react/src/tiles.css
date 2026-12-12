@@ -121,6 +121,8 @@ a:focus-visible .wp-flip-rotor {
   container: wp-board / inline-size;
 }
 .wp-board.wp-tile-grid {
+  --wp-total: var(--wp-total-base);
+  --wp-group-tracks: var(--wp-group-tracks-base);
   --wp-tile-gap: var(--wp-board-gap, 10px);
   --wp-separation: calc(var(--wp-board-spacer, 20px) + 2 * var(--wp-tile-gap));
   --wp-stacked: var(--wp-cell);
@@ -137,6 +139,9 @@ a:focus-visible .wp-flip-rotor {
 /* Keep groups unpositioned. Every tile uses the sequence as its offset parent.
    Subgrid aligns long captions while each map keeps its own row heights. */
 .wp-board > .wp-board-group {
+  --wp-columns: var(--wp-columns-base);
+  --wp-rows: var(--wp-rows-base);
+  --wp-areas: var(--wp-areas-base);
   min-height: 0;
   display: grid;
   grid-template-rows: subgrid;
@@ -183,6 +188,15 @@ a:focus-visible .wp-flip-rotor {
   row-gap: var(--wp-tile-gap);
 }
 @container wp-board (max-width:1080px) {
+  .wp-board[data-maps~="wide"] {
+    --wp-total: var(--wp-total-wide);
+    --wp-group-tracks: var(--wp-group-tracks-wide);
+  }
+  .wp-board-group[data-maps~="wide"] {
+    --wp-columns: var(--wp-columns-wide);
+    --wp-rows: var(--wp-rows-wide);
+    --wp-areas: var(--wp-areas-wide);
+  }
   .wp-board.wp-tile-grid[data-stack="wide"] {
     --wp-board-tracks: minmax(0, 1fr);
     --wp-stacked: initial;
@@ -190,6 +204,15 @@ a:focus-visible .wp-flip-rotor {
   }
 }
 @container wp-board (max-width:810px) {
+  .wp-board[data-maps~="medium"] {
+    --wp-total: var(--wp-total-medium);
+    --wp-group-tracks: var(--wp-group-tracks-medium);
+  }
+  .wp-board-group[data-maps~="medium"] {
+    --wp-columns: var(--wp-columns-medium);
+    --wp-rows: var(--wp-rows-medium);
+    --wp-areas: var(--wp-areas-medium);
+  }
   .wp-board.wp-tile-grid[data-stack="medium"] {
     --wp-board-tracks: minmax(0, 1fr);
     --wp-stacked: initial;
@@ -197,6 +220,15 @@ a:focus-visible .wp-flip-rotor {
   }
 }
 @container wp-board (max-width:540px) {
+  .wp-board[data-maps~="narrow"] {
+    --wp-total: var(--wp-total-narrow);
+    --wp-group-tracks: var(--wp-group-tracks-narrow);
+  }
+  .wp-board-group[data-maps~="narrow"] {
+    --wp-columns: var(--wp-columns-narrow);
+    --wp-rows: var(--wp-rows-narrow);
+    --wp-areas: var(--wp-areas-narrow);
+  }
   .wp-board.wp-tile-grid {
     --wp-tile-gap: var(--wp-board-gap, 8px);
   }

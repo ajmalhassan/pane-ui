@@ -209,9 +209,8 @@ test("TileHub retraces each hinge and reverses the wave after a live update", as
     Element.prototype.animate = function (...args) {
       const animation = animate.apply(this, args);
       const [frames] = args;
-      const tile = this.matches(".wp-tile-sequence-item")
-        ? this.querySelector(".wp-board-label")
-        : null;
+      // The measured area identifies a tile even when it has no visible label.
+      const tile = this.matches(".wp-tile-sequence-item");
       const turn = this.matches(".wp-transition[data-preset=turnstile]");
       if (Array.isArray(frames) && (tile || turn)) {
         const entering =
@@ -221,7 +220,7 @@ test("TileHub retraces each hinge and reverses the wave after a live update", as
         const hidden = entering ? frames[0] : frames[frames.length - 1];
         tracks.push({
           name: tile
-            ? tile.textContent!
+            ? (this as HTMLElement).style.gridArea
             : this.querySelector(".wp-back-button")
               ? "detail"
               : "header",
@@ -271,4 +270,118 @@ test("TileHub retraces each hinge and reverses the wave after a live update", as
   expect(new Set(out.map((t) => t.delay)).size).toBe(count);
   expect(new Set(back.map((t) => t.delay)).size).toBe(count);
   expect(back.map((t) => t.name)).toEqual(out.map((t) => t.name).reverse());
+});
+
+test("Airwaves fits four small controls into one standard square", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/airwaves");
+  const board = page.locator(".wp-board");
+  await expect(board).toHaveAttribute("data-state", "entered");
+  const controls = board.locator("[data-icon-only]");
+  await expect(controls).toHaveCount(4);
+  for (const width of [320, 390, 600, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    const square = await page
+      .getByRole("button", { name: "favorites, 0" })
+      .boundingBox();
+    const wide = await page
+      .getByRole("button", { name: "Play pacific dusk" })
+      .boundingBox();
+    const boxes = await controls.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON()),
+    );
+    const [first, right, below, last] = boxes;
+    const gap = right.left - first.right;
+    expect(gap).toBeGreaterThan(0);
+    expect(Math.abs(below.top - first.bottom - gap)).toBeLessThan(1);
+    for (const box of boxes) {
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+      expect(Math.abs(box.width * 2 + gap - square!.width)).toBeLessThan(1);
+    }
+    expect(Math.abs(last.right - first.left - square!.width)).toBeLessThan(1);
+    expect(Math.abs(last.bottom - first.top - square!.height)).toBeLessThan(1);
+    expect(Math.abs(wide!.width - 2 * square!.width - gap)).toBeLessThan(1);
+    expect(Math.abs(wide!.height - square!.height)).toBeLessThan(1);
+  }
+});
+
+test("Airwaves station controls respect paused playback and master volume", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/airwaves");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await button("Previous station").press("Enter");
+  await expect(button("Play low orbit")).toBeVisible();
+  await button("Next station").click();
+  await button("Play pacific dusk").click();
+  await expect(button("Pause pacific dusk")).toBeVisible();
+  await button("Volume, 100%").click();
+  await page.getByRole("slider").press("Home");
+  await button("Done").click();
+  await expect(button("Volume, 0%")).toBeVisible();
+  await button("Next station").click();
+  await expect(button("Pause cedar rain")).toBeVisible();
+  await expect(button("Volume, 0%")).toBeVisible();
+  await button("Pause cedar rain").click();
+});
+
+test("Airwaves changes station shape at the board edges without replaying the wave", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/airwaves");
+  const board = page.locator(".wp-board");
+  await expect(board).toHaveAttribute("data-state", "entered");
+  const tile = page.getByRole("button", { name: "cedar rain" });
+  await tile.focus();
+  const original = await tile.elementHandle();
+  for (const width of [811, 810, 541, 540, 541, 811]) {
+    await page.locator(".wp-board-container").evaluate((el, w) => {
+      el.style.width = w + "px";
+    }, width);
+    const station = (await tile.boundingBox())!;
+    const listen = (await page
+      .getByRole("button", { name: "Play pacific dusk" })
+      .boundingBox())!;
+    const isWide = width <= 810 && width > 540;
+    expect(
+      Math.abs(station.width - (isWide ? listen.width : station.height)),
+    ).toBeLessThan(1);
+    expect(
+      Math.abs(listen.width - (width <= 540 ? width : (width - 10) / 2)),
+    ).toBeLessThan(1);
+    expect(
+      await original!.evaluate((el) => el === document.activeElement),
+    ).toBe(true);
+    await expect(board).toHaveAttribute("data-state", "entered");
+  }
+});
+
+test("The tile layout preview resizes the same controls with the keyboard", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/docs/tiles");
+  const demo = page.locator('[data-component-preview="board-width"]');
+  const slider = demo.getByRole("slider", { name: /Board width/ });
+  const wall = demo.getByRole("button", { name: "wall" });
+  const desk = demo.getByRole("button", { name: "desk" });
+  await wall.click();
+  await slider.press("End");
+  expect((await wall.boundingBox())!.y).toBeCloseTo(
+    (await desk.boundingBox())!.y,
+    0,
+  );
+  await slider.press("Home");
+  expect((await wall.boundingBox())!.y).toBeGreaterThan(
+    (await desk.boundingBox())!.y,
+  );
+  await expect(wall).toHaveAttribute("aria-pressed", "true");
+  await expect(slider).toBeFocused();
 });

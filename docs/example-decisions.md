@@ -234,6 +234,14 @@ The [Windows Phone design guidance](https://learn.microsoft.com/en-us/archive/ms
 
 **Verification.** The clean Vite consumer installed a tarball, typechecked and ran with just the four example source files and public stylesheets. 614 unit tests and all 18 starter checks passed. The final focused run passed 32 checks across desktop and mobile Chromium, Firefox and WebKit, including the interactive docs recipe. The wider runs included gallery accessibility, source parity, metadata, Start reflow and enlarged text. Two WebKit page loads timed out on separate runs. Both journeys passed on rerun. WebKit forced colors remains skipped. Real listening on a physical phone, assistive technology and the independent release review remain open.
 
+### 28 · Draw each responsive board once
+
+**Design rule.** Draw a board in small cells. A 1×1 tile holds a single action, a 2×2 square holds a station and a 4×2 wide tile gets space for a live signal. In Airwaves, four controls including their gutters occupy one square. Between 540px and 810px, two groups still fit side by side but the stations need wider faces. At 540px the groups stack and their stations can be square again.
+
+**Public API.** [TileBoard and TileHub](../content/docs/tiles.mdx#responsive-tile-maps) accept optional `rowsAt` maps per group. Use the existing board container widths. Each group uses the smallest matching limit and keeps its last defined layout until another override applies. Changing the number of columns updates the shared cell size. Keep the IDs and item order fixed so focus, reading order and the animation wave survive the change. Validate every map during rendering. Only CSS chooses the visible layout. The docs slider lets a designer try this in a fixed window.
+
+**Cost.** The [measured board import](library-support.md#bundle-budgets) grew by 197 gzip bytes and the optional stylesheet by 150. Their gzip limits are now 6,450 and 2,850. The collection check exposed unused board code bundled alongside BoardLink. Marking the forwardRef calls as pure brought the collection import from 6,010 to 4,073 gzip bytes, so its new limit is 4,250. The full JavaScript export stays within the original limit. No additional runtime dependency.
+
 ### Remaining release work
 
 - Run the [manual device checks](library-support.md#manual-release-gates--not-yet-completed), including real screen readers, touch, keyboard and high contrast. Listen on mobile hardware and verify audio interruption and return from the background.

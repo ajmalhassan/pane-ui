@@ -196,6 +196,7 @@ for (const guide of [
   "content/docs/typography.mdx",
   "content/docs/tile-editor.mdx",
   "content/docs/tiles.mdx",
+  "content/docs/tile-hub.mdx",
   "content/docs/tile-sequence.mdx",
 ]) {
   const source = readFileSync(join(root, guide), "utf8");
@@ -219,8 +220,11 @@ writeFileSync(
   join(temp, "consumer.tsx"),
   `
 import { createRef } from 'react';
-import {BoardButton, TileHub, Split, type TileHubItem} from '@pane-ui/react';
-const radio = <TileHub heading="radio" groups={[{rows:["play art"],items:[{id:"play",label:"Play",onClick:()=>{}},{id:"art",label:"Album",treatment:"poster",detail:<Split><div/><div/></Split>}]}]} value={null} onValueChange={id=>id?.toUpperCase()} />;
+import {BoardButton, TileHub, Split, type TileHubItem, type TileBoardGroup, type TileBoardBreakpoint} from '@pane-ui/react';
+const size: TileBoardBreakpoint = "narrow";
+// @ts-expect-error Only named board breakpoints are supported.
+const invalidMap: TileBoardGroup["rowsAt"] = {mobile:["play art"]};
+const radio = <TileHub heading="radio" groups={[{rows:["play art"],rowsAt:{[size]:["play","art"]},items:[{id:"play",label:"Play",onClick:()=>{}},{id:"art",label:"Album",treatment:"poster",detail:<Split><div/><div/></Split>}]}]} value={null} onValueChange={id=>id?.toUpperCase()} />;
 // @ts-expect-error Choose exactly one activation behavior.
 const ambiguous: TileHubItem = {id:"song",label:"Song",detail:"Mix",onClick:()=>{}};
 // @ts-expect-error Empty tiles cannot be activated.

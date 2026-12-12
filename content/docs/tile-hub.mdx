@@ -5,7 +5,7 @@ description: "Build a Metro launcher with live state, in-place commands and reve
 
 # TileHub
 
-[Play Airwaves](/airwaves) or [open its full source](/examples/airwaves/source.md). Press Play, open Pacific Dusk, change the surf level, tap the heart and go back. The wide tile carries the sound, the square shows which station is on air and the favorites count changes. Each has a different job.
+[Play Airwaves](/airwaves) or [open its full source](/examples/airwaves/source.md). Press Play, open Pacific Dusk, change the surf level, tap the heart and go back. The wide tile carries the sound, the station artwork shows which mix is on air and the favorites count changes. Each has a different job.
 
 import { ComponentPreview } from "@/components/docs/ComponentPreview";
 
@@ -71,6 +71,48 @@ export function ReadingLight() {
     </Theme>
   );
 }
+```
+
+## Small, square and wide tiles
+
+For a Windows Phone layout, count in **small tiles**. A small action occupies 1×1 cell, a standard square occupies 2×2, and a wide tile occupies 4×2. Four small tiles and their inner gutters fit exactly in one square. Airwaves uses the following two maps.
+
+```ts
+const listening = [
+  "listen listen listen listen",
+  "listen listen listen listen",
+  "coast coast forest forest",
+  "coast coast forest forest",
+];
+const stations = [
+  "train train orbit orbit",
+  "train train orbit orbit",
+  "favorites favorites previous next",
+  "favorites favorites volume sleep",
+];
+```
+
+Give each small action its own item with a descriptive `label`, `iconOnly: true`, `treatment: "glyph"` and an SVG child. That keeps each control in the keyboard order and tile wave. Use a larger face when the action needs a visible label.
+
+### How Airwaves changes shape
+
+Above 810px of board width, the stations are squares. From just above 540px through 810px each station expands into a wide tile so its name has room. At 540px and below, `stackAt="narrow"` gives each group the full width, so the stations can be squares again. The four small controls stay together. The listening group uses this [responsive map](/docs/tiles#responsive-tile-maps).
+
+```ts
+const geometry = {
+  rows: listening,
+  rowsAt: {
+    medium: [
+      "listen listen listen listen",
+      "listen listen listen listen",
+      "coast coast coast coast",
+      "coast coast coast coast",
+      "forest forest forest forest",
+      "forest forest forest forest",
+    ],
+    narrow: listening,
+  },
+};
 ```
 
 ## Compose the screen

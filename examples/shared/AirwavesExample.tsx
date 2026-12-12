@@ -29,6 +29,24 @@ import {
   type Mix,
 } from "./airwaves/radio";
 
+const listening = [
+  "listen listen listen listen",
+  "listen listen listen listen",
+  "coast coast forest forest",
+  "coast coast forest forest",
+];
+
+const controls = [
+  "favorites favorites previous next",
+  "favorites favorites volume sleep",
+];
+
+const presets = [
+  "train train orbit orbit",
+  "train train orbit orbit",
+  ...controls,
+];
+
 function Heart({ filled = false }: { filled?: boolean }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 48 48">
@@ -38,6 +56,33 @@ function Heart({ filled = false }: { filled?: boolean }) {
         stroke="currentColor"
         strokeWidth="3"
       />
+    </svg>
+  );
+}
+
+function Skip({ back = false }: { back?: boolean }) {
+  return (
+    <svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+      <path
+        transform={back ? "rotate(180 24 24)" : undefined}
+        d="M7 6v36l27-18zM35 6h6v36h-6z"
+      />
+    </svg>
+  );
+}
+
+function Speaker({ volume }: { volume: number }) {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="currentColor" d="M2 17h9L23 6v36L11 31H2z" />
+      <g stroke="currentColor" strokeWidth="3.5" fill="none">
+        {volume === 0 ? (
+          <path d="M30 17l14 14m0-14L30 31" />
+        ) : (
+          <path d="M29 15q10 9 0 18" />
+        )}
+        {volume > 50 && <path d="M35 8q18 16 0 32" />}
+      </g>
     </svg>
   );
 }
@@ -165,6 +210,8 @@ export function AirwavesExample({ level = 2 }: { level?: 1 | 2 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [timer, setTimer] = useState(false);
+  const [volumeOpen, setVolumeOpen] = useState(false);
+  const [volume, setVolume] = useState(100);
   const [deadline, setDeadline] = useState(0);
   const [remaining, setRemaining] = useState(0);
   const live = useRef<ReturnType<typeof radio> | null>(null);
@@ -224,7 +271,7 @@ export function AirwavesExample({ level = 2 }: { level?: 1 | 2 }) {
     let session: ReturnType<typeof radio> | undefined;
     try {
       context = new AudioContext();
-      session = radio(context, id);
+      session = radio(context, id, volume);
       live.current = session;
       session.adjust(settings[id].levels);
       await session.start();
@@ -237,6 +284,13 @@ export function AirwavesExample({ level = 2 }: { level?: 1 | 2 }) {
       stop();
       setError(true);
     }
+  }
+  function skip(step: -1 | 1) {
+    const index =
+      (channels.indexOf(tuned) + step + channels.length) % channels.length;
+    const next = channels[index];
+    if (playing || busy) void toggle(next);
+    else setTuned(next);
   }
   function command(id: Station) {
     return tuned === id && busy
@@ -331,7 +385,18 @@ export function AirwavesExample({ level = 2 }: { level?: 1 | 2 }) {
         stackAt="narrow"
         groups={[
           {
-            rows: ["listen listen", "coast forest"],
+            rows: listening,
+            rowsAt: {
+              medium: [
+                "listen listen listen listen",
+                "listen listen listen listen",
+                "coast coast coast coast",
+                "coast coast coast coast",
+                "forest forest forest forest",
+                "forest forest forest forest",
+              ],
+              narrow: listening,
+            },
             items: [
               {
                 id: "listen",
@@ -346,7 +411,17 @@ export function AirwavesExample({ level = 2 }: { level?: 1 | 2 }) {
             ],
           },
           {
-            rows: ["train orbit", "favorites sleep"],
+            rows: presets,
+            rowsAt: {
+              medium: [
+                "train train train train",
+                "train train train train",
+                "orbit orbit orbit orbit",
+                "orbit orbit orbit orbit",
+                ...controls,
+              ],
+              narrow: presets,
+            },
             items: [
               station("train"),
               station("orbit"),
@@ -384,12 +459,37 @@ export function AirwavesExample({ level = 2 }: { level?: 1 | 2 }) {
                   />
                 ),
               },
+              ...([-1, 1] as const).map((step) => ({
+                id: step < 0 ? "previous" : "next",
+                label: step < 0 ? "Previous station" : "Next station",
+                title: step < 0 ? "Previous station" : "Next station",
+                iconOnly: true,
+                treatment: "glyph" as const,
+                style: { background: "#2551b4" },
+                children: <Skip back={step < 0} />,
+                onClick: () => skip(step),
+              })),
+              {
+                id: "volume",
+                label: "Volume",
+                "aria-label": "Volume, " + volume + "%",
+                title: "Volume",
+                iconOnly: true,
+                treatment: "glyph",
+                style: { background: "#00766e" },
+                children: <Speaker volume={volume} />,
+                onClick: () => setVolumeOpen(true),
+              },
               {
                 id: "sleep",
                 label: deadline ? "sleep timer · " + time : "sleep timer",
+                title: "Sleep timer",
+                iconOnly: true,
                 treatment: "glyph",
                 style: { background: "#006e91" },
-                children: (
+                children: deadline ? (
+                  <span>{time}</span>
+                ) : (
                   <svg viewBox="0 0 48 48" aria-hidden="true">
                     <path
                       d="M26 4A20 20 0 1 0 44 28 17 17 0 0 1 26 4Z"
@@ -423,6 +523,22 @@ export function AirwavesExample({ level = 2 }: { level?: 1 | 2 }) {
           )}
         </Stack>
       )}
+      <Dialog open={volumeOpen} onOpenChange={setVolumeOpen} title="volume">
+        <Stack>
+          <Field label={"All stations · " + volume + "%"}>
+            <Slider
+              value={volume}
+              aria-valuetext={volume + "%"}
+              onChange={(event) => {
+                const value = event.currentTarget.valueAsNumber;
+                setVolume(value);
+                live.current?.setVolume(value);
+              }}
+            />
+          </Field>
+          <Button onClick={() => setVolumeOpen(false)}>Done</Button>
+        </Stack>
+      </Dialog>
       <Dialog
         open={timer}
         onOpenChange={setTimer}

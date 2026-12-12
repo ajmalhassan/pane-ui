@@ -55,12 +55,15 @@ export function mixes(stored?: string | null): Mixes {
 
 // One graph per listening session. Slow independent envelopes let the chord
 // breathe without callbacks, streaming, samples or a JavaScript audio clock.
-export function radio(context: AudioContext, station: Station) {
+export function radio(context: AudioContext, station: Station, volume: number) {
   const output = context.createGain();
   output.gain.value = 0;
+  // Keep the master level independent of station mixes and playback fades.
+  const master = context.createGain();
+  master.gain.value = volume / 100;
   const analyser = context.createAnalyser();
   analyser.fftSize = 1024;
-  output.connect(analyser).connect(context.destination);
+  output.connect(master).connect(analyser).connect(context.destination);
   const inputs = stations[station].voices.map(() => {
     const node = context.createGain();
     node.connect(output);
@@ -129,6 +132,9 @@ export function radio(context: AudioContext, station: Station) {
       await resumeAudio(context);
       if (context.state !== "running") throw Error("Output unavailable");
       output.gain.setTargetAtTime(0.68, context.currentTime, 0.15);
+    },
+    setVolume(value: number) {
+      master.gain.setTargetAtTime(value / 100, context.currentTime, 0.025);
     },
     adjust(values: number[]) {
       values.forEach((n, i) =>

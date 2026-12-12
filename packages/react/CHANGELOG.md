@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added optional `rowsAt` maps to TileBoard and TileHub groups. Resize individual tiles at the same container widths as `stackAt` while preserving focus and reading order.
+
 - Added TileHub for controlled detail screens, reversible navigation and focus return. Added Split, PageHeader back and headingRef, joined boards and poster and glyph treatments.
 - Transition can retain inert space during a sibling exit. useTileNavigation supports initial detail, entrance on mount and revealing offscreen focus targets.
 

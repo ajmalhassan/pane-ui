@@ -66,20 +66,20 @@ See [verification history](library-verification.md) for exact results and known 
 | Consumer import                                         | Minified bytes | Gzip bytes | Gzip budget |
 | ------------------------------------------------------- | -------------: | ---------: | ----------: |
 | Button                                                  |          3,141 |      1,310 |       1,375 |
-| TileCollection, ContentTile, BoardLink, QuantityStepper |         14,588 |      6,010 |       6,200 |
+| TileCollection, ContentTile, BoardLink, QuantityStepper |         10,079 |      4,073 |       4,250 |
 | ButtonLink, BackLink                                    |          2,224 |      1,005 |       1,120 |
 | Field, TextField, Checkbox, Select                      |          4,806 |      1,691 |       1,850 |
 | Transition, Stagger, TileSequence                       |          7,026 |      2,825 |       2,900 |
 | ViewTransition, Reflow                                  |          4,705 |      2,250 |       2,300 |
-| TileHub                                                 |         18,706 |      7,226 |       7,450 |
-| Board with artwork and navigation                       |         15,415 |      6,142 |       6,250 |
+| TileHub                                                 |         19,067 |      7,392 |       7,450 |
+| Board with artwork and navigation                       |         15,855 |      6,339 |       6,450 |
 | applyTileEdit, placeTiles, restoreTileLayout            |          1,918 |        936 |       1,050 |
 | useSpatialNavigation                                    |          2,262 |      1,207 |       1,350 |
 | Menu, Popover                                           |         65,659 |     23,963 |      26,500 |
-| All JavaScript exports                                  |        125,309 |     43,764 |      44,100 |
+| All JavaScript exports                                  |        125,743 |     43,956 |      44,100 |
 | Core stylesheet                                         |         32,349 |      7,040 |       7,150 |
 | Standalone motion stylesheet                            |            711 |        341 |         400 |
-| Tile board stylesheet                                   |          9,884 |      2,609 |       2,750 |
+| Tile board stylesheet                                   |         10,816 |      2,759 |       2,850 |
 
 Measured with esbuild 0.28.2 on Node 24.21.0. The [budgets](../scripts/library-budgets.json) also cap raw minified bytes. Check the [consumer imports](../scripts/measure-library.mjs) before comparing numbers. The core stylesheet includes motion. Import the board stylesheet separately for board layouts. Review growth against the [decision log](example-decisions.md) before changing a limit. The views import uses the same slide implementation as Pivot. Measurements of separate imports overlap.
 

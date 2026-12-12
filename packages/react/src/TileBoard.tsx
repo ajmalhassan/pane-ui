@@ -10,9 +10,14 @@ import type { LinkComponent } from "./ButtonLink.js";
 import { useSpatialNavigation } from "./useSpatialNavigation.js";
 import { TileSequence, type TileSequenceProps } from "./TileSequence.js";
 
+export type TileBoardBreakpoint = "wide" | "medium" | "narrow";
+
 export interface TileBoardGroup {
   /** Each line names one cell per column. Use a dot for an empty cell. */
   rows: readonly string[];
+  /** Replace rows at or below a board width (wide 1080px, medium 810px,
+   * narrow 540px). The smallest matching map wins. Keep the same IDs. */
+  rowsAt?: Partial<Record<TileBoardBreakpoint, readonly string[]>>;
   /** Item order determines keyboard order and the animation wave. */
   items: readonly { id: string; content: ReactNode }[];
   label?: string;
@@ -36,7 +41,7 @@ export interface TileBoardProps
   /** Container widths of 540, 810 (default) or 1080 pixels.
    * @default medium
    */
-  stackAt?: "narrow" | "medium" | "wide" | "always" | "never";
+  stackAt?: TileBoardBreakpoint | "always" | "never";
   /** @default native */
   navigation?: "native" | "spatial";
   wrap?: boolean;
@@ -57,142 +62,176 @@ function layout(groups: readonly TileBoardGroup[]) {
     }),
   );
   let offset = 0;
-  const maps = groups.map(({ rows, items, label, labelId }) => {
-    if (!rows.length) throw new Error("Groups need at least one row.");
-    const width = rows[0].trim().split(/\s+/).length;
-    const keys = new Set(items.map((item) => item.id));
-    // The filled cell count equals the bounding box area only for a rectangle.
-    const bounds = new Map<
-      string,
-      {
-        left: number;
-        right: number;
-        top: number;
-        bottom: number;
-        count: number;
-      }
-    >();
-    const cells = rows.map((row, y) => {
-      const words = row.trim().split(/\s+/);
-      if (!row.trim() || words.length !== width)
-        throw new Error("All rows must have equal width.");
-      return words.map((word, x) => {
-        if (word === ".") return ".";
-        if (!keys.has(word)) throw new Error("Unknown tile: " + word);
-        const box = bounds.get(word) ?? {
-          left: x,
-          right: x,
-          top: y,
-          bottom: y,
-          count: 0,
-        };
-        box.left = Math.min(x, box.left);
-        box.right = Math.max(x, box.right);
-        box.bottom = y;
-        box.count++;
-        bounds.set(word, box);
-        return ids.get(word)!;
-      });
-    });
-    for (const key of keys) {
-      const box = bounds.get(key);
-      if (!box) throw new Error("Missing tile: " + key);
-      if (box.count !== (box.right - box.left + 1) * (box.bottom - box.top + 1))
-        throw new Error("Tile must form a rectangle: " + key);
-    }
+  const maps = groups.map(({ items, label, labelId }) => {
     const first = offset;
     offset += items.length;
     return {
       label,
       labelId,
-      width,
       first,
       last: offset,
-      style: {
-        "--wp-columns": width,
-        "--wp-rows": rows.length,
-        "--wp-areas": cells.map((row) => '"' + row.join(" ") + '"').join(" "),
-      } as CSSProperties,
+      keys: new Set(items.map((item) => item.id)),
+      style: {} as Record<string, string | number>,
+      sizes: [] as TileBoardBreakpoint[],
+      width: 0,
     };
   });
-  const columns = maps.reduce((sum, group) => sum + group.width, 0);
-  return {
-    items,
-    maps,
-    style: {
-      "--wp-total": columns,
-      "--wp-spaces": groups.length - 1,
-      "--wp-group-tracks": maps
-        .map(
-          ({ width }) =>
-            "calc(var(--wp-cell) * " +
-            width +
-            " + " +
-            (width - 1) +
-            " * var(--wp-tile-gap))",
-        )
-        .join(" "),
-    } as CSSProperties,
+  const style: Record<string, string | number> = {
+    "--wp-spaces": groups.length - 1,
   };
+  const sizes: TileBoardBreakpoint[] = [];
+  // Process in CSS cascade order. A group without an override keeps its
+  // preceding width when we recompute the shared tracks for its neighbors.
+  for (const size of ["base", "wide", "medium", "narrow"] as const) {
+    let changed = false;
+    groups.forEach((group, index) => {
+      const rows = size === "base" ? group.rows : group.rowsAt?.[size];
+      if (!rows) return;
+      const map = maps[index];
+      if (size !== "base") map.sizes.push(size);
+      map.width = compileMap(rows, size, index, map.keys, ids, map.style);
+      changed = true;
+    });
+    if (!changed) continue;
+    if (size !== "base") sizes.push(size);
+    style["--wp-total-" + size] = maps.reduce(
+      (sum, group) => sum + group.width,
+      0,
+    );
+    style["--wp-group-tracks-" + size] = maps
+      .map(
+        ({ width }) =>
+          `calc(var(--wp-cell) * ${width} + ${width - 1} * var(--wp-tile-gap))`,
+      )
+      .join(" ");
+  }
+  return { items, maps, style, sizes };
+}
+
+function compileMap(
+  rows: readonly string[],
+  size: string,
+  index: number,
+  keys: Set<string>,
+  ids: Map<string, string>,
+  style: Record<string, string | number>,
+) {
+  const where = `TileBoard group ${index + 1} (${size}): `;
+  if (!rows.length) throw new Error(where + "Groups need at least one row.");
+  const width = rows[0].trim().split(/\s+/).length;
+
+  // The filled cell count equals the bounding box area only for a rectangle.
+  const bounds = new Map<
+    string,
+    {
+      left: number;
+      right: number;
+      top: number;
+      bottom: number;
+      count: number;
+    }
+  >();
+  const cells = rows.map((row, y) => {
+    const words = row.trim().split(/\s+/);
+    if (!row.trim() || words.length !== width)
+      throw new Error(where + "All rows must have equal width.");
+    return words.map((word, x) => {
+      if (word === ".") return ".";
+      if (!keys.has(word)) throw new Error(where + "Unknown tile: " + word);
+      const box = bounds.get(word) ?? {
+        left: x,
+        right: x,
+        top: y,
+        bottom: y,
+        count: 0,
+      };
+      box.left = Math.min(x, box.left);
+      box.right = Math.max(x, box.right);
+      box.bottom = y;
+      box.count++;
+      bounds.set(word, box);
+      return ids.get(word)!;
+    });
+  });
+  for (const key of keys) {
+    const box = bounds.get(key);
+    if (!box) throw new Error(where + "Missing tile: " + key);
+    if (box.count !== (box.right - box.left + 1) * (box.bottom - box.top + 1))
+      throw new Error(where + "Tile must form a rectangle: " + key);
+  }
+
+  style["--wp-columns-" + size] = width;
+  style["--wp-rows-" + size] = rows.length;
+  style["--wp-areas-" + size] = cells
+    .map((row) => '"' + row.join(" ") + '"')
+    .join(" ");
+  return width;
 }
 
 /** Each map may use its own dimensions. All wrappers still use the sequence as offset parent. */
-export const TileBoard = forwardRef<HTMLDivElement, TileBoardProps>(
-  function TileBoard(
-    {
-      groups,
-      show = true,
-      linearize = false,
-      joined,
-      className = "",
-      style,
-      captions = "auto",
-      stackAt = "medium",
-      navigation = "native",
-      wrap,
-      ...props
-    },
-    ref,
-  ) {
-    const board = layout(groups);
-    const container = useRef<HTMLDivElement>(null);
-    useSpatialNavigation(container, {
-      enabled: navigation === "spatial" && show,
-      wrap,
-      selector: ".wp-board-tile",
-    });
-
-    return (
-      <div className="wp-board-container" ref={container}>
-        <TileSequence
-          {...props}
-          ref={ref}
-          show={show}
-          items={board.items}
-          className={`wp-board ${className}`}
-          style={{ ...board.style, ...style }}
-          data-joined={joined || undefined}
-          data-groups={groups.length}
-          data-captions={captions}
-          data-stack={stackAt}
-          data-linearize={linearize || undefined}
-          renderItems={(tiles) =>
-            board.maps.map(({ label, labelId, first, last, style }, i) => (
-              <div className="wp-board-group" key={i} style={style}>
-                {label && (
-                  <h2 id={labelId} className="wp-board-caption">
-                    {label}
-                  </h2>
-                )}
-                <div className="wp-board-map">{tiles.slice(first, last)}</div>
-              </div>
-            ))
-          }
-        />
-      </div>
-    );
+export const TileBoard = /* @__PURE__ */ forwardRef<
+  HTMLDivElement,
+  TileBoardProps
+>(function TileBoard(
+  {
+    groups,
+    show = true,
+    linearize = false,
+    joined,
+    className = "",
+    style,
+    captions = "auto",
+    stackAt = "medium",
+    navigation = "native",
+    wrap,
+    ...props
   },
-);
+  ref,
+) {
+  const board = layout(groups);
+  const container = useRef<HTMLDivElement>(null);
+  useSpatialNavigation(container, {
+    enabled: navigation === "spatial" && show,
+    wrap,
+    selector: ".wp-board-tile",
+  });
+
+  return (
+    <div className="wp-board-container" ref={container}>
+      <TileSequence
+        {...props}
+        ref={ref}
+        show={show}
+        items={board.items}
+        className={`wp-board ${className}`}
+        style={{ ...board.style, ...style }}
+        data-maps={board.sizes.join(" ") || undefined}
+        data-joined={joined || undefined}
+        data-groups={groups.length}
+        data-captions={captions}
+        data-stack={stackAt}
+        data-linearize={linearize || undefined}
+        renderItems={(tiles) =>
+          board.maps.map(({ label, labelId, first, last, style, sizes }, i) => (
+            <div
+              className="wp-board-group"
+              key={i}
+              style={style as CSSProperties}
+              data-maps={sizes.join(" ") || undefined}
+            >
+              {label && (
+                <h2 id={labelId} className="wp-board-caption">
+                  {label}
+                </h2>
+              )}
+              <div className="wp-board-map">{tiles.slice(first, last)}</div>
+            </div>
+          ))
+        }
+      />
+    </div>
+  );
+});
 
 interface BoardFace {
   label: string;
@@ -271,13 +310,15 @@ function face({
     ),
   };
 }
-export const BoardLink = forwardRef<HTMLAnchorElement, BoardLinkProps>(
-  function BoardLink({ href, as: Link = "a", ...props }, ref) {
-    return <Link ref={ref} href={href} {...face(props)} />;
-  },
-);
-export const BoardButton = forwardRef<HTMLButtonElement, BoardButtonProps>(
-  function BoardButton(props, ref) {
-    return <button ref={ref} type="button" {...face(props)} />;
-  },
-);
+export const BoardLink = /* @__PURE__ */ forwardRef<
+  HTMLAnchorElement,
+  BoardLinkProps
+>(function BoardLink({ href, as: Link = "a", ...props }, ref) {
+  return <Link ref={ref} href={href} {...face(props)} />;
+});
+export const BoardButton = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  BoardButtonProps
+>(function BoardButton(props, ref) {
+  return <button ref={ref} type="button" {...face(props)} />;
+});

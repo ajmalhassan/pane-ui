@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   Theme,
   PageHeader,
@@ -10,6 +10,8 @@ import {
   TileLink,
   TileGrid,
   TileHub,
+  TileBoard,
+  BoardButton,
   RevealTile,
   LiveTile,
   Pressable,
@@ -72,6 +74,7 @@ export const previewNames = [
   "theme",
   "typography",
   "tile-hub",
+  "board-width",
   "tiles",
   "reveal-tile",
   "live-tile",
@@ -130,6 +133,8 @@ function PreviewContent({ name }: { name: PreviewName }) {
   );
 
   switch (name) {
+    case "board-width":
+      return <BoardWidth />;
     case "tile-hub":
       return <ReadingLight />;
     case "typography":
@@ -694,5 +699,71 @@ function ReadingLight() {
         },
       ]}
     />
+  );
+}
+
+function BoardWidth() {
+  const frame = useRef<HTMLDivElement>(null);
+  const [available, setAvailable] = useState(720);
+  const [requested, setRequested] = useState(640);
+  const [lights, setLights] = useState(["desk"]);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      setAvailable(Math.floor(entry.contentRect.width));
+    });
+    observer.observe(frame.current!);
+    return () => observer.disconnect();
+  }, []);
+  const width = Math.min(available, requested);
+  return (
+    <div ref={frame} className={styles.stack}>
+      {available > 240 && (
+        <Field label={`Board width · ${width}px`}>
+          <Slider
+            min={240}
+            max={Math.min(available, 720)}
+            value={width}
+            aria-valuetext={width + " pixels"}
+            onChange={(event) =>
+              setRequested(event.currentTarget.valueAsNumber)
+            }
+          />
+        </Field>
+      )}
+      <div style={{ width, maxWidth: "100%" }}>
+        <TileBoard
+          linearize
+          groups={[
+            {
+              rows: ["desk desk wall shelf"],
+              rowsAt: { narrow: ["desk desk", "wall shelf"] },
+              items: ["desk", "wall", "shelf"].map((id) => {
+                const on = lights.includes(id);
+                return {
+                  id,
+                  content: (
+                    <BoardButton
+                      label={id}
+                      aria-pressed={on}
+                      onClick={() =>
+                        setLights(
+                          on
+                            ? lights.filter((light) => light !== id)
+                            : [...lights, id],
+                        )
+                      }
+                      style={{ background: on ? "#b24400" : "#343644" }}
+                      updateKey={String(on)}
+                    >
+                      <Text variant="title">{on ? "on" : "off"}</Text>
+                    </BoardButton>
+                  ),
+                };
+              }),
+            },
+          ]}
+        />
+      </div>
+    </div>
   );
 }

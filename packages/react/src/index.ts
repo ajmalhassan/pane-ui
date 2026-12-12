@@ -146,6 +146,7 @@ export {
   BoardLink,
   BoardButton,
   type TileBoardProps,
+  type TileBoardBreakpoint,
   type TileBoardGroup,
   type BoardLinkProps,
   type BoardButtonProps,

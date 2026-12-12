@@ -75,6 +75,26 @@ it("rejects invalid area maps before CSS silently discards the layout", () => {
   expect(() => renderBoard(["."])).toThrow(/missing/i);
   expect(() => renderBoard(["a a", "a"])).toThrow(/width/i);
 });
+it.each([
+  [[], /at least one row/],
+  [["a b", "a"], /equal width/],
+  [["a x"], /Unknown tile: x/],
+  [["a a"], /Missing tile: b/],
+  [["a b", "a a"], /rectangle: a/],
+] as const)(
+  "validates inactive breakpoint rows %j during SSR",
+  (rows, reason) => {
+    const items = ["a", "b"].map((id) => ({ id, content: id }));
+    const renderMap = () =>
+      renderToString(
+        <TileBoard
+          groups={[{ rows: ["a b"], rowsAt: { narrow: rows }, items }]}
+        />,
+      );
+    expect(renderMap).toThrow(new RegExp("group 1 .*narrow.*" + reason.source));
+  },
+);
+
 it("supports translated motion controls", () => {
   render(
     <TileMotion labels={{ pause: "Pause", resume: "Resume" }}>Art</TileMotion>,
