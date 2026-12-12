@@ -847,3 +847,107 @@ test("festival Back restores the last poster after a full reverse slide", async 
   await expect(last).toBeFocused();
   await expect(last).toBeInViewport({ ratio: 0.98 });
 });
+
+test("room columns become paired switches without losing spatial focus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1350, height: 900 });
+  await page.goto("/examples/home");
+  const room = page.getByRole("group", { name: "Room controls" });
+  const device = (name: string) => room.getByRole("button", { name });
+  const desk = device("Desk lamp");
+  await desk.press("Enter");
+  await expect(desk).toHaveAttribute("aria-pressed", "true");
+  await page.setViewportSize({ width: 820, height: 900 });
+  await expect(desk).toBeFocused();
+  expect((await room.boundingBox())!.height).toBeLessThan(300);
+  const thermostat = device("Thermostat");
+  const lamp = device("Floor lamp");
+  expect((await lamp.boundingBox())!.y).toBeGreaterThan(
+    (await thermostat.boundingBox())!.y,
+  );
+  await page.keyboard.press("ArrowLeft");
+  await expect(thermostat).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(lamp).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(lamp).toBeFocused();
+  expect((await lamp.boundingBox())!.y).toBeCloseTo(
+    (await thermostat.boundingBox())!.y,
+    0,
+  );
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowDown");
+  await expect(desk).toBeFocused();
+  await expect(desk).toHaveAttribute("aria-pressed", "true");
+});
+
+test("metric tiles retain the selected point and rate through reflow", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/examples/analytics");
+  const metrics = page.getByRole("group", { name: "Chart metric" });
+  const rate = metrics.getByRole("button", { name: "On time" });
+  const total = metrics.getByRole("button", { name: "Completed" });
+  await page.getByRole("button", { name: "Nov 25, 169 completed" }).click();
+  await rate.press("Enter");
+  await expect(rate).toHaveAccessibleDescription("94.7%");
+  await expect(page.getByRole("status")).toContainText("91.7% on time");
+  expect((await total.boundingBox())!.width).toBeCloseTo(
+    (await rate.boundingBox())!.width,
+    0,
+  );
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(rate).toBeFocused();
+  expect((await total.boundingBox())!.width).toBeGreaterThan(
+    2 * (await rate.boundingBox())!.width,
+  );
+  await expect(
+    page.getByRole("button", { name: "Nov 25, 91.7% on time" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "28 days" }).click();
+  await expect(rate).toHaveAccessibleDescription("94.3%");
+  await expect(rate).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("status")).toContainText("94.7% on time");
+});
+
+test("the timer and trip selector adapt to their own panel widths", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 820, height: 900 });
+  await page.goto("/examples/focus");
+  const preset = page.getByRole("button", { name: /Deep work,/ });
+  const rest = page.getByRole("button", { name: /Short break,/ });
+  await rest.press("Enter");
+  expect((await preset.boundingBox())!.width).toBeGreaterThan(
+    2 * (await rest.boundingBox())!.width,
+  );
+  // The wider page splits into panels, leaving the board less room.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  expect((await preset.boundingBox())!.width).toBeCloseTo(
+    (await rest.boundingBox())!.width,
+    0,
+  );
+  await expect(rest).toBeFocused();
+  await expect(page.getByRole("timer")).toHaveText("05:00");
+  await page.goto("/examples/pack");
+  await page.getByRole("checkbox", { name: "Trail shoes" }).check();
+  const hills = page.getByRole("button", { name: "Highlands" });
+  const sea = page.getByRole("button", { name: "Seaside" });
+  await sea.press("Enter");
+  await expect(hills).toHaveAccessibleDescription("1 of 5 items packed");
+  const square = (await hills.boundingBox())!;
+  expect(square.width).toBeCloseTo(square.height, 0);
+  await page.setViewportSize({ width: 820, height: 900 });
+  const wide = (await hills.boundingBox())!;
+  expect(wide.width).toBeGreaterThan(2 * wide.height);
+  await expect(sea).toBeFocused();
+  await expect(sea).toHaveAttribute("aria-pressed", "true");
+  await expect(hills).toHaveAccessibleDescription("1 of 5 items packed");
+  await hills.press("Enter");
+  await expect(
+    page.getByRole("checkbox", { name: "Trail shoes" }),
+  ).toBeChecked();
+});

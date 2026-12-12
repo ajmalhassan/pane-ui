@@ -127,11 +127,13 @@ export function FocusExample() {
           />
         </Field>
         <TileBoard
+          linearize
           aria-label="Session length"
           role="group"
           groups={[
             {
-              rows: ["p25 p5 p1"],
+              rows: ["p25 p25 p5 p1"],
+              rowsAt: { narrow: ["p25 p5 p1"] },
               items: presets.map((item) => ({
                 id: "p" + item.minutes,
                 content: (

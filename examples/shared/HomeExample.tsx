@@ -269,11 +269,16 @@ export function HomeExample() {
         aria-describedby={id + "hint"}
         aria-label="Room controls"
         captions="always"
+        stackAt="narrow"
         navigation="spatial"
         groups={[
           {
             label: "Living room",
             rows: ["climate climate floor"],
+            rowsAt: {
+              medium: ["climate climate", "floor floor"],
+              narrow: ["climate climate floor floor"],
+            },
             items: [
               {
                 id: "climate",
@@ -315,11 +320,19 @@ export function HomeExample() {
           {
             label: "Office",
             rows: ["desk plug"],
+            rowsAt: {
+              medium: ["desk desk", "plug plug"],
+              narrow: ["desk desk plug plug"],
+            },
             items: [tile("desk"), tile("plug")],
           },
           {
             label: "Kitchen",
             rows: ["counter fan"],
+            rowsAt: {
+              medium: ["counter counter", "fan fan"],
+              narrow: ["counter counter fan fan"],
+            },
             items: [tile("counter"), tile("fan")],
           },
         ]}

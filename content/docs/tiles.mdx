@@ -217,6 +217,17 @@ Draw only the maps that change. To restore the base layout at phone width, set `
 
 `stackAt` controls when groups move below one another. `rowsAt` controls the cells **inside** each group. They work independently. Keep `items` in reading order across every layout. With `linearize` (built into TileHub), the single-column reading layout takes precedence below 16rem. See [Airwaves](/docs/tile-hub#small-square-and-wide-tiles) for a two-group board.
 
+### Choosing what changes
+
+| When space gets tight                              | Example                                                                                                                            |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Keep related actions together under their heading. | [Smart home](/examples/home) puts each room in a column, then stacks the rooms with two controls per row.                          |
+| Give equal choices equal space.                    | [Focus timer](/examples/focus) gives the default session a wide tile when space allows and three equal presets in a sidebar.       |
+| Keep the primary number prominent.                 | [Delivery analytics](/examples/analytics) moves the completed total above two supporting metrics. Each tile selects its own chart. |
+| Keep the subject of an illustration visible.       | [Weekend planner](/examples/pack) switches wide landscapes to square covers with a packing count on each trip.                     |
+
+When positions carry meaning, keep the map stable. Each column in [Pocket Beats](/examples/beats) represents one step of the loop. [Daybook](/examples/dashboard) respects the sizes someone saved.
+
 ### Responsive groups and keyboard movement
 
 The `stackAt` prop selects a container width. Choose `narrow` (540px), `medium` (810px, default), `wide` (1080px), `always` or `never`. Allow enough room for all columns. Captions default to `auto` and disappear at 540px. Set `captions="always"` for essential labels such as room names. Use `never` to hide them at every size.

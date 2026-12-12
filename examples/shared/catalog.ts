@@ -66,8 +66,8 @@ export const catalog = {
     name: "Delivery analytics",
     title: "follow the numbers.",
     description:
-      "Compare completed and late deliveries across a week or a month. Inspect each point or read the underlying table.",
-    uses: "PageHeader, Stack, Text, Reflow, Theme, Button, accessible SVG charts",
+      "Choose a tile to chart completed deliveries, on-time rates or delays. Compare a week with a month and inspect each data point.",
+    uses: "TileBoard, BoardButton, PageHeader, Stack, Text, Reflow, ViewTransition, Theme, Button, accessible SVG charts",
     files: ["AnalyticsExample.tsx", "Analytics.module.css"],
   },
   festival: {

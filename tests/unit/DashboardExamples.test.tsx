@@ -59,12 +59,22 @@ it("inspects delivery data across metrics and periods with matching table values
   nov25.focus();
   await user.keyboard("{Enter}");
   expect(nov25).toHaveAttribute("aria-pressed", "true");
+  const punctual = screen.getByRole("button", { name: "On time" });
+  expect(punctual).toHaveAccessibleDescription("94.7%");
+  await user.click(punctual);
+  expect(screen.getByRole("status")).toHaveTextContent("Nov 2591.7% on time");
+  expect(
+    screen.getByRole("button", { name: "Nov 25, 91.7% on time" }),
+  ).toHaveAttribute("aria-pressed", "true");
   await user.click(screen.getByRole("button", { name: "Late" }));
   expect(screen.getByRole("status")).toHaveTextContent("Nov 2514 late");
   await user.click(screen.getByRole("button", { name: "28 days" }));
+  expect(punctual).toHaveAccessibleDescription("94.3%");
   expect(screen.getByText("3,876")).toBeInTheDocument();
   expect(screen.getByRole("status")).toHaveTextContent("Nov 22–2857 late");
   await user.click(screen.getByText("View delivery data"));
-  const week = within(screen.getByRole("row", { name: "Nov 15–21 1,012 61" }));
+  const week = within(
+    screen.getByRole("row", { name: "Nov 15–21 1,012 94% 61" }),
+  );
   expect(week.getByRole("cell", { name: "61" })).toBeInTheDocument();
 });

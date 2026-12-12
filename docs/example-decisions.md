@@ -242,6 +242,17 @@ The [Windows Phone design guidance](https://learn.microsoft.com/en-us/archive/ms
 
 **Cost.** The [measured board import](library-support.md#bundle-budgets) grew by 197 gzip bytes and the optional stylesheet by 150. Their gzip limits are now 6,450 and 2,850. The collection check exposed unused board code bundled alongside BoardLink. Marking the forwardRef calls as pure brought the collection import from 6,010 to 4,073 gzip bytes, so its new limit is 4,250. The full JavaScript export stays within the original limit. No additional runtime dependency.
 
+### 29 · Choose responsive maps by the task
+
+Review all 18 gallery examples against one question. When the available width changes, which action needs more space, and what should stay in the same place?
+
+- **Smart home** keeps a column per room at medium widths and stacks rooms with paired controls on narrow boards. At an 820px viewport the same 675px board fell from 1,010px to 247px tall. Arrow navigation follows the visible controls.
+- **Delivery analytics** replaces duplicate metric selectors with three live tiles. The completed total leads the narrow map. The selected point stays put across resizes. Percentage totals use the full period's delivery counts, so a quiet day and a busy day carry the right weight.
+- **Weekend planner** switches panoramic destinations to square covers as its panel shrinks. Packed counts stay on their trips. **Focus timer** gives the main session a wide face when room permits. The compact map gives all presets equal space. Both examples use the single-column reading layout below 16rem.
+- **Keep positions stable** where a change would obscure meaning. Pocket Beats has one column per step, Daybook has user-defined spans, Nearfield uses square album covers and Start has a familiar arrangement. Filtered shelves keep automatic flow. The other examples use lists, forms, editorial layouts or controls without fixed tile positions.
+
+The [layout guide](../content/docs/tiles.mdx#choosing-what-changes) links to the four examples. The gallery tests resize the same mounted boards and check focus, directional navigation, checked items and selected metrics. These changes use the public package without adding another breakpoint or resize listener.
+
 ### Remaining release work
 
 - Run the [manual device checks](library-support.md#manual-release-gates--not-yet-completed), including real screen readers, touch, keyboard and high contrast. Listen on mobile hardware and verify audio interruption and return from the background.
