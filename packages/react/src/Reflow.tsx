@@ -82,6 +82,9 @@ class Layout extends Component<
     const destinations = inFlight ? this.measure() : current;
     for (const [id, { element, box }] of destinations) {
       const from = before.get(id);
+      // A nested Transition may already own the appearance of a new item.
+      if (!from && element.getAttribute("data-reflow-enter") === "none")
+        continue;
       const x = from ? from.x - box.x : 0,
         y = from ? from.y - box.y : 12;
       if (

@@ -21,6 +21,8 @@ export interface TileBoardGroup {
   /** Item order determines keyboard order and the animation wave. */
   items: readonly { id: string; content: ReactNode }[];
   label?: string;
+  /** Span the full board on a separate row below the side-by-side groups. */
+  fullWidth?: boolean;
   /** Reference the heading with aria-describedby on your tiles. */
   labelId?: string;
 }
@@ -76,8 +78,10 @@ function layout(groups: readonly TileBoardGroup[]) {
       width: 0,
     };
   });
+  const tracks = maps.filter((_, i) => !groups[i].fullWidth);
+  const columns = tracks.length ? tracks : [maps[0]];
   const style: Record<string, string | number> = {
-    "--wp-spaces": groups.length - 1,
+    "--wp-spaces": columns.length - 1,
   };
   const sizes: TileBoardBreakpoint[] = [];
   // Process in CSS cascade order. A group without an override keeps its
@@ -94,11 +98,11 @@ function layout(groups: readonly TileBoardGroup[]) {
     });
     if (!changed) continue;
     if (size !== "base") sizes.push(size);
-    style["--wp-total-" + size] = maps.reduce(
+    style["--wp-total-" + size] = columns.reduce(
       (sum, group) => sum + group.width,
       0,
     );
-    style["--wp-group-tracks-" + size] = maps
+    style["--wp-group-tracks-" + size] = columns
       .map(
         ({ width }) =>
           `calc(var(--wp-cell) * ${width} + ${width - 1} * var(--wp-tile-gap))`,
@@ -216,6 +220,7 @@ export const TileBoard = /* @__PURE__ */ forwardRef<
             <div
               className="wp-board-group"
               key={i}
+              data-full={groups[i].fullWidth || undefined}
               style={style as CSSProperties}
               data-maps={sizes.join(" ") || undefined}
             >
@@ -261,7 +266,7 @@ export interface BoardButtonProps
   extends BoardFace,
     ComponentPropsWithoutRef<"button"> {}
 
-function face({
+export function boardFace({
   label,
   iconOnly,
   badge,
@@ -314,11 +319,11 @@ export const BoardLink = /* @__PURE__ */ forwardRef<
   HTMLAnchorElement,
   BoardLinkProps
 >(function BoardLink({ href, as: Link = "a", ...props }, ref) {
-  return <Link ref={ref} href={href} {...face(props)} />;
+  return <Link ref={ref} href={href} {...boardFace(props)} />;
 });
 export const BoardButton = /* @__PURE__ */ forwardRef<
   HTMLButtonElement,
   BoardButtonProps
 >(function BoardButton(props, ref) {
-  return <button ref={ref} type="button" {...face(props)} />;
+  return <button ref={ref} type="button" {...boardFace(props)} />;
 });

@@ -47,7 +47,7 @@ export function FlipArtwork({
 export interface TileMotionProps {
   children: ReactNode;
   className?: string;
-  labels?: { pause?: string; resume?: string; reduced?: string };
+  labels?: { pause?: ReactNode; resume?: ReactNode; reduced?: ReactNode };
 }
 export function TileMotion({ children, className, labels }: TileMotionProps) {
   const [paused, setPaused] = useState(false);

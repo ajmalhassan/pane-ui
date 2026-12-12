@@ -11,6 +11,8 @@ import { ComponentPreview } from "@/components/docs/ComponentPreview";
 
 <ComponentPreview name="tiles" />
 
+For press and hold, reordering, resizing and saved arrangements, use [EditableTileBoard](/docs/tile-editor).
+
 ## Usage
 
 The example assumes [the stylesheet and a Theme](/docs/installation) are already present.
@@ -112,7 +114,7 @@ Replace the URLs with routes in your project. Use `TileGrid` for automatic place
 
 - Each group has `rows`, `items`, an optional `label` and an optional `labelId`. Give related actions `aria-describedby` pointing to that heading when it provides useful context.
 - Each space-separated word is one cell. Repeat an ID in a rectangle to span cells. A dot leaves a hole. Every ID must be unique across groups, contain no whitespace and appear in its own map. Invalid maps throw a descriptive error.
-- Supply one or more groups. Each group has its own dimensions. The board shares a cell size across groups until they stack. Each stacked group then fills the available width. Rows grow to accommodate enlarged labels. Override `--wp-board-gap`, `--wp-board-spacer` (additional space between groups), `--wp-board-caption` and `--wp-board-ink` on the board. The class, native props and ref target the grid inside the query container.
+- Supply one or more groups. Each group has its own dimensions. The board shares a cell size across groups until they stack. Each stacked group then fills the available width. A trailing group with `fullWidth: true` always takes its own row. Give it a map covering the full column count and use `rowsAt` to repack it when the preceding groups stack. Rows grow to accommodate enlarged labels. Override `--wp-board-gap`, `--wp-board-spacer` (additional space between groups), `--wp-board-caption` and `--wp-board-ink` on the board. The class, native props and ref target the grid inside the query container.
 - Keep the `items` array in meaningful reading order. It determines DOM order, tab order and the animation wave independently of the map.
 - Use `BoardLink` for navigation and `BoardButton` for an action. Both require a string `label`, forward native props and refs, and accept `children`, `artwork`, `bodyClassName` and `labelClassName`. Links require `href`. Buttons default to `type="button"`. Set `iconOnly` for centered artwork with an accessible name. Use `aria-pressed` for toggles and include the visible label if you override the accessible name.
 - `show` defaults to true. [TileSequence](/docs/tile-sequence) handles mode, timing, direction and completion. Keep related groups in the same board for one shared perspective.
@@ -238,7 +240,7 @@ Board buttons and links accept a visual `badge` such as a remaining task count. 
 
 ### Living artwork
 
-Wrap decorative flips in `TileMotion`. Its button pauses the composition, and its optional `labels` object accepts `pause`, `resume` and `reduced` text. The system motion preference and document visibility take precedence. Use one `FlipArtwork` for the entire face or use a `TileMosaic` with independently timed cells. Set `duration` and `delay` in **seconds**. Defaults are 12 and 0. The front stays visible with reduced motion. Put essential text and controls outside artwork.
+Wrap decorative flips in `TileMotion`. Its button pauses the composition, and its optional `labels` object accepts `pause`, `resume` and `reduced` labels. Each accepts text or JSX. Keep the full accessible name when shortening a label on phones. The system motion preference and document visibility take precedence. Use one `FlipArtwork` for the entire face or use a `TileMosaic` with independently timed cells. Set `duration` and `delay` in **seconds**. Defaults are 12 and 0. The front stays visible with reduced motion. Put essential text and controls outside artwork.
 
 ```tsx
 import { BoardLink, FlipArtwork, TileMosaic, TileMotion } from "@pane-ui/react";

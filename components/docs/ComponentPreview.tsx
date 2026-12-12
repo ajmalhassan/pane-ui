@@ -11,6 +11,9 @@ import {
   TileGrid,
   TileHub,
   TileBoard,
+  EditableTileBoard,
+  useTileLayout,
+  type TileEditAction,
   BoardButton,
   RevealTile,
   LiveTile,
@@ -75,6 +78,7 @@ export const previewNames = [
   "typography",
   "tile-hub",
   "board-width",
+  "tile-editor",
   "tiles",
   "reveal-tile",
   "live-tile",
@@ -133,6 +137,8 @@ function PreviewContent({ name }: { name: PreviewName }) {
   );
 
   switch (name) {
+    case "tile-editor":
+      return <BoardEditor />;
     case "board-width":
       return <BoardWidth />;
     case "tile-hub":
@@ -764,6 +770,197 @@ function BoardWidth() {
           ]}
         />
       </div>
+    </div>
+  );
+}
+
+const tinyCell = { columns: 1, rows: 1 };
+const squareCell = { columns: 2, rows: 2 };
+const wideCell = { columns: 4, rows: 2 };
+const shortcuts = [
+  {
+    id: "next",
+    label: "Up next",
+    color: "#00599c",
+    sizes: [wideCell, squareCell, tinyCell],
+    path: "M4 5h16v16H4zM4 10h16M8 2v6m8-6v6",
+  },
+  {
+    id: "music",
+    label: "Music",
+    color: "#9b1750",
+    sizes: [squareCell, tinyCell, wideCell],
+    path: "M9 18V6l12-3v12M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0m12-3a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  },
+  {
+    id: "mail",
+    label: "Mail",
+    color: "#006a76",
+    sizes: [squareCell, tinyCell, wideCell],
+    path: "M2 5h20v14H2zM2 5l10 8L22 5",
+  },
+  {
+    id: "camera",
+    label: "Camera",
+    color: "#63359a",
+    sizes: [tinyCell, squareCell],
+    path: "M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
+  },
+  {
+    id: "map",
+    label: "Map",
+    color: "#16734f",
+    sizes: [tinyCell, squareCell],
+    path: "M19 9q0 5-7 13Q5 14 5 9a7 7 0 0 1 14 0M14 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  },
+  {
+    id: "tasks",
+    label: "Tasks",
+    color: "#a63c13",
+    sizes: [squareCell, tinyCell, wideCell],
+    path: "m3 12 6 6L21 5",
+  },
+  {
+    id: "clock",
+    label: "Clock",
+    color: "#00599c",
+    sizes: [tinyCell, squareCell],
+    path: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2",
+  },
+  {
+    id: "photos",
+    label: "Photos",
+    color: "#9b1750",
+    sizes: [tinyCell, squareCell],
+    path: "M2 4h20v16H2zM2 17l7-7 5 6 3-3 5 5M17 8v2",
+  },
+];
+const defaultShortcuts = shortcuts.map(({ id, sizes }) => ({
+  id,
+  span: sizes[0],
+}));
+
+function BoardEditor() {
+  const board = useTileLayout({
+    tiles: shortcuts,
+    initialLayout: defaultShortcuts,
+  });
+  const [editing, setEditing] = useState(false);
+  const [selected, select] = useState("music");
+  const [status, say] = useState("Hold a tile or choose Edit layout.");
+  const index = board.layout.findIndex((item) => item.id === selected);
+  function edit(action: TileEditAction) {
+    if (!board.edit(action)) return;
+    const label = shortcuts.find((item) => item.id === action.id)!.label;
+    say(
+      label +
+        (action.type === "resize"
+          ? " resized to " + action.span.columns + " by " + action.span.rows
+          : action.type === "reorder"
+            ? " moved to position " + (action.index + 1)
+            : action.type === "pin"
+              ? " pinned"
+              : " unpinned"),
+    );
+  }
+  function arrange(value: boolean) {
+    setEditing(value);
+    say(
+      value
+        ? "Drag to move. Use the lower arrow to resize."
+        : "Hold a tile or choose Edit layout.",
+    );
+  }
+  return (
+    <div className={styles.stack}>
+      <EditableTileBoard
+        tiles={shortcuts}
+        columns={6}
+        columnsAt={{ narrow: 4 }}
+        layout={board.layout}
+        selectedId={selected}
+        editing={editing}
+        onEditingChange={arrange}
+        onEdit={edit}
+        onSelect={select}
+        onActivate={(id) => {
+          select(id);
+          arrange(true);
+        }}
+        empty={<p>Pin a shortcut below.</p>}
+        face={(tile, span) => ({
+          style: { background: tile.color },
+          treatment: "glyph",
+          iconOnly: span.columns === 1,
+          children:
+            tile.id === "next" && span.columns > 2 ? (
+              <Text variant="title">10:30 · Ferry</Text>
+            ) : (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+              >
+                <path d={tile.path} />
+              </svg>
+            ),
+        })}
+      />
+      <div className={styles.row}>
+        <Button onClick={() => arrange(!editing)}>
+          {editing ? "Done" : "Edit layout"}
+        </Button>
+        {editing && (
+          <>
+            <Button
+              disabled={index <= 0}
+              onClick={() =>
+                edit({ type: "reorder", id: selected, index: index - 1 })
+              }
+            >
+              Earlier
+            </Button>
+            <Button
+              disabled={index < 0 || index === board.layout.length - 1}
+              onClick={() =>
+                edit({ type: "reorder", id: selected, index: index + 1 })
+              }
+            >
+              Later
+            </Button>
+            <Button
+              disabled={!board.canUndo}
+              onClick={() => {
+                board.undo();
+                say("Change undone.");
+              }}
+            >
+              Undo
+            </Button>
+          </>
+        )}
+      </div>
+      <p role="status">{status}</p>
+      {board.layout.length < shortcuts.length && (
+        <div className={styles.row}>
+          {shortcuts
+            .filter((tile) => !board.layout.some((item) => item.id === tile.id))
+            .map(({ id, label }) => (
+              <Button
+                key={id}
+                onClick={() => {
+                  select(id);
+                  setEditing(true);
+                  edit({ type: "pin", id });
+                }}
+              >
+                Pin {label}
+              </Button>
+            ))}
+        </div>
+      )}
     </div>
   );
 }

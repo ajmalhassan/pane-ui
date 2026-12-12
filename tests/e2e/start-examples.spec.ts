@@ -951,3 +951,179 @@ test("the timer and trip selector adapt to their own panel widths", async ({
     page.getByRole("checkbox", { name: "Trail shoes" }),
   ).toBeChecked();
 });
+
+test("tile editing keeps focus, reverses an unpin and leaves the same board on Escape", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/examples/dashboard");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const tile = button("Agenda");
+  await tile.press("F2");
+  await expect(button("Done editing")).toBeVisible();
+  await button("Make Agenda square").click();
+  await button("Make Agenda small").click();
+  await expect(tile).toHaveAttribute("data-icon-only", "true");
+  await tile.press("Alt+ArrowDown");
+  await expect(tile).toBeFocused();
+  await expect(
+    page.locator(".wp-editor .wp-board-tile").first(),
+  ).toHaveAccessibleName("Tasks");
+  await page.waitForFunction(
+    () => !document.querySelector(".wp-views[data-sliding]"),
+  );
+  const frames = await button("Unpin Agenda").evaluate(async (el) => {
+    const face = el.closest(".wp-transition")!;
+    const frame = () =>
+      face
+        .getAnimations()
+        .find(
+          (a) => a.effect instanceof KeyframeEffect && a.effect.target === face,
+        )!;
+    (el as HTMLElement).click();
+    await new Promise(requestAnimationFrame);
+    const out = frame();
+    out.pause();
+    out.currentTime = 115;
+    const matrix = () => new DOMMatrix(getComputedStyle(face).transform).m11;
+    const before = matrix();
+    const hidden = face.getAttribute("aria-hidden");
+    Array.from(document.querySelectorAll("button"))
+      .find((b) => b.textContent === "Undo")!
+      .click();
+    await new Promise(requestAnimationFrame);
+    const back = frame();
+    back.pause();
+    back.currentTime = 0;
+    const after = matrix();
+    back.finish();
+    return { hidden, before, after };
+  });
+  expect(frames.hidden).toBe("true");
+  expect(frames.before).toBeLessThan(1);
+  expect(Math.abs(frames.before - frames.after)).toBeLessThan(0.02);
+  await expect(tile).toBeVisible();
+  await tile.press("Escape");
+  await expect(tile).toBeFocused();
+  await expect(button("Edit layout")).toBeVisible();
+});
+
+test("drag preview displaces neighbors and cancellation leaves no undo step", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/examples/dashboard");
+  const board = page.locator(".wp-editor");
+  const tile = board.getByRole("button", { name: "Tasks", exact: true });
+  await page.getByRole("button", { name: "Edit layout" }).click();
+  await board.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect(tile).toBeInViewport();
+  const source = (await tile.boundingBox())!;
+  const dest = (await board.locator("[data-reflow=agenda]").boundingBox())!;
+  await page.mouse.move(
+    source.x + source.width / 2,
+    source.y + source.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(dest.x + dest.width / 2, dest.y + dest.height / 2, {
+    steps: 5,
+  });
+  await expect(board.locator("[data-dragging]")).toHaveAttribute(
+    "data-reflow",
+    "tasks",
+  );
+  await expect
+    .poll(
+      async () =>
+        (await board.locator("[data-reflow=agenda]").boundingBox())!.y,
+    )
+    .toBeGreaterThan(dest.y + 10);
+  const dragged = (await tile.boundingBox())!;
+  expect(
+    Math.abs(dragged.y + dragged.height / 2 - dest.y - dest.height / 2),
+  ).toBeLessThan(4);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(board.locator("[data-dragging]")).toHaveCount(0);
+  await expect(board.locator(".wp-board-tile").first()).toHaveAccessibleName(
+    "Agenda",
+  );
+  await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+});
+
+test("hold and drag in one touch from inside the tile artwork", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "Uses the mobile Chromium touch protocol");
+  await page.goto("/examples/dashboard");
+  const board = page.locator(".wp-editor");
+  await board.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const source = (await board.locator("[data-tile=tasks] svg").boundingBox())!;
+  const dest = (await board.locator("[data-tile=agenda]").boundingBox())!;
+  const session = await page.context().newCDPSession(page);
+  const send = (type: "touchStart" | "touchEnd" | "touchMove", step = 0) =>
+    session.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints:
+        type === "touchEnd"
+          ? []
+          : [
+              {
+                x: source.x + source.width / 2,
+                y:
+                  source.y +
+                  source.height / 2 +
+                  ((dest.y - source.y) * step) / 6,
+              },
+            ],
+    });
+  await send("touchStart");
+  await expect(board).toHaveAttribute("data-editing", "true");
+  for (let step = 1; step <= 5; step++) await send("touchMove", step);
+  await expect(board.locator("[data-dragging]")).toHaveAttribute(
+    "data-reflow",
+    "tasks",
+  );
+  await send("touchEnd");
+  await expect(board.locator(".wp-board-tile").first()).toHaveAccessibleName(
+    "Tasks",
+  );
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(board.locator(".wp-board-tile").first()).toHaveAccessibleName(
+    "Agenda",
+  );
+  await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+});
+
+test("editable docs keep the focused tile and its size across column changes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1400, height: 950 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/docs/tile-editor");
+  const demo = page.locator("[data-component-preview=tile-editor]");
+  const button = (name: string) =>
+    demo.getByRole("button", { name, exact: true });
+  const music = button("Music");
+  const columns = () =>
+    demo
+      .locator(".wp-board-map")
+      .evaluate(
+        (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
+      );
+  await expect.poll(columns).toBe(6);
+  await music.press("F2");
+  await button("Resize Music to 1 by 1").click();
+  await music.focus();
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect.poll(columns).toBe(4);
+  await expect(music).toBeFocused();
+  await expect(music).toHaveAttribute("data-icon-only", "true");
+  await button("Unpin Music").click();
+  await expect(music).toHaveCount(0);
+  await button("Pin Music").click();
+  await expect(music).toBeVisible();
+  await expect(music).not.toHaveAttribute("data-icon-only", "true");
+});

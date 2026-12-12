@@ -5,9 +5,153 @@ description: "Build an editable TileBoard with controlled pinning, reordering, r
 
 # Tile editing
 
-The tile editor helpers work with plain data. Keep a catalog of known tiles and their allowed sizes, then store a layout that lists only pinned tiles in reading order. Your application owns the layout state, edit controls, undo history and persistence.
+Try [Daybook](/examples/dashboard). Hold **Tasks** until its neighbors recede. Keep your finger down and drag it over **Agenda**. Release once, then undo. The upper corner unpins a tile. The lower arrow points toward the next size.
 
-Try [the editable dashboard](/examples/dashboard). Drag a tile, use the move buttons, undo an edit, then explicitly save or reset the layout.
+import { ComponentPreview } from "@/components/docs/ComponentPreview";
+
+<ComponentPreview name="tile-editor" />
+
+## A personal board
+
+Import [the base and tile stylesheets](/docs/installation) and render inside a Theme. `EditableTileBoard` owns the gesture, focus and motion. You control selection, destinations, edit mode and the layout. The optional `useTileLayout` hook adds undo and an explicit device snapshot.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import {
+  Button,
+  EditableTileBoard,
+  Stack,
+  useTileLayout,
+} from "@pane-ui/react";
+
+const small = { columns: 1, rows: 1 };
+const square = { columns: 2, rows: 2 };
+const wide = { columns: 4, rows: 2 };
+const tiles = [
+  { id: "today", label: "Today", mark: "16", sizes: [wide, square, small] },
+  { id: "tasks", label: "Tasks", mark: "3", sizes: [square, small, wide] },
+  { id: "notes", label: "Notes", mark: "2", sizes: [square, small, wide] },
+];
+const initialLayout = tiles.map(({ id, sizes }) => ({ id, span: sizes[0] }));
+
+export function PersonalBoard() {
+  const board = useTileLayout({
+    tiles,
+    initialLayout,
+    storageKey: "my-day-v1",
+  });
+  const [editing, setEditing] = useState(false);
+  const [selected, select] = useState("today");
+  const [message, announce] = useState("");
+  const index = board.layout.findIndex((item) => item.id === selected);
+  function move(to: number) {
+    if (board.edit({ type: "reorder", id: selected, index: to }))
+      announce("Moved to position " + (to + 1));
+  }
+
+  return (
+    <Stack>
+      <Button onClick={() => setEditing(!editing)}>
+        {editing ? "Done" : "Edit layout"}
+      </Button>
+      <EditableTileBoard
+        tiles={tiles}
+        layout={board.layout}
+        columns={6}
+        columnsAt={{ narrow: 4 }}
+        editing={editing}
+        onEditingChange={setEditing}
+        selectedId={selected}
+        onSelect={select}
+        onEdit={(action) => {
+          if (!board.edit(action)) return;
+          announce(
+            action.type === "reorder"
+              ? "Moved to position " + (action.index + 1)
+              : action.type === "resize"
+                ? "Size " + action.span.columns + " by " + action.span.rows
+                : "Tile unpinned",
+          );
+        }}
+        face={(tile, span) => ({
+          iconOnly: span.columns === 1,
+          children: tile.mark,
+        })}
+        empty={<p>Choose a tile to pin.</p>}
+      />
+      {editing && (
+        <>
+          <Button disabled={index <= 0} onClick={() => move(index - 1)}>
+            Earlier
+          </Button>
+          <Button
+            disabled={index < 0 || index === board.layout.length - 1}
+            onClick={() => move(index + 1)}
+          >
+            Later
+          </Button>
+          {tiles
+            .filter((t) => !board.layout.some((item) => item.id === t.id))
+            .map((tile) => (
+              <Button
+                key={tile.id}
+                onClick={() => {
+                  board.edit({ type: "pin", id: tile.id });
+                  select(tile.id);
+                  announce(tile.label + " pinned");
+                }}
+              >
+                Pin {tile.label}
+              </Button>
+            ))}
+          <Button
+            disabled={!board.canUndo}
+            onClick={() => {
+              board.undo();
+              announce("Change undone");
+            }}
+          >
+            Undo
+          </Button>
+          <Button
+            onClick={() =>
+              announce(board.save() ? "Saved" : "Storage unavailable")
+            }
+          >
+            Save
+          </Button>
+        </>
+      )}
+      <p role="status">{message}</p>
+    </Stack>
+  );
+}
+```
+
+## Interaction contract
+
+- **Press** a tile to call `onActivate(id)` or, if omitted, `onSelect(id)`. A 450 ms hold or F2 selects and enters editing. Moving before the hold lets the page scroll. Keep an explicit edit button available.
+- **Arrange** with a pointer or Alt and an arrow key. Up and down step through reading order. Left and right respect text direction. Offer move buttons for people using a single tap. During a drag the original slots stay the targets while the neighbors preview the new order. Escape cancels a drag. Releasing outside the slots also cancels. A successful drop emits one reorder action.
+- **Resize** cycles through the catalog order. Pinning uses the first size. Use `face(tile, span)` to reduce small tiles to a recognizable glyph. Keep artwork decorative and interactive controls outside the face. The two corner commands are sibling buttons. Override their accessible names with `labels.unpin` and `labels.resize`, and the keyboard hint with `labels.instructions`.
+- **Unpin** with the top corner or Delete. Focus goes to the next available tile or the empty group. Keep the catalog entry available for undo. Escape on the board finishes editing. Use a status region for committed results and keep an accessible pin command available even when all tiles are gone.
+- **Resize the container** to change the number of columns at [board breakpoints](/docs/tiles#responsive-tile-maps). Every size must fit the smallest column count. The saved order and spans stay the same. Allow space around the board for the corner buttons. Reduced motion keeps direct dragging and removes the animated steps.
+
+## Editable launchers
+
+[Start](/) keeps its navigation and editable layout in one board. [Read the full example](/examples/start/source.md) for the catalog, faces, history and picker.
+
+- Supply `link(tile)` with an href and optional onClick and ref. The resting tile is a native link. In edit mode the same element becomes a selection button, so a hold or drag cannot launch a destination. Omit the link for commands.
+- Pass the `boardProps` from [useTileNavigation](/docs/tile-sequence) as `sequence` to keep one shared launch wave. Put the matching trigger ref on each application link.
+- Split a layout with `sections={[{ start: 0, label: "everyday" }, { start: 7, label: "build" }]}`. Starts are increasing zero-based positions in the current reading order. Each section packs independently. Moving a tile across the split changes which items belong to each section. Empty sections disappear. Set `joined` for a continuous board with the same spacing between sections and individual tiles. For a final section that spans both groups, append `{ start: 11, fullWidth: true }`. Its column count combines the adjacent sections until the board stacks, then matches one section. Start uses this for additional pins.
+- Start calls `save()` after each committed edit. The example pages share its storage key and can pin a tile without opening the launcher. Call `reload()` after a storage event to read another tab's arrangement. A different valid snapshot replaces the current layout and clears local undo history. Removing the key restores the initial layout.
+
+## Saving an arrangement
+
+`useTileLayout` returns `layout`, `edit(action)`, `canUndo`, `undo()`, `save()`, `reset()`, `reload()` and `restore`. A valid edit returns true and records one of up to 50 undo steps. The hook renders the initial layout on the server and reads an optional local storage key after mount. The restore result is `default`, `restored` or `invalid`. Use a stable catalog and remount with a different React key to switch profiles.
+
+Only Save writes the snapshot. Reset restores the initial layout and removes the saved copy. Both return false on storage failure. Undo changes the open board only. For server persistence or a custom history, pass your own controlled layout and dispatch the same actions with the helpers below.
 
 ## From layout state to a board
 

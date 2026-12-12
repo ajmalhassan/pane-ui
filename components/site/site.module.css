@@ -1451,3 +1451,29 @@
     height: 180px;
   }
 }
+.pinExample {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-inline-start: 14px;
+}
+.pinExample button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: #89ceff;
+  cursor: pointer;
+}
+.pinExample button:hover {
+  text-decoration: underline;
+}
+.pinExample button:focus-visible {
+  outline: 2px solid #89ceff;
+  outline-offset: 3px;
+}

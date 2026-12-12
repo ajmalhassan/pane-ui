@@ -27,6 +27,7 @@ const scenarios = {
     "Transition",
   ],
   editor: ["applyTileEdit", "placeTiles", "restoreTileLayout"],
+  editable: ["EditableTileBoard", "useTileLayout"],
   spatial: ["useSpatialNavigation"],
   floating: ["Menu", "Popover"],
   full: null,
@@ -96,6 +97,7 @@ for (const row of rows.filter((row) =>
     "board",
     "hub",
     "editor",
+    "editable",
     "spatial",
   ].includes(row.name),
 )) {

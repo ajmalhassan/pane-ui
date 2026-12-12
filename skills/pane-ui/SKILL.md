@@ -118,7 +118,11 @@ Supply a real Notes route. Application code owns data, routes and persistence. V
 
 ## Editable board
 
-Give each tile a catalog of allowed sizes. Derive both the map and the items from the same layout array. Keep the edit control outside the tile. In an app with storage, parse saved JSON defensively and fall back to the initial layout if validation returns null.
+For direct manipulation start with `EditableTileBoard` and `useTileLayout`. See `/docs/tile-editor` and `/examples/dashboard/source.md`. Supply a stable catalog with allowed sizes in cycle order, the first being the pin default. Fit every size into the narrowest columnsAt width. Keep edit, move and pin buttons available, announce committed edits and save only on request. The board supplies hold, drag preview, corner commands, keyboard editing, focus recovery and inverse pin motion.
+
+For a launcher, return native destinations from `link(tile)`, pass `sequence={boardProps}` from useTileNavigation and split groups by their start indexes with `sections`. See `/examples/start/source.md`. The Start example saves after committed edits and calls reload on external storage changes.
+
+For a custom arrangement without gestures, give each tile a catalog of allowed sizes. Derive both the map and the items from the same layout array. Keep the edit control outside the tile. In an app with storage, parse saved JSON defensively and fall back to the initial layout if validation returns null.
 
 ```tsx
 "use client";

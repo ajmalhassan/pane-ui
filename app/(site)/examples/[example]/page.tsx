@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteHeader";
 import { ExampleSource } from "@/components/site/ExampleSource";
 import { catalog, exampleIds, isExample } from "@/examples/shared/catalog";
+import { PinExample } from "@/components/site/PinExample";
 import { SiteDemo } from "@/components/site/SiteDemo";
 import styles from "@/components/site/site.module.css";
 
@@ -40,6 +41,7 @@ export default async function ExamplePage({ params }: Props) {
               <Link href="/airwaves">Open Airwaves full screen ↗ </Link>
             )}
             {item.description} <a href="#source">View source ↓</a>
+            {example !== "start" && <PinExample example={example} />}
           </p>
         </div>
         {example !== "start" ? (

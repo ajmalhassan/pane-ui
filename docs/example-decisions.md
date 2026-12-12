@@ -253,6 +253,46 @@ Review all 18 gallery examples against one question. When the available width ch
 
 The [layout guide](../content/docs/tiles.mdx#choosing-what-changes) links to the four examples. The gallery tests resize the same mounted boards and check focus, directional navigation, checked items and selected metrics. These changes use the public package without adding another breakpoint or resize listener.
 
+### 30 · Make the board personal
+
+**Try it.** In [Daybook](../examples/shared/DashboardExample.tsx), hold Tasks, drag it over Agenda and release. Undo once. Resize Tasks down to its check mark. Unpin it, undo during the turn and save. Reload the page. The compact face and order should survive. The [interactive guide](../content/docs/tile-editor.mdx) uses a denser board with six columns on desktop and four on a phone.
+
+**The package owns the gesture.** `EditableTileBoard` takes one catalog and a controlled layout. A press can open the tile. A 450 ms hold selects it and lifts it above its neighbors. The corner buttons are separate controls for unpin and resize. A drag tests the original slots so a moving neighbor cannot keep swapping the target underneath a stationary finger. Only a drop changes history. F2, Alt and arrows, Delete and Escape cover keyboard editing. Keep explicit edit, move and pin buttons for single taps.
+
+**Motion.** The slot uses Reflow for displacement and settling. The face handles lift. A nested Transition owns the pin turn, so Reflow skips its usual entrance on that slot. A departing tile becomes inert immediately and retains its space through the turn. Undo can reverse the same node from its painted position. Reduced motion removes the extra travel. Testing a continuous touch starting inside the artwork caught a handoff between the child and its button that had cancelled the drag.
+
+**Ownership.** The application owns artwork, destinations, announcements and save policy. `useTileLayout` is optional. It validates snapshots after hydration, keeps up to 50 undo steps and writes only on request. Save and reset report storage failures. Keep the catalog stable and choose spans that fit every board width. Breakpoint changes never rewrite a user's saved sizes.
+
+**Cost.** The [editor and hook](library-support.md#bundle-budgets) measure 9,929 gzip bytes including the board and motion primitives, with React external. Their new limit is 10,200. The full export grew by 3,218 gzip bytes and the optional tile stylesheet grew by 481, with new limits of 47,700 and 3,350. The read-only board and plain layout helpers kept their sizes. No dependency was added.
+
+**Verification.** 624 unit tests, 18 Vite starter checks and 149 production gallery checks passed. The continuous touch check ran in emulated mobile Chromium and was skipped in the three desktop projects. Browser coverage includes cancelling a drag, reversing an unpin while in flight, focus and size across a width change, reduced motion, snapshot recovery and accessibility scans. The production build, clean tarball consumer, documentation recipes, typecheck, library lint and bundle budgets passed. Physical device timing and screen-reader feedback remain manual checks.
+
+### 31 · Give visitors their own Start
+
+**Try it.** Pin [Airwaves](../examples/shared/AirwavesExample.tsx) from its example page, then choose View Start. Hold its tile and drag it over Photos. Resize it with the corner arrow and choose Done. Reload and open the station. Use Edit tiles and Pin tiles to bring back a shortcut you removed. Reset Start restores the original eleven tiles and Undo reverses the reset.
+
+**One arrangement.** [Start](../examples/shared/start/StartExample.tsx) uses the same public editor as Daybook. The first seven positions form Everyday, the rest form Build. Both use six small cells across, even when the groups stack. Small, square and wide tiles occupy 1×1, 2×2 and 4×2 cells. The initial arrangement keeps Music between its four shortcuts. All 17 other examples can be pinned.
+
+**One gesture.** The editor keeps anchors at rest, so visitors can open a link in another tab. During editing the same anchors become selection buttons. The board retains pointer capture across sections. The original touch target still receives touch events after a section change detaches it, so the scroll guard stays on that target. A drop records one move. Start's two sections launch together and Back returns focus to the moved tile. Cancelling the pin picker returns focus to its opener. Choosing a tile reveals it instead.
+
+**Save policy.** Start saves each completed edit in this browser. Example pages read the latest valid snapshot before pinning. Other tabs refresh the layout without remounting an open app. A changed snapshot clears stale undo history. An invalid snapshot leaves the current board intact. There is no account or cross-device sync.
+
+**Cost.** Section layout, launch links and snapshot refresh bring the [editor and hook](library-support.md#bundle-budgets) to 10,352 gzip bytes and the full library to 47,587. Their limits are 10,600 and 48,000. The optional tile stylesheet measures 3,260 gzip bytes, within its existing limit. No dependency was added.
+
+**Verification.** 625 unit tests, 18 Vite starter checks and 294 production browser checks passed across Start, the gallery and the project site. Both continuous-touch cases ran on emulated mobile Chromium and skipped the three desktop projects. With all 28 tiles pinned, the launcher fit 320px and 1200px widths and passed automated accessibility scans at both. The production build, clean package consumer, typecheck, library lint, formatting and bundle budgets passed. Physical touch and screen-reader checks remain open.
+
+### 32 · Put Start controls where people use them
+
+**Problem.** Visitors had to enter the editor to discover how to add a tile. Pinning several examples stretched the right side of the board and left half the desktop empty.
+
+**Decision.** Give Start one continuous board. Keep Docs and GitHub in the header. Place Edit tiles, Pin tiles, Color and Pause under the board. Each featured example has its own pin action. Once editing begins, one bottom app bar holds the selection, movement controls, undo, reset and Done. The browser remembers the layout and accent color. The clock follows local time.
+
+**Library contract.** `EditableTileBoard` can join adjacent sections. Both board components accept `fullWidth` sections. Start keeps the first seven and next four tiles together in one launch sequence, then fills additional rows across twelve cells on desktop or six on phones. Existing saved orders still work. `TileMotion` accepts React nodes for labels so artwork and type can move together.
+
+**Cost.** The editor and hook measure 10,490 gzip bytes, the full library 47,709 and the optional tile stylesheet 3,311. All three fit the existing [bundle budgets](library-support.md#bundle-budgets).
+
+**Verification.** 625 unit tests, 18 Vite starter checks and 306 production browser checks passed. Two touch cases ran on emulated mobile Chromium and skipped the three desktop projects. All 28 tiles fit at 320px and 1200px with no automated accessibility violations. The production build, clean package consumer, typecheck and library lint passed. Physical touch and screen-reader checks remain open.
+
 ### Remaining release work
 
 - Run the [manual device checks](library-support.md#manual-release-gates--not-yet-completed), including real screen readers, touch, keyboard and high contrast. Listen on mobile hardware and verify audio interruption and return from the background.

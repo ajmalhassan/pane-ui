@@ -3,14 +3,7 @@ import type { ComponentType } from "react";
 import { Switch, Slider, Field } from "@pane-ui/react";
 import { PeopleArtwork } from "./StartArtwork";
 import s from "./start.module.css";
-export type StartApp = "people" | "components" | "photos" | "phone" | "music";
-export const appNames: Record<StartApp, string> = {
-  people: "people",
-  components: "components",
-  photos: "photos",
-  phone: "my first phone",
-  music: "music",
-};
+import type { StartApp } from "./startLayout";
 export interface PhotoProps {
   src: string;
   alt: string;

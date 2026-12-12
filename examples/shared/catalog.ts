@@ -34,7 +34,7 @@ export const catalog = {
     title: "arrange your day.",
     description:
       "Pin, resize and reorder tiles. Undo an edit or save your layout on this device.",
-    uses: "TileBoard, BoardButton, Reflow, ViewTransition, Checkbox, placeTiles, applyTileEdit, restoreTileLayout",
+    uses: "EditableTileBoard, useTileLayout, ViewTransition, Checkbox",
     files: ["DashboardExample.tsx", "Dashboard.module.css"],
   },
   shop: {
@@ -135,10 +135,14 @@ export const catalog = {
     name: "Start screen",
     title: "build your own Start.",
     description:
-      "Open a tile and come back the way you came. The homepage runs this same launcher, including the People mosaic and photo flips.",
-    uses: "TileBoard, BoardLink, TileMosaic, FlipArtwork, TileMotion, useTileNavigation, Transition",
+      "Hold a tile to rearrange Start, resize a favorite or pin an example. Open a tile and come back the way you came.",
+    uses: "EditableTileBoard, useTileLayout, TileMosaic, FlipArtwork, TileMotion, useTileNavigation, Transition",
     files: [
       "start/StartExample.tsx",
+      "start/StartSurface.tsx",
+      "start/StartTiles.tsx",
+      "start/startLayout.ts",
+      "catalog.ts",
       "start/StartArtwork.tsx",
       "start/ExampleArt.tsx",
       "start/StartAppViews.tsx",

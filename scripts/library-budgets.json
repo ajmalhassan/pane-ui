@@ -22,10 +22,11 @@
   "board": { "bytes": 16000, "gzip": 6450 },
   "spatial": { "bytes": 2500, "gzip": 1350 },
   "editor": { "bytes": 2150, "gzip": 1050 },
-  "tiles-css": { "bytes": 11000, "gzip": 2850 },
+  "editable": { "bytes": 26700, "gzip": 10600 },
+  "tiles-css": { "bytes": 13400, "gzip": 3350 },
   "full": {
-    "bytes": 126000,
-    "gzip": 44100
+    "bytes": 136500,
+    "gzip": 48000
   },
   "styles": {
     "bytes": 32600,

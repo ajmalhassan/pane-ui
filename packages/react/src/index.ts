@@ -182,3 +182,10 @@ export {
   type TileHubGroup,
   type TileHubItem,
 } from "./TileHub.js";
+export {
+  EditableTileBoard,
+  type EditableTile,
+  type EditableTileFace,
+  type EditableTileBoardProps,
+} from "./EditableTileBoard.js";
+export { useTileLayout, type TileLayoutOptions } from "./useTileLayout.js";

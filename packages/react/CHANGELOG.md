@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- TileBoard and EditableTileBoard support full-width rows after adjacent groups. EditableTileBoard also supports joined sections with a uniform gutter. TileMotion accepts responsive labels with JSX.
+
+- Editable launchers support native links, multiple sections in one navigation sequence and refreshing a saved arrangement with useTileLayout().reload().
+
+- Added EditableTileBoard for hold, drag previews, keyboard reorder and reversible pinning. The optional useTileLayout hook provides undo and explicit device snapshots.
+
 - Added optional `rowsAt` maps to TileBoard and TileHub groups. Resize individual tiles at the same container widths as `stackAt` while preserving focus and reading order.
 
 - Added TileHub for controlled detail screens, reversible navigation and focus return. Added Split, PageHeader back and headingRef, joined boards and poster and glyph treatments.
