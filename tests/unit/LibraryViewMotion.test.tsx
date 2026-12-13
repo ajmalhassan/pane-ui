@@ -189,3 +189,23 @@ it("reports only committed destinations after removing the outgoing view", async
   rerender(view("saved", 0));
   expect(settled.mock.calls).toEqual([["programme"], ["saved"]]);
 });
+
+it("a third selection discards the interrupted destination and settles only the latest key", async () => {
+  const settled = vi.fn();
+  const ui = (key: string) => (
+    <ViewTransition viewKey={key} onSettled={settled}>
+      <span>{key}</span>
+    </ViewTransition>
+  );
+  const { rerender } = render(ui("first"));
+  const first = screen.getByText("first");
+  rerender(ui("second"));
+  rerender(ui("third"));
+  expect(first.parentElement).toHaveAttribute("inert");
+  expect(screen.queryByText("second")).toBeNull();
+  await act(async () => tracks.slice(0, 2).forEach((track) => track.finish()));
+  expect(settled).not.toHaveBeenCalled();
+  await act(async () => tracks.slice(2).forEach((track) => track.finish()));
+  expect(settled.mock.calls).toEqual([["third"]]);
+  expect(first).not.toBeInTheDocument();
+});

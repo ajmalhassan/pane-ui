@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Tile navigation responds to Back and Forward during a turn. Group and individual sequences retrace their hinges and easing. Hidden documents settle pending transitions.
+- Pivot and ViewTransition keep the outgoing panel in motion across rapid selections. The selection line and viewport height continue from their displayed positions.
+
 - TileBoard and EditableTileBoard support full-width rows after adjacent groups. EditableTileBoard also supports joined sections with a uniform gutter. TileMotion accepts responsive labels with JSX.
 
 - Editable launchers support native links, multiple sections in one navigation sequence and refreshing a saved arrangement with useTileLayout().reload().

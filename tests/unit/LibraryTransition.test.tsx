@@ -471,3 +471,25 @@ it("holds the app's exit frame until its hidden DOM commit", async () => {
   await act(async () => runs[0].finish());
   expect(visibleAtRelease.every((visible) => !visible)).toBe(true);
 });
+
+it("settles in-flight and subsequent transitions in a hidden document", async () => {
+  const entered = vi.fn();
+  const exited = vi.fn();
+  const ui = (show: boolean) => (
+    <Transition {...{ show, onEntered: entered, onExited: exited }}>
+      App
+    </Transition>
+  );
+  const view = render(ui(true));
+  view.rerender(ui(false));
+  vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  expect(exited).toHaveBeenCalledOnce();
+  view.rerender(ui(true));
+  expect(entered).toHaveBeenCalledOnce();
+  expect(runs).toHaveLength(1);
+  await act(async () => runs[0].finish());
+  expect(exited).toHaveBeenCalledOnce();
+});

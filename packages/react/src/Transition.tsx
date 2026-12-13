@@ -2,13 +2,16 @@
 
 import {
   forwardRef,
-  useEffect,
   useImperativeHandle,
-  useLayoutEffect,
   useRef,
-  useState,
   type HTMLAttributes,
 } from "react";
+import {
+  useBrowserLayoutEffect,
+  usePresence,
+  watchMotion,
+  turnEasing,
+} from "./usePresence.js";
 
 export type TransitionPreset = "turnstile" | "slide" | "continuum" | "fade";
 export type TransitionDirection = "forward" | "backward";
@@ -25,10 +28,6 @@ export interface TransitionProps extends HTMLAttributes<HTMLDivElement> {
   onEntered?: () => void;
   onExited?: () => void;
 }
-
-type Phase = "entering" | "entered" | "exiting" | "exited";
-const useBrowserLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 function endpoint(
   preset: TransitionPreset,
@@ -73,32 +72,9 @@ export const Transition = forwardRef<HTMLDivElement, TransitionProps>(
     forwardedRef,
   ) {
     const node = useRef<HTMLDivElement>(null);
-    const [state, setState] = useState<{ target: boolean; phase: Phase }>(
-      () => ({
-        target: show,
-        phase: show ? (appear ? "entering" : "entered") : "exited",
-      }),
-    );
-    // Synchronize during render so a closing subtree becomes inert in the same commit.
-    if (state.target !== show)
-      setState({ target: show, phase: show ? "entering" : "exiting" });
-    const { phase } = state;
+    const [phase, finish] = usePresence(show, appear, onEntered, onExited);
     const snapshot = useRef<Keyframe | null>(null);
-    const completion = useRef<{ target: boolean; phase: Phase } | null>(null);
-    const callbacks = useRef({ onEntered, onExited });
-    useBrowserLayoutEffect(() => {
-      callbacks.current = { onEntered, onExited };
-    });
     useImperativeHandle(forwardedRef, () => node.current!, []);
-
-    useBrowserLayoutEffect(() => {
-      const pending = completion.current;
-      completion.current = null;
-      if (pending?.target !== show || pending.phase !== phase) return;
-      (phase === "entered"
-        ? callbacks.current.onEntered
-        : callbacks.current.onExited)?.();
-    }, [phase, show]);
 
     useBrowserLayoutEffect(() => {
       const element = node.current;
@@ -107,32 +83,21 @@ export const Transition = forwardRef<HTMLDivElement, TransitionProps>(
       let completed = false;
       let animation: Animation | undefined;
       const entering = phase === "entering";
-      const preference =
-        typeof window.matchMedia === "function"
-          ? window.matchMedia("(prefers-reduced-motion: reduce)")
-          : null;
       const settle = () => {
         if (!current || completed) return;
         completed = true;
         snapshot.current = null;
         // Retain the final frame until the hidden/entered DOM commit.
         // The layout-effect cleanup then releases fill ownership safely.
-        const finalState = {
-          target: show,
-          phase: entering ? ("entered" as const) : ("exited" as const),
-        };
-        completion.current = finalState;
-        setState(finalState);
+        finish(show);
       };
-      const onPreferenceChange = () => {
-        if (preference?.matches) settle();
-      };
-      preference?.addEventListener?.("change", onPreferenceChange);
+      const motion = watchMotion(settle);
       const milliseconds = Number.isFinite(duration)
         ? Math.max(0, duration)
         : 260;
       if (
-        preference?.matches ||
+        props.hidden ||
+        motion.skip ||
         milliseconds === 0 ||
         typeof element.animate !== "function"
       ) {
@@ -161,9 +126,7 @@ export const Transition = forwardRef<HTMLDivElement, TransitionProps>(
             ],
             {
               duration: milliseconds,
-              easing: entering
-                ? "cubic-bezier(0.15, 0.7, 0.25, 1)"
-                : "cubic-bezier(0.75, 0, 0.85, 0.3)",
+              easing: turnEasing(entering),
               fill: "both",
             },
           );
@@ -175,7 +138,7 @@ export const Transition = forwardRef<HTMLDivElement, TransitionProps>(
       }
       return () => {
         current = false;
-        preference?.removeEventListener?.("change", onPreferenceChange);
+        motion.dispose();
         if (animation) {
           if (!completed) {
             // Read while the previous animation still owns the displayed frame.
@@ -189,7 +152,7 @@ export const Transition = forwardRef<HTMLDivElement, TransitionProps>(
           animation.cancel();
         }
       };
-    }, [phase, show, preset, direction, duration]);
+    }, [phase, finish, show, props.hidden, preset, direction, duration]);
 
     const unavailable = !show || phase === "exited";
     return (

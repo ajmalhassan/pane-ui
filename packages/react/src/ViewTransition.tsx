@@ -46,15 +46,27 @@ export const ViewTransition = forwardRef<HTMLDivElement, ViewTransitionProps>(
     const root = useRef<HTMLDivElement>(null);
     useImperativeHandle(ref, () => root.current!, []);
     const interrupted = useRef<SlideSnapshot["current"]>(null);
-    const [views, setViews] = useState<{ current: View; previous?: View }>(
-      () => ({ current: { key: viewKey, content: children } }),
-    );
+    const [views, setViews] = useState<{
+      current: View;
+      previous?: View;
+      direction?: TransitionDirection;
+    }>(() => ({ current: { key: viewKey, content: children } }));
     const { current, previous } = views;
     if (current.key !== viewKey || !Object.is(current.content, children)) {
       // Retain the last committed tree under its original key, including its local state.
+      // When tapping ahead twice, replace the incoming view in its moving
+      // slot. The original outgoing view still owns the opposite edge.
+      const continuing =
+        previous && previous.key !== viewKey && direction === views.direction;
       setViews({
         current: { key: viewKey, content: children },
-        previous: current.key === viewKey ? previous : ms ? current : undefined,
+        direction,
+        previous:
+          current.key === viewKey || continuing
+            ? previous
+            : ms
+              ? current
+              : undefined,
       });
     }
     useLayoutEffect(() => {
@@ -64,7 +76,9 @@ export const ViewTransition = forwardRef<HTMLDivElement, ViewTransitionProps>(
       }
       const settle = () =>
         setViews((state) =>
-          state.previous === previous ? { current: state.current } : state,
+          state.previous === previous && state.current.key === viewKey
+            ? { current: state.current }
+            : state,
         );
       const node = root.current!;
       const outgoing = node.firstElementChild as HTMLElement;
@@ -85,7 +99,7 @@ export const ViewTransition = forwardRef<HTMLDivElement, ViewTransitionProps>(
         settle,
         interrupted,
       );
-    }, [previous, ms, direction]);
+    }, [previous, viewKey, ms, direction]);
     // Wait until the outgoing tree and animated height have both been removed.
     const last = useRef<string | null>(viewKey);
     useLayoutEffect(() => {

@@ -30,6 +30,17 @@ export function slidePanels(
   const sign =
     (from.compareDocumentPosition(to) & 4 ? 1 : -1) *
     (!vertical && dir === "rtl" ? -1 : 1);
+  // Read the line in tab-strip coordinates before writing animation styles.
+  // Carry the displayed width and position even across a third selection.
+  const bounds = (tab: HTMLButtonElement) => [
+    tab.offsetLeft,
+    tab.offsetTop + tab.offsetHeight,
+    tab.offsetWidth,
+  ];
+  const origin = interrupted.current?.line ?? bounds(from);
+  const target = bounds(to);
+  const [x, y, width] = origin;
+  const line = to.querySelector(".wp-pivot-line");
   return slideViews(
     root,
     previous,
@@ -39,7 +50,18 @@ export function slidePanels(
     settle,
     interrupted,
     vertical,
-    from,
-    to,
+    (timing) =>
+      target[2]
+        ? line?.animate(
+            {
+              transform: [
+                `translate(${x - target[0]}px,${y - target[1]}px) scaleX(${width / target[2]})`,
+                "none",
+              ],
+            },
+            timing,
+          )
+        : undefined,
+    (progress) => origin.map((v, i) => v + (target[i] - v) * progress),
   );
 }

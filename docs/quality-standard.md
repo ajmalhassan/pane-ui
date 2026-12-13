@@ -22,6 +22,8 @@ A developer should be able to reproduce Start, then build a completely different
 
 Use [Airwaves](../examples/shared/AirwavesExample.tsx) as the reference for a board with one level of detail. Open Cedar Rain, tap the heart and go Back. The station should regain focus, the new count should leave the heart centered, and the tiles should return through the same edge in reverse order. The [browser check](../tests/e2e/start-airwaves.spec.ts) compares the animation endpoints and rotation origins for each tile, the title and the detail screen. The [starter checks](../tests/starter/examples.spec.ts) change the theme font across the gallery, including tile labels and counts.
 
+Check interruptions in the [motion suite](../tests/e2e/start-motion.spec.ts). Pause a tile wave mid-turn and reverse history before it finishes. Compare each tile’s box and opacity on the last departing frame and the first returning frame. Repeat on the detail screen and verify that focus returns to the surviving destination. For tabs and keyed views, try three choices in a row. Check both panels, the viewport height and the underline at the handoff. A destination that never settles must never announce completion.
+
 For each new example, pick one change a visitor can recognize on return. Test that journey through the public components, including reduced motion, and document any custom interaction the library could not express.
 
 ## Recurring release check

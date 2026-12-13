@@ -50,13 +50,21 @@ export function useTileNavigation<Key extends string = string>({
 
   useEffect(() => {
     if (phase === "board-mount" || phase === "detail-mount") {
-      const frame = requestAnimationFrame(() =>
-        setPhase(phase === "board-mount" ? "board-enter" : "detail-enter"),
-      );
-      return () => cancelAnimationFrame(frame);
+      // Presence owns preparation and visibility. An extra animation frame
+      // here would strand navigation in a background document.
+      setPhase(phase === "board-mount" ? "board-enter" : "detail-enter");
+      return;
     }
-    if (phase === "board" && desired !== null) setPhase("board-exit");
-    if (phase === "detail" && desired !== current) setPhase("detail-exit");
+    // Reversing history while either surface is in flight must redirect
+    // that surface before the old destination can claim focus.
+    if (desired === current) {
+      if (phase === "board-exit") setPhase("board-enter");
+      if (phase === "detail-exit") setPhase("detail-enter");
+    } else if (phase === "board" || phase === "board-enter") {
+      setPhase("board-exit");
+    } else if (phase === "detail" || phase === "detail-enter") {
+      setPhase("detail-exit");
+    }
   }, [phase, current, desired]);
 
   function exited() {

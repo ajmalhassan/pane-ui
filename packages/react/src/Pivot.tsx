@@ -150,7 +150,7 @@ export const Pivot = forwardRef<HTMLDivElement, PivotProps>(function Pivot(
       : enabled[0]?.value;
   const { reduced, hidden } = useEnvironment();
   const ms =
-    reduced || hidden
+    reduced || hidden || props.hidden
       ? 0
       : Number.isFinite(duration)
         ? Math.max(0, duration)
@@ -161,7 +161,19 @@ export const Pivot = forwardRef<HTMLDivElement, PivotProps>(function Pivot(
     current: selected,
   });
   if (selected !== pair.current) {
-    setPair({ current: selected, from: ms ? pair.current : undefined });
+    // A third selection continuing down the strip replaces the incoming
+    // panel in place. Keep the first panel visible until it has left.
+    const order = (key?: string) =>
+      items.findIndex((item) => item.value === key);
+    const continuing =
+      pair.from !== undefined &&
+      (order(pair.current) - order(pair.from)) *
+        (order(selected) - order(pair.current)) >
+        0;
+    setPair({
+      current: selected,
+      from: ms ? (continuing ? pair.from : pair.current) : undefined,
+    });
   }
   const interrupted = useRef<SlideSnapshot["current"]>(null);
   const leaving = ms ? pair.from : undefined;

@@ -72,7 +72,7 @@ export function Agenda() {
 }
 ```
 
-`ViewTransition` slides both screens and adjusts the height together over 420 ms. Travel follows the reading direction. Set `direction="backward"` for Back or an earlier selection. The outgoing screen becomes inert immediately and unmounts after travel. Give each screen distinct IDs and refs. Keep any state that should survive the trip in the parent. If a trigger disappears, move focus to the incoming heading and restore focus on return.
+`ViewTransition` slides both screens and adjusts the height together over 420 ms. Travel follows the reading direction. Selecting a third view in the same direction replaces the incoming view at its current position. The departing view stays inert until it leaves. Set `direction="backward"` for Back or an earlier selection. The outgoing screen becomes inert immediately and unmounts after travel. Give each screen distinct IDs and refs. Keep any state that should survive the trip in the parent. If a trigger disappears, move focus to the incoming heading and restore focus on return.
 
 Use `onSettled(viewKey)` for work that needs the final screen height, such as restoring a scrolled list on Back. It runs once after the outgoing view unmounts, including instant and reduced-motion changes. It skips initial mount, content edits and interrupted destinations. Save the originating item's ID and scroll position before opening a detail. On return, restore the scroll position, focus the surviving item with `focus({ preventScroll: true })` and reveal it with `scrollIntoView({ block: "nearest" })`. Respect focus if the user has already moved elsewhere. See [Afterimage](/examples/festival).
 
@@ -106,4 +106,4 @@ In the example, Transition owns visibility and the nested Stagger stays `show={t
 
 Stagger keeps children mounted under its hidden/inert wrapper and does not coordinate exits. It wraps each direct child in a div; do not place it between a ul and li. Use the List `animate` prop for lists. Both components leave navigation and focus restoration to the owner.
 
-A forward entrance and backward exit retrace the same endpoint and hinge. Exits use the time-reversed entrance easing, and retain their final frame until the hidden DOM commit. Set `direction="backward"` when returning through navigation history.
+Hiding the document settles active transitions without waiting for another frame. A forward entrance and backward exit retrace the same endpoint and hinge. Exits use the time-reversed entrance easing, and retain their final frame until the hidden DOM commit. Set `direction="backward"` when returning through navigation history.

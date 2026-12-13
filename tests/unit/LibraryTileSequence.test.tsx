@@ -733,3 +733,77 @@ it.each(["hide", "unmount", "reduce"])(
     expect(entered).toHaveBeenCalledTimes(interrupt === "reduce" ? 1 : 0);
   },
 );
+
+it.each(["group", "individual"] as const)(
+  "%s retraces the same planes, easing and stagger on Back",
+  async (mode) => {
+    const sequence = (show: boolean, direction: "forward" | "backward") => (
+      <TileSequence {...{ mode, items, show, direction }} selectedId="b" />
+    );
+    const view = render(sequence(true, "forward"));
+    view.rerender(sequence(false, "forward"));
+    const out = [...runs];
+    await act(async () => out.forEach((run) => run.finish()));
+    view.rerender(sequence(true, "backward"));
+    const back = runs.slice(out.length);
+    expect(back.map((t) => t.element.textContent)).toEqual(
+      out.map((t) => t.element.textContent).reverse(),
+    );
+    for (const [i, returning] of back.entries()) {
+      const departing = out[out.length - 1 - i];
+      expect(returning.frames).toEqual([...departing.frames].reverse());
+      expect(
+        Number(returning.options.delay) + Number(departing.options.delay),
+      ).toBe(out.at(-1)!.options.delay);
+      expect(returning.options.easing).toBe("cubic-bezier(0.15, 0.7, 0.25, 1)");
+      expect(departing.options.easing).toBe("cubic-bezier(0.75, 0, 0.85, 0.3)");
+    }
+  },
+);
+
+it("settles a prepared wave if the page is backgrounded before playback", () => {
+  const frame = controlPreparationFrames();
+  const entered = vi.fn();
+  render(<TileSequence show appear items={items} onEntered={entered} />);
+  frame();
+  vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  frame();
+  expect(entered).toHaveBeenCalledOnce();
+  for (const run of runs) {
+    expect(run.cancel).toHaveBeenCalledOnce();
+    expect(run.play).not.toHaveBeenCalled();
+  }
+});
+
+it("reads all interrupted positions before releasing any tile", () => {
+  const view = render(<TileSequence show items={items} />);
+  view.rerender(<TileSequence show={false} items={items} />);
+  const ops: string[] = [];
+  for (const run of runs)
+    run.cancel.mockImplementation(() => ops.push("cancel"));
+  const read = window.getComputedStyle;
+  vi.spyOn(window, "getComputedStyle").mockImplementation((element) => {
+    ops.push("read");
+    return read(element);
+  });
+  view.rerender(<TileSequence show direction="backward" items={items} />);
+  expect(ops).toEqual(["read", "read", "read", "cancel", "cancel", "cancel"]);
+});
+
+it("does not resurrect a cancelled tile during surface preparation", async () => {
+  const frame = controlPreparationFrames();
+  const entered = vi.fn();
+  render(<TileSequence show appear items={items} onEntered={entered} />);
+  const track = vi.mocked(Element.prototype.animate).mock.results[0].value;
+  track.playState = "idle";
+  runs[0].reject();
+  frame();
+  frame();
+  expect(runs[0].play).not.toHaveBeenCalled();
+  expect(runs[1].play).toHaveBeenCalledOnce();
+  await act(async () => runs.slice(1).forEach((run) => run.finish()));
+  expect(entered).toHaveBeenCalledOnce();
+});

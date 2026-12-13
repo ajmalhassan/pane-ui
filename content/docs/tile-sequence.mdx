@@ -54,11 +54,11 @@ export function StartTiles({ visible }: { visible: boolean }) {
 
 ## Behavior and composition
 
-Layered mode exits tiles in reverse item order and returns them in item order. The tiles turn toward the viewer and sweep away around a common grid-edge hinge, with perspective scaled to the grid. Each tile keeps its own delay; the root stays still and completion waits for every tile. A forward departure and backward return use the same edge and opposite playback: the return reverses the stagger, turn and easing. Set `direction="backward"` when navigating back; keeping `direction="forward"` describes continuing onward to a new page. Individual mode puts the selected tile last on exit. Group mode does not use per-tile spacing.
+Layered mode exits tiles in reverse item order and returns them in item order. The tiles turn toward the viewer and sweep away around a common grid-edge hinge, with perspective scaled to the grid. Each tile keeps its own delay; the root stays still and completion waits for every tile. A forward departure and backward return use the same edge and opposite playback: the return reverses the stagger, turn and easing. Set `direction="backward"` when navigating back; keeping `direction="forward"` describes continuing onward to a new page. Group and individual turns also retrace their hinge and easing on Back. Group mode turns the entire board at once. In individual mode, keep the same `selectedId` on both legs so the selected tile leaves last and returns first.
 
 Put `size` on the sequence item for the wrapper span and set the inner tile's size to match its intended appearance. Stable unique IDs preserve identity during reordering. Content-only updates do not restart a run; structural updates reconcile surviving wrappers.
 
-Initial visible content skips entrance and callbacks by default. Set `appear` for an intentional mount entrance, such as returning to a collection. Server HTML stays readable without JavaScript. Exiting content becomes inert immediately. Children unmount at completion by default. Use `retainSpace` to keep the exited subtree mounted, invisible and inert while a router takes over. Navigate in `onExited` and keep modified clicks native. These options also apply to TileBoard and TileCollection. The root is positioned so wrapper offsets share a layout coordinate system. Avoid overriding its positioning or adding perspective to an ancestor. Interruption samples displayed transforms and resumes without replaying the old delay. Reduced motion, zero duration and unavailable animation support settle immediately.
+Initial visible content skips entrance and callbacks by default. Set `appear` for an intentional mount entrance, such as returning to a collection. Server HTML stays readable without JavaScript. Exiting content becomes inert immediately. Children unmount at completion by default. Use `retainSpace` to keep the exited subtree mounted, invisible and inert while a router takes over. Navigate in `onExited` and keep modified clicks native. These options also apply to TileBoard and TileCollection. The root is positioned so wrapper offsets share a layout coordinate system. Avoid overriding its positioning or adding perspective to an ancestor. Interruption samples displayed transforms and resumes without replaying the old delay. Reduced motion, a hidden document, zero duration and unavailable animation support settle immediately.
 
 Fresh layered entrances prepare their composited surfaces over two animation frames before starting the wave. The `duration` and `interval` values describe playback after that preparation; departures and interrupted reversals start immediately. Reduced motion and zero duration skip preparation.
 
@@ -66,7 +66,7 @@ Use `onExited` to open the next surface, rather than a timer. Focus and applicat
 
 ## From board to detail and back
 
-The repository build includes `useTileNavigation` for coordinating a [TileBoard](/docs/tiles#build-a-start-screen) and a Transition. Import the base stylesheet and `@pane-ui/react/tiles.css`.
+The repository build includes `useTileNavigation` for coordinating a [TileBoard](/docs/tiles#build-a-start-screen) and a Transition. Call `navigate` on each history change, even during an exit. Back can turn the board around before the app opens. Forward can restore the same app before it leaves. Import the base stylesheet and `@pane-ui/react/tiles.css`.
 
 ```tsx
 "use client";

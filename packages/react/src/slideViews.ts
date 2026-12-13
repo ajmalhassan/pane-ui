@@ -1,5 +1,10 @@
 export type SlideSnapshot = {
-  current: { from: HTMLElement; progress: number } | null;
+  current: {
+    from: HTMLElement;
+    progress: number;
+    height: number;
+    line: number[];
+  } | null;
 };
 
 /** The two surfaces, optional tab indicator and viewport share a single timeline. */
@@ -12,14 +17,17 @@ export function slideViews(
   settle: () => void,
   interrupted: SlideSnapshot,
   vertical = false,
-  from?: HTMLButtonElement,
-  to?: HTMLButtonElement,
+  indicator?: (timing: KeyframeAnimationOptions) => Animation | undefined,
+  sampleLine?: (progress: number) => number[],
 ) {
   // Resolve the outgoing inset before reading either height. Otherwise an
   // absolute panel can shrink to its content and measure at the wrong width.
   previous.style.setProperty("--wp-slide-top", next.offsetTop + "px");
   const height = next.offsetHeight;
-  const delta = previous.offsetHeight - height;
+  const snapshot = interrupted.current;
+  interrupted.current = null;
+  const end = root.offsetHeight;
+  const start = snapshot?.height ?? end + previous.offsetHeight - height;
   // The upper panel's own height is the vertical separation. This also
   // keeps unequal panels adjacent when returning to a shorter view.
   const stride = vertical
@@ -32,10 +40,13 @@ export function slideViews(
     transform: `translate${vertical ? "Y" : "X"}(${distance}px)`,
     ...(vertical && { clipPath: `inset(${Math.max(0, -distance)}px 0 0)` }),
   });
-  // On a quick return the new start is the last painted frame in reverse.
-  const fraction =
-    interrupted.current?.from === next ? interrupted.current.progress : 1;
-  interrupted.current = null;
+  // Reusing the outgoing slot continues travel. Swapping slots retraces
+  // the distance already covered, including repeated reversals.
+  const fraction = !snapshot
+    ? 1
+    : snapshot.from === previous
+      ? 1 - snapshot.progress
+      : snapshot.progress;
   const timing: KeyframeAnimationOptions = {
     duration: duration * Math.sqrt(fraction),
     easing: "cubic-bezier(0.32, 0.08, 0.2, 1)",
@@ -57,40 +68,23 @@ export function slideViews(
       ),
     );
     tracks.push(next.animate([frame(travel * fraction), frame(0)], timing));
-    if (delta) {
-      const end = root.offsetHeight;
-      tracks.push(
-        root.animate(
-          { height: [end + delta * fraction + "px", end + "px"] },
-          timing,
-        ),
-      );
+    if (start !== end) {
+      tracks.push(root.animate({ height: [start + "px", end + "px"] }, timing));
     }
-    const line = to?.querySelector(".wp-pivot-line");
-    if (line && to && from && to.offsetWidth) {
-      const x = from.offsetLeft - to.offsetLeft;
-      const y =
-        from.offsetTop + from.offsetHeight - to.offsetTop - to.offsetHeight;
-      tracks.push(
-        line.animate(
-          {
-            transform: [
-              `translate(${x * fraction}px,${y * fraction}px) scaleX(${1 + (from.offsetWidth / to.offsetWidth - 1) * fraction})`,
-              "none",
-            ],
-          },
-          timing,
-        ),
-      );
-    }
-    void Promise.all(tracks.map((track) => track.finished)).then(done, done);
+    const line = indicator?.(timing);
+    if (line) tracks.push(line);
   } catch {
     done();
   }
+  // Even partial setup can leave a track whose cancellation rejects.
+  void Promise.all(tracks.map((track) => track.finished)).then(done, done);
   return () => {
     if (!complete) {
       const p = tracks[0].effect?.getComputedTiming().progress ?? 1;
+
       interrupted.current = {
+        height: start + (end - start) * p,
+        line: sampleLine?.(p) ?? [],
         from: previous,
         progress: 1 - fraction * (1 - p),
       };

@@ -2,14 +2,17 @@
 
 import {
   forwardRef,
-  useEffect,
   useImperativeHandle,
-  useLayoutEffect,
   useRef,
-  useState,
   type HTMLAttributes,
   type ReactNode,
 } from "react";
+import {
+  useBrowserLayoutEffect,
+  usePresence,
+  watchMotion,
+  turnEasing,
+} from "./usePresence.js";
 import type { TileAppearance } from "./Tile.js";
 
 export interface TileSequenceItem {
@@ -42,9 +45,7 @@ export interface TileSequenceProps
   onEntered?: () => void;
   onExited?: () => void;
 }
-type Phase = "entered" | "entering" | "exiting" | "exited";
-const useBrowserLayoutEffect =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 const visible: Keyframe = { opacity: 1, transform: "none" };
 
 /** Coordinated presence; focus and navigation remain controlled by the owner. */
@@ -72,32 +73,11 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
     const root = useRef<HTMLDivElement>(null);
     const nodes = useRef(new Map<string, HTMLDivElement>());
     const snapshots = useRef(new Map<string, Keyframe>());
-    const [state, setState] = useState<{ target: boolean; phase: Phase }>(
-      () => ({
-        target: show,
-        phase: show ? (appear ? "entering" : "entered") : "exited",
-      }),
-    );
-    if (state.target !== show)
-      setState({ target: show, phase: show ? "entering" : "exiting" });
-    const { phase } = state;
-    const completion = useRef<{ target: boolean; phase: Phase } | null>(null);
-    const callbacks = useRef({ onEntered, onExited });
+    const [phase, finish] = usePresence(show, appear, onEntered, onExited);
     // Content-only renders do not restart a run. Structural changes do, using
     // sampled frames for surviving wrappers and fresh frames for new ones.
     const identities = JSON.stringify(items.map((item) => item.id));
     useImperativeHandle(forwardedRef, () => root.current!, []);
-    useBrowserLayoutEffect(() => {
-      callbacks.current = { onEntered, onExited };
-    });
-    useBrowserLayoutEffect(() => {
-      const pending = completion.current;
-      completion.current = null;
-      if (pending?.target !== show || pending.phase !== phase) return;
-      (phase === "entered"
-        ? callbacks.current.onEntered
-        : callbacks.current.onExited)?.();
-    }, [phase, show]);
     useBrowserLayoutEffect(() => {
       if (phase !== "entering" && phase !== "exiting") return;
       const entering = phase === "entering";
@@ -107,14 +87,17 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
         entering && mode === "layered" && snapshots.current.size === 0;
       let preparationFrame = 0;
       const ids: string[] = JSON.parse(identities);
-      const tileOrder = entering
-        ? ids
-        : mode === "layered"
-          ? [...ids].reverse()
-          : [
-              ...ids.filter((id) => id !== selectedId),
-              ...ids.filter((id) => id === selectedId),
-            ];
+      const layered = mode === "layered";
+      const tileOrder =
+        mode === "individual" && (!entering || direction === "backward")
+          ? ids
+              .filter((id) => id !== selectedId)
+              .concat(ids.filter((id) => id === selectedId))
+          : ids;
+      // A backward entrance retraces the departure, including the selected tile.
+      if (layered ? !entering : entering && direction === "backward")
+        tileOrder.reverse();
+      const sign = (direction === "forward") === entering ? 1 : -1;
       // Group-only mode owns the root. Layered mode projects each tile through
       // the same camera without moving the upper rows ahead of their wave.
       const tracks = [
@@ -143,10 +126,6 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
       }[] = [];
       let current = true;
       let completed = false;
-      const preference =
-        typeof window.matchMedia === "function"
-          ? window.matchMedia("(prefers-reduced-motion: reduce)")
-          : null;
       const settle = () => {
         if (!current || completed) return;
         completed = true;
@@ -154,17 +133,9 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
         // Keep fill ownership until the terminal DOM commit. Canceling here
         // exposes the resting tiles while React is still scheduling that commit.
         // The layout-effect cleanup releases the animations after it is safe.
-        const finalState = {
-          target: show,
-          phase: entering ? ("entered" as const) : ("exited" as const),
-        };
-        completion.current = finalState;
-        setState(finalState);
+        finish(show);
       };
-      const onPreferenceChange = () => {
-        if (preference?.matches) settle();
-      };
-      preference?.addEventListener?.("change", onPreferenceChange);
+      const motion = watchMotion(settle);
       const milliseconds = Number.isFinite(duration)
         ? Math.max(0, duration)
         : mode === "layered"
@@ -178,7 +149,8 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
             : 40,
         240 / Math.max(1, tileOrder.length - 1),
       );
-      if (!tracks.length || preference?.matches || milliseconds === 0) settle();
+      if (!tracks.length || props.hidden || motion.skip || milliseconds === 0)
+        settle();
       else {
         const promises: Promise<unknown>[] = [];
         // Starting an animation invalidates style/layout. Read the whole wave
@@ -198,20 +170,10 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
         } of measuredTracks) {
           if (!element || typeof element.animate !== "function") continue;
           const sampled = snapshots.current.get(id);
-          const layered = mode === "layered";
-          const sign =
-            (direction === "forward" ? 1 : -1) *
-            (layered
-              ? entering
-                ? -1
-                : 1
-              : mode !== "individual" || entering
-                ? 1
-                : -1);
           const hidden: Keyframe = {
             opacity: 0,
             transform: layered
-              ? `perspective(${perspective}px) translateX(${-sign * travel}px) rotateY(${-sign * 88}deg)`
+              ? `perspective(${perspective}px) translateX(${sign * travel}px) rotateY(${sign * 88}deg)`
               : `perspective(1200px) rotateY(${sign * 78}deg)`,
           };
           // Keep matching transform lists at both endpoints. Interpolating from
@@ -226,8 +188,8 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
           const transformOrigin =
             from.transformOrigin ??
             (layered
-              ? `${(sign > 0 ? 0 : width) - left}px ${height / 2 - top}px`
-              : direction === "forward"
+              ? `${(sign < 0 ? 0 : width) - left}px ${height / 2 - top}px`
+              : sign > 0
                 ? "left center"
                 : "right center");
           try {
@@ -251,7 +213,7 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
                   ? entering
                     ? "cubic-bezier(0, 0, 0.58, 1)"
                     : "cubic-bezier(0.42, 0, 1, 1)"
-                  : "cubic-bezier(0.15, 0.7, 0.25, 1)",
+                  : turnEasing(entering),
                 fill: "both",
               },
             );
@@ -270,7 +232,9 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
             preparationFrame = window.requestAnimationFrame(() => {
               preparationFrame = window.requestAnimationFrame(() => {
                 if (!current || completed) return;
-                animations.forEach(({ animation }) => animation.play());
+                // A consumer may have cancelled an individual track during preparation.
+                for (const { animation } of animations)
+                  if (animation.playState !== "idle") animation.play();
               });
             });
           }
@@ -280,10 +244,11 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
       return () => {
         current = false;
         window.cancelAnimationFrame(preparationFrame);
-        preference?.removeEventListener?.("change", onPreferenceChange);
+        motion.dispose();
         const next = new Map<string, Keyframe>();
-        animations.forEach(({ id, element, animation }) => {
-          if (!completed) {
+        // Read every live matrix before cancel() invalidates computed styles.
+        if (!completed) {
+          for (const { id, element } of animations) {
             const displayed = window.getComputedStyle(element);
             next.set(id, {
               opacity: displayed.opacity,
@@ -291,13 +256,15 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
               transformOrigin: displayed.transformOrigin,
             });
           }
-          animation.cancel();
-        });
+        }
+        for (const { animation } of animations) animation.cancel();
         snapshots.current = next;
       };
     }, [
       phase,
+      finish,
       show,
+      props.hidden,
       identities,
       selectedId,
       duration,
