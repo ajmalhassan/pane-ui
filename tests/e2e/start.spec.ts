@@ -94,7 +94,7 @@ test("Start has a single launcher and useful direct destinations", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "start", exact: true }),
+    page.getByRole("heading", { name: "Hi", exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(

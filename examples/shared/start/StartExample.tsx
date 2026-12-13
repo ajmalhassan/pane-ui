@@ -243,7 +243,7 @@ export function StartExample({
           data-editing={editing || undefined}
         >
           <header className={s.startIntro}>
-            <h1 className={s.startHeading}>start</h1>
+            <h1 className={s.startHeading}>Hi</h1>
             <Clock />
           </header>
           <TileMotion
