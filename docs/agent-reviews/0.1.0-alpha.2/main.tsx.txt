@@ -1,0 +1,173 @@
+import { useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  BoardButton, Button, Dialog, MessageBanner, PageHeader, Stack, Text, Theme, TileBoard,
+} from "@pane-ui/react";
+import "@pane-ui/react/styles.css";
+import "@pane-ui/react/tiles.css";
+import styles from "./Lockers.module.css";
+
+const lockers = [
+  { id: "A01", size: "City", near: "Ticket hall" },
+  { id: "A02", size: "City", near: "Ticket hall" },
+  { id: "A03", size: "XL", near: "Ticket hall" },
+  { id: "B01", size: "XL", near: "Platform lift" },
+  { id: "B02", size: "City", near: "Platform lift" },
+  { id: "B03", size: "XL", near: "Platform lift" },
+] as const;
+type Locker = typeof lockers[number];
+const fit = { City: "Bikes up to 185 cm long", XL: "Bikes up to 220 cm long" };
+const duration = "Free for 12 hours from your first booking";
+
+function Bike() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 96 60" width="88" height="55" fill="none"
+      stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
+      <circle cx="20" cy="40" r="16" /><circle cx="76" cy="40" r="16" />
+      <path d="M20 40 36 16H64L46 40H20M46 40 32 6M26 6H39M76 40 61 4H74" />
+    </svg>
+  );
+}
+
+function Lockers() {
+  const [booking, setBooking] = useState<Locker | null>(null);
+  const [changing, setChanging] = useState(false);
+  const [selected, setSelected] = useState<Locker>(lockers[0]);
+  const [open, setOpen] = useState(false);
+  const [taken, setTaken] = useState(false);
+  const [expires, setExpires] = useState("");
+  const returnTo = useRef<HTMLButtonElement>(null);
+  const changeButton = useRef<HTMLButtonElement>(null);
+  const buttons = useRef(new Map<string, HTMLButtonElement>());
+  const cancel = useRef<HTMLButtonElement>(null);
+  const choosing = !booking || changing;
+
+  function status(id: string) {
+    if (booking?.id === id) return "Yours";
+    if (id === "A03" || id === "B02" || (id === "A02" && taken)) return "Taken";
+    return "Open";
+  }
+  const available = lockers.filter(({ id }) => status(id) === "Open");
+  const conflict = selected.id === "A02" && taken;
+
+  function confirm() {
+    if (selected.id === "A02") {
+      setTaken(true);
+      returnTo.current = buttons.current.get(available.find(l => l.id !== selected.id)!.id)!;
+      return;
+    }
+    if (!booking) {
+      const end = new Date(Date.now() + 12 * 60 * 60 * 1000);
+      setExpires(end.toLocaleString(undefined, {
+        weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
+      }));
+    }
+    setBooking(selected);
+    setChanging(false);
+    setOpen(false);
+  }
+
+  return (
+    <Theme mode="dark" className={styles.theme}>
+      <main>
+        <Stack inset width="reading">
+          <PageHeader
+            heading="bike lockers"
+            context="Union Station / East entrance"
+            actions={<span className={styles.accent}><Bike /></span>}
+          />
+          {booking && !changing ? (
+            <Stack className={styles.ticket} gap="loose">
+              <Stack gap="tight">
+                <Text as="p" role="status" className={styles.accent}>Booking confirmed</Text>
+                <Text variant="metric">Locker {booking.id}</Text>
+                <Text>{booking.near} · {booking.size}</Text>
+                <Text>{fit[booking.size]}</Text>
+              </Stack>
+              <Stack gap="tight">
+                <Text variant="caption">Reserved until</Text>
+                <Text variant="lead">{expires}</Text>
+              </Stack>
+              <Button ref={changeButton} onClick={() => setChanging(true)}>Change booking</Button>
+            </Stack>
+          ) : (
+            <>
+              {booking && (
+                <div className={styles.row}>
+                  <Text>{booking.id} stays yours until you confirm a change.</Text>
+                  <Button ref={cancel} onClick={() => {
+                    setChanging(false);
+                    requestAnimationFrame(() => changeButton.current?.focus());
+                  }}>Keep {booking.id}</Button>
+                </div>
+              )}
+              <Stack gap="tight">
+                <div className={styles.row}>
+                  <Text variant="lead">{booking ? "Choose a replacement" : "Choose a locker"}</Text>
+                  <Text className={styles.accent}>{available.length} open</Text>
+                </div>
+                <Text as="p" variant="caption">{booking ? 'Reserved until ' + expires : duration}</Text>
+              </Stack>
+              <TileBoard linearize aria-label="Locker availability" role="group" groups={[{
+                rows: ["A01 A02 A03", "B01 B02 B03"],
+                rowsAt: { narrow: ["A01 A02", "A03 B01", "B02 B03"] },
+                items: lockers.map(locker => {
+                  const state = status(locker.id);
+                  return {
+                    id: locker.id,
+                    content: (
+                      <BoardButton
+                        ref={node => { if (node) buttons.current.set(locker.id, node); else buttons.current.delete(locker.id); }}
+                        className={styles.door} data-state-name={state}
+                        label={state + " · " + locker.size}
+                        aria-label={locker.id + ", " + state + " · " + locker.size + ", " + locker.near}
+                        disabled={state !== "Open"}
+                        artwork={<span className={styles.vents} aria-hidden="true" />}
+                        onClick={event => {
+                          returnTo.current = event.currentTarget;
+                          setSelected(locker);
+                          setOpen(true);
+                        }}
+                      >
+                        <Text variant="metric">{locker.id}</Text>
+                      </BoardButton>
+                    ),
+                  };
+                }),
+              }]} />
+              <Text variant="caption">City fits bikes up to 185 cm long. XL fits up to 220 cm.</Text>
+            </>
+          )}
+          <Text variant="caption">Local demo · Reload to reset</Text>
+        </Stack>
+        <Dialog
+          open={open} onOpenChange={setOpen}
+          title={"Locker " + selected.id}
+          finalFocusRef={choosing ? returnTo : changeButton}
+          description={selected.near + " · " + selected.size}
+        >
+          <Stack>
+            {conflict ? (
+              <MessageBanner tone="warning" announcement="assertive" heading="Just taken">
+                Another rider booked {selected.id}. {booking ? booking.id + " is still yours." : "Choose another open locker."}
+              </MessageBanner>
+            ) : (
+              <Stack gap="tight">
+                <Text>{fit[selected.size]}</Text>
+                <Text>{booking ? "Switching releases " + booking.id + ". Your booking still ends " + expires + "." : duration + "."}</Text>
+              </Stack>
+            )}
+            <div className={styles.row}>
+              <Button onClick={() => setOpen(false)}>{conflict ? "Choose another locker" : "Cancel"}</Button>
+              {!conflict && <Button variant="accent" onClick={confirm}>
+                {booking ? "Switch to " : "Reserve "}{selected.id}
+              </Button>}
+            </div>
+          </Stack>
+        </Dialog>
+      </main>
+    </Theme>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(<Lockers />);

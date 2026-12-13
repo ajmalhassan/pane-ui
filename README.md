@@ -4,7 +4,7 @@ A React component library inspired by Windows Phone: light, spacious typography,
 
 **Public alpha.** Install `@pane-ui/react@alpha` from npm. Licensed under MIT; APIs may change before 1.0. See the support documentation for verified coverage and remaining manual checks.
 
-For the new motion, typography, board, editing and spatial navigation APIs, use the [local build](examples/vite/README.md#outside-this-checkout) until the next release. See the [18 examples](examples/README.md) and [build guide for coding agents](skills/pane-ui/SKILL.md).
+Use `@pane-ui/react@0.1.0-alpha.2` for the motion, typography, board, editing and spatial navigation APIs. See the [18 examples](examples/README.md) and [build guide for coding agents](skills/pane-ui/SKILL.md).
 
 ## Run the project site
 
@@ -96,7 +96,7 @@ npm pack ./packages/react
 Install the resulting `.tgz` in a separate React 19 application using its actual filesystem path:
 
 ```sh
-npm install /absolute/path/to/pane-ui-react-0.1.0-alpha.1.tgz
+npm install /absolute/path/to/pane-ui-react-0.1.0-alpha.2.tgz
 ```
 
 Replace the placeholder path and use the filename printed by `npm pack` if the version changes. Packing does not publish anything. No Next.js or Tailwind dependency is required by the library.
@@ -119,8 +119,8 @@ Read the [component API](packages/react/README.md), [design direction](docs/libr
 ## Included
 
 - Scoped light, dark, and system themes with five accents.
-- [PageHeader, Stack and Text](content/docs/typography.mdx) in the local build. Import `@pane-ui/react/styles.css` once. The shared `--wp-font` stack prefers Segoe UI, then Helvetica Neue, Arial and sans-serif.
-- TileBoard, BoardButton, BoardLink, spatial keyboard navigation and controlled tile editing in the local build.
+- [PageHeader, Stack and Text](content/docs/typography.mdx). Import `@pane-ui/react/styles.css` once. The shared `--wp-font` stack prefers Segoe UI, then Helvetica Neue, Arial and sans-serif.
+- TileBoard, BoardButton, BoardLink, spatial keyboard navigation and controlled tile editing.
 - Tile, TileLink, RevealTile, LiveTile, and container-based TileGrid.
 - Native Pressable with contact-point tilt; Button and labeled IconButton with loading states.
 - Composable AppBar, AppBarAction, AppBarLink, and inline AppBarOverflow.

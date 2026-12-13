@@ -2,7 +2,7 @@
 
 An independent React component library inspired by Windows Phone: typography, tiles, and purposeful transitions. Alpha release; APIs may change before 1.0. Requires React 19 and an ESM-capable application toolchain. No Next.js or Tailwind dependency.
 
-The repository build includes `TileHub` for a controlled board and detail screen. Try [Airwaves](https://github.com/ajmalhassan/pane-ui/blob/main/examples/shared/AirwavesExample.tsx) with both public stylesheets. See the [hub guide](https://pane.ajmalhassan.com/docs/tile-hub) for the composition and navigation contract.
+This alpha includes `TileHub` for a controlled board and detail screen. Try [Airwaves](https://github.com/ajmalhassan/pane-ui/blob/main/examples/shared/AirwavesExample.tsx) with both public stylesheets. See the [hub guide](https://pane.ajmalhassan.com/docs/tile-hub) for the composition and navigation contract.
 
 ## Try it
 
@@ -44,7 +44,7 @@ The CSS is explicit and scoped to component classes. It does not reset your appl
 
 ## Components
 
-For a hub, import `@pane-ui/react/tiles.css` after the base stylesheet. Use TileBoard for named areas and TileCollection for flowing records. A ContentTile pairs one BoardLink or BoardButton with a sibling action. Use QuantityStepper for controlled whole-number quantities. See [Counterform](https://github.com/ajmalhassan/pane-ui/tree/main/examples/shared/ShopExample.tsx) for a working shelf, cart and receipt. These APIs require the local package until published.
+For a hub, import `@pane-ui/react/tiles.css` after the base stylesheet. Use TileBoard for named areas and TileCollection for flowing records. A ContentTile pairs one BoardLink or BoardButton with a sibling action. Use QuantityStepper for controlled whole-number quantities. See [Counterform](https://github.com/ajmalhassan/pane-ui/tree/main/examples/shared/ShopExample.tsx) for a working shelf, cart and receipt.
 
 | Component      | Purpose                                            | Main props                                                                                                       |
 | -------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -368,20 +368,20 @@ The repository [support and quality contract](../../docs/library-support.md) rec
 
 MIT © 2026 Ajmal Hassan. See [LICENSE](./LICENSE).
 
-## Screen layout in the local build
+## Screen layout
 
 Import `@pane-ui/react/styles.css` once. Inside `Theme`, start with `<Stack inset width="app" gap="loose">` and a `<PageHeader heading="inbox" />`. Set `level={2}` inside a page that already has an h1. Choose `Text` variants for captions, leads, titles and metrics. Use `<Text as="p">` for paragraphs. For long articles, switch to `width="reading"`.
 
 The heading inherits `--wp-font` and uses `--wp-display-weight` and `--wp-display-spacing`. The `themeDefaults` field in `@pane-ui/react/api.json` lists the base CSS values for tooling. No font files are bundled. See the [screen recipe](https://github.com/ajmalhassan/pane-ui/blob/main/content/docs/typography.mdx).
 
-## Tile boards in the local build
+## Tile boards
 
 Import `@pane-ui/react/styles.css` and `@pane-ui/react/tiles.css` once. Use `TileBoard` for a named grid of independently sized groups, `BoardLink` for destinations and `BoardButton` for actions. Compose `TileMosaic` and `FlipArtwork` inside `TileMotion` for pausable artwork. `useTileNavigation` coordinates TileBoard and Transition while the application owns its URL.
 
 Standalone board controls accept an aspect ratio and leave room for sibling controls. Within a sequence they fill the slot. Badges reserve space above the body. Horizontal Pivot lists reveal the selected tab on mount, selection and resize. See the [festival guide](https://pane.ajmalhassan.com/examples/festival) for these patterns.
 
-For a server-rendered storefront, see [Plum Market](https://github.com/ajmalhassan/pane-ui/tree/main/examples/next). Use ButtonLink and BackLink with a string href, optionally passing a router with `as`. Use List with `density="compact"` for receipts and RadioGroup with `inputRef` for controller focus. These additions require the local build until released.
+For a server-rendered storefront, see [Plum Market](https://github.com/ajmalhassan/pane-ui/tree/main/examples/next). Use ButtonLink and BackLink with a string href, optionally passing a router with `as`. Use List with `density="compact"` for receipts and RadioGroup with `inputRef` for controller focus.
 
-The repository includes eighteen [runnable examples](https://github.com/ajmalhassan/pane-ui/tree/main/examples). Build the local tarball for these APIs until the next alpha is published.
+The repository includes eighteen [runnable examples](https://github.com/ajmalhassan/pane-ui/tree/main/examples).
 
-For related controls use `navigation="spatial"` on a named board. Build an editable layout with `placeTiles`, `applyTileEdit` and `restoreTileLayout`. Read `@pane-ui/react/api.json` for the public exports and their types. The manifest is a separate tooling asset. It adds no JavaScript to application bundles.
+For related controls use `navigation="spatial"` on a named board. Use [EditableTileBoard and useTileLayout](https://pane.ajmalhassan.com/docs/tile-editor) for drag, keyboard editing, resizing, undo and saved layouts. For custom editors use `placeTiles`, `applyTileEdit` and `restoreTileLayout`. Read `@pane-ui/react/api.json` for the public exports and their types. The manifest is a separate tooling asset. It adds no JavaScript to application bundles.

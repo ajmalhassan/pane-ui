@@ -293,7 +293,13 @@ The [layout guide](../content/docs/tiles.mdx#choosing-what-changes) links to the
 
 **Verification.** 625 unit tests, 18 Vite starter checks and 306 production browser checks passed. Two touch cases ran on emulated mobile Chromium and skipped the three desktop projects. All 28 tiles fit at 320px and 1200px with no automated accessibility violations. The production build, clean package consumer, typecheck and library lint passed. Physical touch and screen-reader checks remain open.
 
+### 33 · Test the alpha.2 archive with a new commuter app
+
+The [independent review](agent-reviews/0.1.0-alpha.2/README.md) used a fresh React 19 consumer with the candidate tarball, public guides and API manifest. A commuter can choose a bike locker, recover when it becomes unavailable and replace a confirmed booking. The first build passed. The public board, dialog, theme and feedback components covered the interaction without private imports or selectors.
+
+The keyboard journey passed in Chromium at 1280px and 320px, including doubled text at 320px. Nine automated accessibility scans found no violations. The dialog retraced its sampled entrance on Escape. The offline handoff lacks the hosted example index and source pages. Keep the MDX guides self-contained. See the [release record](agent-reviews/0.1.0-alpha.2.json) for the archive and guide hashes.
+
 ### Remaining release work
 
 - Run the [manual device checks](library-support.md#manual-release-gates--not-yet-completed), including real screen readers, touch, keyboard and high contrast. Listen on mobile hardware and verify audio interruption and return from the background.
-- Prepare the next version, check the tarball and guides and complete its [fresh-agent review](fresh-agent.md). The new APIs require the local build until published.
+- Repeat the [fresh-agent review](fresh-agent.md) for every new candidate, including changes to the public guides.

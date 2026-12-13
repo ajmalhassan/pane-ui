@@ -5,7 +5,7 @@ export function GET() {
   return new Response(
     [
       "# Pane UI",
-      "> React 19 components for live tiles and spatial navigation. These recipes target this source revision. Build the local package before using PageHeader, Stack, Text or the board APIs. Start with the coding agent guide and themeDefaults in the API manifest.",
+      "> React 19 components for live tiles and spatial navigation. These recipes target this source revision. Install @pane-ui/react@alpha for PageHeader, Stack, Text and the board APIs. Start with the coding agent guide and themeDefaults in the API manifest.",
       "## Guides",
       "- [Typography and spacing](" + siteUrl + "/docs/typography)",
       "- [API manifest](" + siteUrl + "/api.json)",

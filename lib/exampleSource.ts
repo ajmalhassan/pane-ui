@@ -42,7 +42,7 @@ export async function exampleMarkdown(example: ExampleId) {
       "```sh\nnpm ci\nnpm run build:library\nnpm --prefix examples/vite ci\nnpm --prefix examples/vite run dev\n```",
       "In Vite open /?example=" +
         example +
-        ". To use another React project, run `npm pack ./packages/react` from the repo and install the resulting tarball there. Keep the files below together.",
+        ". To use another React project, run `npm install @pane-ui/react@alpha` there. Keep the files below together.",
       example === "start"
         ? "Serve the files from public/images/start under /images/start or substitute your own. See public/images/start/README.md for image credits and exclusions. Pass a site URL for external destinations and pass an optional examples URL for a separate gallery. The host owns browser history."
         : "",

@@ -66,7 +66,7 @@ Use `onExited` to open the next surface, rather than a timer. Focus and applicat
 
 ## From board to detail and back
 
-The repository build includes `useTileNavigation` for coordinating a [TileBoard](/docs/tiles#build-a-start-screen) and a Transition. Call `navigate` on each history change, even during an exit. Back can turn the board around before the app opens. Forward can restore the same app before it leaves. Import the base stylesheet and `@pane-ui/react/tiles.css`.
+Use `useTileNavigation` to coordinate a [TileBoard](/docs/tiles#build-a-start-screen) and a Transition. Call `navigate` on each history change, even during an exit. Back can turn the board around before the app opens. Forward can restore the same app before it leaves. Import the base stylesheet and `@pane-ui/react/tiles.css`.
 
 ```tsx
 "use client";

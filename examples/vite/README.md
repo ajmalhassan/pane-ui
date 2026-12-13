@@ -40,6 +40,6 @@ npm --prefix examples/vite run preview
 
 ## Outside this checkout
 
-Run `npm pack ./packages/react` from the root, then install the resulting tarball in your React 19 project. Use the local package for the board APIs until the next alpha. Copy the [shared example files](../README.md) and import both public stylesheets as in [main.tsx](src/main.tsx).
+Run `npm install @pane-ui/react@alpha` in your React 19 project. Copy the [shared example files](../README.md) and import both public stylesheets as in [main.tsx](src/main.tsx).
 
 For Start, the repository uses a relative symlink from `examples/vite/public/images/start` to `public/images/start`. If your checkout does not support symlinks, serve the [artwork directory](../../public/images/start/README.md) at `/images/start`. Replace third-party media before redistributing the demo. No artwork ships in the React package.
