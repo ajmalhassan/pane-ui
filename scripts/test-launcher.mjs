@@ -36,6 +36,58 @@ const screen = () => {
     return "";
   return shell("cat", "/data/local/tmp/pane.xml");
 };
+// A native exit transform can leave accessible rows transparent. Sample the
+// same visible rectangles before launch and after Back, including the header.
+function captureRows() {
+  const before = screen();
+  const rows = [];
+  for (const node of before.split("<node ")) {
+    const label = node.match(
+      /content-desc="((?:Open |Jump to a letter from |Back to tiles)[^"]*)"/,
+    )?.[1];
+    if (!label) continue;
+    const [x, y, right, bottom] = node
+      .split('bounds="')[1]
+      .split('"')[0]
+      .match(/\d+/g)
+      .map(Number);
+    if (bottom - y > 24) rows.push({ label, x, y, right, bottom });
+  }
+  assert(rows.some((row) => row.label === "Back to tiles"));
+  assert(rows.filter((row) => row.label.startsWith("Open ")).length >= 2);
+  function sample() {
+    // Android emulator screencap without -p emits a header then RGBA pixels.
+    const raw = execFileSync("adb", ["-s", serial, "exec-out", "screencap"], {
+      maxBuffer: 64 * 1024 * 1024,
+      timeout: 30000,
+    });
+    const width = raw.readUInt32LE(0);
+    const height = raw.readUInt32LE(4);
+    const offset = raw.length - width * height * 4;
+    assert([12, 16].includes(offset), "Expected a 32-bit emulator screenshot");
+    return rows.map(({ x, y, right, bottom }) => {
+      let ink = 0;
+      for (let j = y; j < bottom; j += 2) {
+        for (let i = x; i < right; i += 2) {
+          const pixel = offset + 4 * (j * width + i);
+          if (Math.max(raw[pixel], raw[pixel + 1], raw[pixel + 2]) > 80) ink++;
+        }
+      }
+      return ink;
+    });
+  }
+  const baseline = sample();
+  return () => {
+    const after = sample();
+    for (const [index, row] of rows.entries()) {
+      assert(
+        baseline[index] > 0 && after[index] >= baseline[index] / 2,
+        row.label + " did not repaint in place after Back",
+      );
+    }
+  };
+}
+
 async function tap(title) {
   for (let i = 0; i < 4; i++) {
     const xml = screen();
@@ -145,6 +197,7 @@ await tap("Jump to S");
 await tap("App actions Settings");
 assert(screen().includes("Find on Start"));
 await tap("Cancel");
+const checkRows = captureRows();
 await tap("Open Settings");
 await wait(1600);
 assert.match(
@@ -153,6 +206,7 @@ assert.match(
 );
 shell("input", "keyevent", "BACK");
 await wait(1200);
+checkRows();
 assert(screen().includes("Open Settings"));
 assert.match(screen(), /App actions Settings/);
 shell(
@@ -171,7 +225,7 @@ assert.match(screen(), /Open Clock/);
 assert.equal(home(), oldHome);
 writeFileSync(
   out + "/integration.txt",
-  "PASS: native bundle, Clock round trip, Home intent, discovery, pin persistence, launch Settings, return, unchanged Home\n" +
+  "PASS: native bundle, Clock round trip, Home intent, discovery, pin persistence, launch Settings, visible rows after Back, unchanged Home\n" +
     oldHome,
 );
 console.log("Android Home integration passed");

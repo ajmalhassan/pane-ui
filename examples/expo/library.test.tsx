@@ -2572,9 +2572,10 @@ test("a device shortcut uses its own ID and returns to All apps", async () => {
   expect(await screen.findByLabelText("Search apps")).toBeTruthy();
 });
 
-test.each(["start", "apps"])(
+test.each(["start", "apps", "apps then Home"])(
   "Android prepares %s under Recents before the external launch resolves",
-  async (pane) => {
+  async (path) => {
+    const pane = path === "start" ? "start" : "apps";
     const app = {
       id: "0:dev.example/.Entry",
       label: "Example",
@@ -2604,7 +2605,12 @@ test.each(["start", "apps"])(
     );
     const press = async (name: string) =>
       fireEvent.press(await screen.findByRole("button", { name }));
-    if (pane === "apps") await press("All apps");
+    if (pane === "apps") {
+      await press("All apps");
+      await fireEvent.changeText(screen.getByLabelText("Search apps"), "exam");
+    }
+    const header = screen.queryByLabelText("Search apps");
+    const letter = screen.queryByLabelText("Jump to a letter from E");
     const original = await screen.findByRole("button", {
       name: "Open Example",
     });
@@ -2615,23 +2621,40 @@ test.each(["start", "apps"])(
       for (const [event, listener] of listeners.mock.calls)
         if (event === "change") listener("background");
     });
-    // The hidden Start wave must be detached before Recents can reveal it.
-    // Keep list rows (and their scroll position) when launching from All Apps.
+    // Views that completed a native departure can remain transparent in
+    // Fabric. Discard those views once, while the external app covers Pane.
     const restored = screen.getByRole("button", { name: "Open Example" });
-    expect(restored === original).toBe(pane === "apps");
+    expect(restored === original).toBe(false);
+    if (pane === "apps") {
+      expect(screen.getByLabelText("Search apps") === header).toBe(false);
+      expect(screen.getByLabelText("Jump to a letter from E") === letter).toBe(
+        false,
+      );
+      expect(screen.getByDisplayValue("exam")).toBeTruthy();
+    }
     await fireEvent.press(restored);
     expect(launch).toHaveBeenCalledTimes(1);
-    if (pane === "apps") await act(() => receive.home());
+    if (path === "apps then Home") await act(() => receive.home());
+    await act(() => {
+      for (const [event, listener] of listeners.mock.calls)
+        if (event === "change") listener("active");
+    });
     await act(async () => {
       finish();
       await resume;
     });
-    if (pane === "start")
+    if (path !== "apps then Home") {
       expect(
         screen.getByRole("button", { name: "Open Example" }) === restored,
       ).toBe(true);
-    await press("All apps");
-    expect(await screen.findByLabelText("Search apps")).toBeTruthy();
+    }
+    if (path === "apps") {
+      expect(screen.getByDisplayValue("exam")).toBeTruthy();
+    } else {
+      await press("All apps");
+      expect(await screen.findByLabelText("Search apps")).toBeTruthy();
+      expect(screen.queryByDisplayValue("exam")).toBeNull();
+    }
   },
 );
 

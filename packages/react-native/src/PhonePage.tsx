@@ -236,6 +236,12 @@ export function PhonePage({
   // playback, keep the attached graph and run it back from the displayed frame.
   useLayoutEffect(() => {
     if (show === run.show) return;
+    // An instant handoff (e.g. behind Android Recents) must never attach
+    // a new set of native tracks at the outgoing clock's hidden endpoint.
+    if (!(speed > 0 && Number.isFinite(speed))) {
+      setRun({ show, plan: null });
+      return;
+    }
     if (run.plan) {
       setRun({ show, plan: run.plan });
       return;
@@ -287,6 +293,7 @@ export function PhonePage({
     parts,
     run,
     show,
+    speed,
     viewport,
     direction,
     preset,

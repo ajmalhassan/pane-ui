@@ -149,14 +149,16 @@ export function LauncherSurface<T extends LauncherApp>(
   const board = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   const [boardVisit, setBoardVisit] = useState(0);
+  const [listVisit, setListVisit] = useState(0);
   useLayoutEffect(() => {
     if (!pending || prepared) return;
     const subscription = AppState.addEventListener("change", (state) => {
       if (state !== "background" || !prepareReturn()) return;
-      // Android can retain the native driver's final zero-opacity tile poses
-      // across pause. Replace only the covered board, keeping both scrollers
-      // and the app list mounted. Foreground return needs no new layout.
+      // Fabric can keep the native driver's last transparent pose after
+      // detaching an exit animation. Replace only the animated children
+      // of the covered pane. Both scrollers and the row keys stay stable.
       if (start) setBoardVisit((visit) => visit + 1);
+      else setListVisit((visit) => visit + 1);
     });
     return () => subscription.remove();
   }, [pending, prepared, prepareReturn, start]);
@@ -208,6 +210,7 @@ export function LauncherSurface<T extends LauncherApp>(
       if (!app)
         return (
           <PhonePart
+            key={listVisit}
             part="heading"
             style={{ height: length, justifyContent: "center" }}
           >
@@ -231,6 +234,7 @@ export function LauncherSurface<T extends LauncherApp>(
       const pinned = pinnedIds.has(app.id);
       return (
         <PhonePart
+          key={listVisit}
           itemId={app.id}
           style={[styles.row, { height: length, marginVertical: 0 }]}
         >
@@ -296,6 +300,7 @@ export function LauncherSurface<T extends LauncherApp>(
       );
     },
     [
+      listVisit,
       pinnedIds,
       quickPin,
       renderStroke,
@@ -584,6 +589,7 @@ export function LauncherSurface<T extends LauncherApp>(
       style={{ flex: 1 }}
     >
       <PhonePart
+        key={listVisit}
         part="heading"
         style={[
           styles.row,
