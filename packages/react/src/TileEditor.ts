@@ -123,29 +123,43 @@ export function applyTileEdit(
 
 /** Place tiles in reading order and return the whitespace-delimited rows TileBoard accepts. */
 export function placeTiles(layout: TileLayout, columns: number): string[] {
+  return pack(layout, columns).rows.map((cells) => cells.join(" "));
+}
+
+/** Probe each insertion point while packing the other tiles once. */
+export function tileInsertionCells(
+  layout: TileLayout,
+  id: string,
+  columns: number,
+) {
+  const item = layout.find((t) => t.id === id);
+  if (!item) return [];
+  return pack(
+    layout.filter((t) => t !== item),
+    columns,
+    item.span,
+  ).slots;
+}
+
+function pack(layout: TileLayout, columns: number, probe?: TileSpan) {
   if (!positiveInteger(columns)) {
     throw new RangeError("Tile columns must be a positive integer.");
   }
 
+  if (probe && (!validSpan(probe) || probe.columns > columns))
+    throw new RangeError("Tile span does not fit the board");
+  const slots: { row: number; column: number }[] = [];
   const rows: string[][] = [];
   const seen = new Set<string>();
   let row = 0;
   let column = 0;
-  for (const { id, span } of layout) {
-    if (!validId(id) || seen.has(id)) {
-      throw new Error("Expected a unique tile ID without spaces: " + id);
-    }
-    if (!validSpan(span) || span.columns > columns) {
-      throw new RangeError("Tile span does not fit the board: " + id);
-    }
-    seen.add(id);
-
+  function next(span: TileSpan, row: number, column: number) {
     function fits() {
       if (column + span.columns > columns) return false;
       for (let y = row; y < row + span.rows; y++) {
         for (let x = column; x < column + span.columns; x++) {
           const cell = rows[y]?.[x];
-          if (cell !== undefined && cell !== ".") return false;
+          if (cell && cell !== ".") return false;
         }
       }
       return true;
@@ -158,10 +172,24 @@ export function placeTiles(layout: TileLayout, columns: number): string[] {
         row++;
       }
     }
+    return { row, column };
+  }
+  for (const { id, span } of layout) {
+    if (!validId(id) || seen.has(id)) {
+      throw new Error("Expected a unique tile ID without spaces: " + id);
+    }
+    if (!validSpan(span) || span.columns > columns) {
+      throw new RangeError("Tile span does not fit the board: " + id);
+    }
+    seen.add(id);
+
+    if (probe) slots.push(next(probe, row, column));
+    ({ row, column } = next(span, row, column));
     for (let y = row; y < row + span.rows; y++) {
       const cells = (rows[y] ??= Array<string>(columns).fill("."));
       cells.fill(id, column, column + span.columns);
     }
   }
-  return rows.map((cells) => cells.join(" "));
+  if (probe) slots.push(next(probe, row, column));
+  return { rows, slots };
 }

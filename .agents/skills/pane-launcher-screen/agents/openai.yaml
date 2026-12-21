@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pane launcher screens"
+  short_description: "Build Start, All Apps and launcher app flows"
+  default_prompt: "Use $pane-launcher-screen to implement a launcher flow with consistent navigation on web and mobile."

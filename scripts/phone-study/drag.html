@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rearranging Start · Pane UI</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f7f7f7;
+      --blue: #80caff;
+      background: #0b0d10;
+      color: var(--ink);
+      font:
+        16px/1.4 "Segoe UI",
+        system-ui,
+        sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      padding: 24px clamp(16px, 4vw, 70px);
+      max-width: 1700px;
+    }
+    a {
+      color: var(--blue);
+      text-underline-offset: 0.24em;
+    }
+    header,
+    .controls,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    b {
+      color: var(--blue);
+      font-size: 12px;
+      letter-spacing: 0.15em;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(36px, 4vw, 64px);
+      font-weight: 250;
+      letter-spacing: -0.045em;
+    }
+    h2 {
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 5px;
+    }
+    p {
+      font-size: 14px;
+      color: #bdc6d0;
+      margin-top: 8px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(310px, 1.7fr) repeat(3, minmax(155px, 1fr));
+      gap: 2vw;
+    }
+    .screen {
+      height: clamp(310px, 50vh, 640px);
+      background: #040506;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    iframe,
+    video,
+    #source {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      min-width: 0;
+      object-fit: contain;
+    }
+    video {
+      max-height: clamp(310px, 50vh, 640px);
+    }
+    button {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid #627181;
+      font: inherit;
+      padding: 7px 14px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    button:hover {
+      border-color: white;
+    }
+    button[aria-pressed="true"],
+    #play {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #031221;
+    }
+    :focus-visible {
+      outline: 3px solid #ffbf64;
+      outline-offset: 3px;
+    }
+    .controls {
+      margin: 22px 0 12px;
+    }
+    .controls input {
+      flex: 1;
+      min-width: 120px;
+      height: 40px;
+      accent-color: var(--blue);
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+      min-width: 5em;
+    }
+    nav button {
+      padding: 5px 10px;
+      border: 0;
+      color: var(--blue);
+    }
+    article {
+      min-width: 0;
+    }
+    footer {
+      margin: 18px 0;
+      max-width: 90ch;
+    }
+    #phase {
+      font-size: 20px;
+      font-weight: 400;
+    }
+    @media (max-width: 950px) {
+      main {
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .screen,
+      video {
+        height: 40vh;
+        min-height: 230px;
+      }
+      .controls {
+        position: sticky;
+        bottom: 0;
+        background: #0b0d10;
+        padding-block: 8px;
+      }
+    }
+    @media (max-width: 550px) {
+      main {
+        display: flex;
+        overflow: auto;
+        scroll-snap-type: x mandatory;
+      }
+      article {
+        flex: none;
+        width: 75vw;
+        scroll-snap-align: start;
+      }
+      .screen,
+      video {
+        height: 44vh;
+      }
+      button {
+        padding: 6px 10px;
+        font-size: 14px;
+      }
+      .controls input {
+        order: 4;
+        flex-basis: 100%;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <b>PANE UI &nbsp; / &nbsp; MOTION STUDY 13</b>
+      <h1>rearranging start</h1>
+    </div>
+    <a href="http://127.0.0.1:3105/phone/launcher">Try the launcher ↗</a>
+  </header>
+  <main>
+    <article>
+      <h2>Lumia 1020</h2>
+      <div class="screen"><div id="source"></div></div>
+      <p>
+        <a
+          href="https://www.youtube.com/watch?v=ln0Yw1wUCu8&t=8s"
+          target="_blank"
+          rel="noopener"
+          >Tech Pub · original 0:08–0:15 ↗</a
+        >
+      </p>
+      <p id="status" role="status">Loading the original from YouTube…</p>
+    </article>
+    <article>
+      <h2>MetroWeb</h2>
+      <div class="screen">
+        <video
+          muted
+          playsinline
+          preload="auto"
+          src="metro.mp4"
+          aria-label="MetroWeb captured on Chromium"
+        ></video>
+      </div>
+      <p>
+        Outlook stays put. This build scrolls or pages on a drag.
+        <a
+          href="https://github.com/ImperialBebek/metroweb/blob/8bb64d52c5d614a11ab25d5071c25181a7345d96/apps/web/src/start/StartScreen.tsx#L177-L267"
+          >Source ↗</a
+        >
+      </p>
+    </article>
+    <article>
+      <h2>Pane · React</h2>
+      <div class="screen">
+        <video
+          muted
+          playsinline
+          preload="auto"
+          src="react.mp4"
+          aria-label="React Start in Chromium"
+        ></video>
+      </div>
+      <p>Camera moves past Calendar and Photos. Watch Music make space.</p>
+    </article>
+    <article>
+      <h2>Pane · Android</h2>
+      <div class="screen">
+        <video
+          muted
+          playsinline
+          preload="auto"
+          src="android.mp4"
+          aria-label="React Native on Android 15"
+        ></video>
+      </div>
+      <p>
+        React Native SDK · Android 15 emulator. Same sample layout on a taller
+        screen.
+      </p>
+    </article>
+  </main>
+  <div class="controls">
+    <button id="play">Play</button><button id="reset">Replay</button>
+    <input
+      id="time"
+      type="range"
+      aria-label="Elapsed seconds"
+      min="0"
+      max="7"
+      step=".01"
+      value="0"
+    />
+    <output>0.00 s</output>
+    <button data-rate=".25">¼×</button
+    ><button data-rate=".5" aria-pressed="true">½×</button
+    ><button data-rate="1">1×</button>
+  </div>
+  <nav aria-label="Jump to gesture">
+    <button data-at="1.45">Pickup</button><button data-at="2.75">Drag</button
+    ><button data-at="3.75">Edge scroll</button
+    ><button data-at="5.23">Move left</button><button data-at="6.2">Drop</button
+    ><button id="prev">−40 ms</button><button id="next">+40 ms</button>
+  </nav>
+  <footer>
+    <div id="phase"></div>
+    <p>
+      Aligned by gesture, with each recording at its original relative speed.
+      The source is a camera view. Touch timing, scroll distance and board
+      contents differ. The pointer ring marks the browser input. The Lumia
+      leaves space in its grid. Pane packs the next tiles in reading order.
+    </p>
+    <p>
+      Use the shared controls. YouTube seeking and buffering can shift the
+      source by a few frames. The other three clips work offline.
+      <a href="https://www.youtube.com/watch?v=Zd-9DdOfCc8&t=78s"
+        >Another Windows Phone example ↗</a
+      >
+    </p>
+  </footer>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      clips = [...document.querySelectorAll("video")],
+      slider = $("#time"),
+      statusLine = $("#status");
+    let player,
+      ready = false,
+      playing = false,
+      rate = 0.5,
+      t = 0,
+      last = 0,
+      frame = 0,
+      waiting = false;
+    function offline() {
+      waiting = ready = false;
+      statusLine.textContent =
+        "Original unavailable here. Open Tech Pub above. The local clips still play together.";
+    }
+    function display() {
+      slider.value = t;
+      $("output").textContent = t.toFixed(2) + " s";
+      $("#play").textContent = playing ? "Pause" : "Play";
+      $("#phase").textContent =
+        t < 1.3
+          ? "Hold the second tile on the right."
+          : t < 2.4
+            ? "Pickup · the surrounding tiles shrink and dim."
+            : t < 3.15
+              ? "Drag · the selected tile follows the finger."
+              : t < 4.7
+                ? "Edge scroll · the board moves under the finger."
+                : t < 5.8
+                  ? "Reflow · watch the lower-left slot."
+                  : "Drop · the tile settles and its controls return.";
+    }
+    function sync(force = false) {
+      for (const clip of clips) {
+        const at = Math.min(t, clip.duration || 7);
+        if (force || Math.abs(at - clip.currentTime) > 0.15)
+          clip.currentTime = at;
+      }
+    }
+    function pause() {
+      playing = waiting = false;
+      cancelAnimationFrame(frame);
+      clips.forEach((c) => c.pause());
+      if (ready) player.pauseVideo();
+      display();
+    }
+    function jump(n) {
+      t = Math.min(7, Math.max(n, 0));
+      sync(true);
+      if (ready) player.seekTo(8 + t, true);
+      last = performance.now();
+      display();
+    }
+    function step(now) {
+      if (!playing) return;
+      if (waiting && now - last < 3500) {
+        frame = requestAnimationFrame(step);
+        return;
+      }
+      if (waiting) {
+        waiting = false;
+        last = now;
+        runClips();
+      }
+      t = Math.min(7, t + (Math.max(0, now - last) * rate) / 1000);
+      last = now;
+      sync();
+      display();
+      if (t >= 6.99) {
+        pause();
+        return;
+      }
+      frame = requestAnimationFrame(step);
+    }
+    function runClips() {
+      for (const v of clips) {
+        v.playbackRate = rate;
+        v.play().catch(() => {});
+      }
+    }
+    function play() {
+      if (playing) return;
+      if (t >= 6.99) jump(0);
+      playing = true;
+      last = performance.now();
+      sync(true);
+      if (ready) {
+        waiting = true;
+        player.mute();
+        player.seekTo(8 + t, true);
+        player.setPlaybackRate(rate);
+        player.playVideo();
+      } else runClips();
+      display();
+      frame = requestAnimationFrame(step);
+    }
+    $("#play").onclick = () => (playing ? pause() : play());
+    $("#reset").onclick = () => {
+      pause();
+      jump(0);
+      play();
+    };
+    slider.oninput = () => {
+      const value = +slider.value;
+      pause();
+      jump(value);
+    };
+    function seek(n) {
+      pause();
+      jump(n);
+    }
+    $("#prev").onclick = () => seek(t - 0.04);
+    $("#next").onclick = () => seek(t + 0.04);
+    for (const btn of document.querySelectorAll("[data-at]"))
+      btn.onclick = () => seek(+btn.dataset.at);
+    for (const btn of document.querySelectorAll("[data-rate]"))
+      btn.onclick = () => {
+        rate = +btn.dataset.rate;
+        for (const other of document.querySelectorAll("[data-rate]"))
+          other.setAttribute("aria-pressed", String(btn === other));
+        if (ready) player.setPlaybackRate(rate);
+        clips.forEach((c) => (c.playbackRate = rate));
+      };
+    window.onYouTubeIframeAPIReady = () => {
+      player = new YT.Player("source", {
+        videoId: "ln0Yw1wUCu8",
+        playerVars: { start: 8, playsinline: 1, rel: 0 },
+        events: {
+          onReady: () => {
+            ready = true;
+            player.mute();
+            statusLine.textContent = "Follow the orange AT&T Radio tile.";
+            if (playing) {
+              player.seekTo(8 + t, true);
+              player.playVideo();
+            }
+          },
+          onStateChange: (e) => {
+            if (e.data === 1 && playing && waiting) {
+              last = performance.now();
+              waiting = false;
+              runClips();
+            }
+          },
+          onError: offline,
+        },
+      });
+    };
+    setTimeout(() => {
+      if (!ready) offline();
+    }, 10000);
+    display();
+  </script>
+  <script
+    src="https://www.youtube.com/iframe_api"
+    async
+    onerror="offline()"
+  ></script>
+</html>

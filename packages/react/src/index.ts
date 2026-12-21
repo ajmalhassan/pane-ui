@@ -189,3 +189,6 @@ export {
   type EditableTileBoardProps,
 } from "./EditableTileBoard.js";
 export { useTileLayout, type TileLayoutOptions } from "./useTileLayout.js";
+export { StartPager, type StartPagerProps } from "./StartPager.js";
+export type { StartPage } from "./startMotion.js";
+export { startWave } from "./startWaveWeb.js";

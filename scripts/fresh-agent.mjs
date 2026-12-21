@@ -50,14 +50,29 @@ const docs = readdirSync(join(root, "content/docs"))
   .map((name) => [`docs/${name}`, read(`content/docs/${name}`)]);
 docs.push(["agent.md", read("skills/pane-ui/SKILL.md")]);
 const candidate = candidateIdentity(pack, docs);
-const record = `docs/agent-reviews/${pack.version}.json`;
+const records = ".superpowers/agent-reviews";
+const record = `${records}/${pack.version}.json`;
 
 if (mode === "check") {
+  const serialized =
+    process.env.PANE_RELEASE_REVIEW ||
+    (existsSync(join(root, record)) && read(record));
   assert(
-    existsSync(join(root, record)),
-    `Missing ${record}. Run npm run release:prepare-agent and follow docs/fresh-agent.md.`,
+    serialized,
+    "Missing release review. Run npm run release:prepare-agent and follow docs/fresh-agent.md.",
   );
-  checkReview(candidate, JSON.parse(read(record)));
+  let review;
+  try {
+    review = JSON.parse(serialized);
+  } catch {
+    throw new Error("Invalid release review JSON.");
+  }
+  try {
+    checkReview(candidate, review);
+  } catch (error) {
+    // Avoid printing the submitted record in CI assertion diagnostics.
+    throw new Error(error.message);
+  }
   console.log(
     `Fresh-agent review matches ${pack.name}@${pack.version} and public docs.`,
   );
@@ -124,6 +139,7 @@ if (mode === "check") {
   );
   assert.equal(api.version, pack.version);
   npm(app, "run", "build");
+  mkdirSync(join(root, records), { recursive: true });
   const draft = join(trial, "review.json");
   writeJson(draft, reviewTemplate(candidate));
   console.log(`Blank project built. Give the fresh agent only ${app}

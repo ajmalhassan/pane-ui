@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Pane UI",
+    "slug": "pane-ui",
+    "version": "0.1.0",
+    "platforms": ["ios", "android"],
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#101114",
+    "plugins": [
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ]
+    ]
+  }
+}

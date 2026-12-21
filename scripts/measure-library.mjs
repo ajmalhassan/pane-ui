@@ -16,6 +16,13 @@ const scenarios = {
   motion: ["Transition", "Stagger", "TileSequence"],
   views: ["ViewTransition", "Reflow"],
   hub: ["TileHub"],
+  "phone-motion": ["PhonePage", "PhonePart", "PageStack"],
+  "phone-kit": null,
+  icons: null,
+  live: null,
+  launcher: null,
+  "start-wave": ["TileSequence", "startWave"],
+  "start-pager": ["StartPager"],
   board: [
     "TileBoard",
     "BoardButton",
@@ -35,9 +42,15 @@ const scenarios = {
 const rows = [];
 for (const [name, exports] of Object.entries(scenarios)) {
   // Re-exporting retains the selected public API without bringing in an app or React.
+  const entry =
+    name === "live" || name === "icons" || name === "launcher"
+      ? "@pane-ui/react/" + name
+      : name.startsWith("phone-")
+        ? "@pane-ui/react/phone"
+        : "@pane-ui/react";
   const contents = exports
-    ? `export { ${exports.join(", ")} } from "@pane-ui/react";`
-    : 'export * from "@pane-ui/react";';
+    ? `export { ${exports.join(", ")} } from "${entry}";`
+    : `export * from "${entry}";`;
   const result = await build({
     stdin: { contents, resolveDir: root, sourcefile: `${name}.js` },
     bundle: true,
@@ -65,7 +78,13 @@ for (const [name, exports] of Object.entries(scenarios)) {
     ),
   });
 }
-for (const name of ["styles", "motion-css", "tiles-css"]) {
+for (const name of [
+  "styles",
+  "motion-css",
+  "tiles-css",
+  "phone-css",
+  "launcher-css",
+]) {
   const file = name === "styles" ? "styles.css" : name.replace("-css", ".css");
   const result = await build({
     entryPoints: [path.join(root, "packages/react/dist", file)],
@@ -94,6 +113,9 @@ for (const row of rows.filter((row) =>
     "fields",
     "motion",
     "views",
+    "start-pager",
+    "start-wave",
+    "phone-motion",
     "board",
     "hub",
     "editor",

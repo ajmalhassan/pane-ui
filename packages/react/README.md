@@ -4,6 +4,16 @@ An independent React component library inspired by Windows Phone: typography, ti
 
 This alpha includes `TileHub` for a controlled board and detail screen. Try [Airwaves](https://github.com/ajmalhassan/pane-ui/blob/main/examples/shared/AirwavesExample.tsx) with both public stylesheets. See the [hub guide](https://pane.ajmalhassan.com/docs/tile-hub) for the composition and navigation contract.
 
+## Phone SDK in the local build
+
+Use the optional `@pane-ui/react/phone` entry and load `@pane-ui/react/phone.css` after the base and tile styles. The published alpha predates this entry point. Run the local site and open `/phone/sdk` for a working launcher and `/docs/phone` for the complete recipe.
+
+`PhoneFrame` coordinates Start, active pages and Back. `PhoneStart` holds the chosen tile until the end of the wave. Mark titles, headings and rows with `PhonePart` for a measured entrance. Use `PageStack` for embedded navigation, `PhonePanorama` or `PhonePivot` for swipeable sections and `ListDetail` or `Gallery` for deeper views. The phone entry also includes the 20 accents, settings controls and pickers. All motion is scoped to the components that own it.
+
+For an editable Start screen, import `LauncherSurface` from `@pane-ui/react/launcher` and load `@pane-ui/react/launcher.css` after the phone styles. Supply a catalog, pins, the active pane and a renderer for the artwork. Pass the frame’s presence object through unchanged. Use `@pane-ui/react/live` for `LiveFace` transitions and `@pane-ui/react/icons` for the optional set of 74 Phosphor paths, command names and the `Glyph` component. The package includes the Phosphor MIT notice. These features are available in local builds.
+
+Hold a tile for 550 ms, drag across rows or pause at the edge to scroll. Release commits one layout update. Back or gesture cancellation discards the preview. Select **Edit tiles** for button-based movement. Set `options` from `readStartOptions()` and pass `onOptionsChange` for folders, label edits, hidden apps, layout lock, wallpaper and four or six columns. Store the pair of pins and options in the host. `restoreStartSnapshot(value, apps, complete)` validates both. Keep `complete` false while any installed profile is unavailable. See the [motion guide](../../docs/windows-phone-motion.md#rearranging-start) for drag and cancellation checks.
+
 ## Try it
 
 Install the alpha in your React 19 project:

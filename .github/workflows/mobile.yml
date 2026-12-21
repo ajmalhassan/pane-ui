@@ -1,0 +1,49 @@
+name: Mobile library
+on:
+  push:
+    paths: &mobile
+      - "packages/react-native/**"
+      - "packages/react/src/styles.css"
+      - "packages/react/src/TileEditor.ts"
+      - "packages/react/src/phoneFlip.ts"
+      - "packages/react/src/startMotion.ts"
+      - "packages/react/src/startWave.ts"
+      - "packages/react/src/phoneMotion.ts"
+      - "packages/react/src/detailMotion.ts"
+      - "packages/react/src/listDetailTracks.ts"
+      - "packages/react/src/galleryTracks.ts"
+      - "packages/react/src/launcherModel.ts"
+      - "packages/react/src/liveTracks.ts"
+      - "packages/react/src/useLauncher.ts"
+      - "examples/shared/launcher/**"
+      - "packages/react/src/glyphPaths.ts"
+      - "packages/react/src/iconNames.ts"
+      - "packages/react/src/phoneNavigation.ts"
+      - "packages/react/src/phoneKit.ts"
+      - "public/images/start/**"
+      - "examples/expo/**"
+      - "scripts/verify-mobile.mjs"
+      - "package.json"
+      - ".github/workflows/mobile.yml"
+  pull_request:
+    paths: *mobile
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            packages/react-native/package-lock.json
+            examples/expo/package-lock.json
+      - run: npm ci --prefix packages/react-native
+      - run: npm run build:mobile
+      - run: npm ci --prefix examples/expo
+      - run: npm run test:mobile

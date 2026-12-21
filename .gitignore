@@ -54,3 +54,13 @@ next-env.d.ts
 /public/_pagefind/
 /examples/vite/dist/
 .env*
+
+# Mobile library and Expo showcase
+/packages/react-native/dist/
+/packages/react-native/src/*.generated.ts
+/examples/expo/.expo/
+/examples/expo/dist/
+/examples/expo/android/
+/examples/expo/ios/
+/examples/expo/start-assets/
+/examples/expo/modules/*/android/build/

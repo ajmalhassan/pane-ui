@@ -88,6 +88,7 @@ export function startFace(tile: StartTile, span: TileSpan): EditableTileFace {
             front={<span className={s.football} />}
             back={<span className={s.weddingTile} />}
             delay={2}
+            motion="phone"
             duration={17}
           />
         ),

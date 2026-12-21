@@ -1,0 +1,235 @@
+---
+title: "Phone SDK"
+description: "Coordinate Start, app headings, retained pages and Back in a Windows Phone inspired interface."
+---
+
+# Phone SDK
+
+[Open the phone playground](/phone/sdk), choose **0.25×** and tap Messaging. Watch the last tile clear, then follow the small app name, the large section heading and the threads. Leave a draft and open a thread. Back restores your draft and your place in the list.
+
+The phone entry point is in the local development build. Use a package packed from this checkout. The published alpha predates these exports. A host can still use the regular [tile board](/docs/tiles) and [transitions](/docs/transition) independently.
+
+## A working launch
+
+Give the frame a height. Each tile needs a stable ID. Pass the same ID when navigating so the chosen tile turns last. Spread the complete presence object onto the board, including the callbacks that connect its exit and return to the stack.
+
+```tsx
+"use client";
+
+import "@pane-ui/react/styles.css";
+import "@pane-ui/react/tiles.css";
+import "@pane-ui/react/phone.css";
+import {
+  Button,
+  PhoneFrame,
+  PhonePart,
+  PhoneStart,
+} from "@pane-ui/react/phone";
+
+export function Launcher({ speed = 1 }: { speed?: number }) {
+  return (
+    <div style={{ height: 600, maxWidth: 360 }}>
+      <PhoneFrame
+        initialRoute="start"
+        accent="cobalt"
+        speed={speed}
+        renderStart={(nav, presence) => (
+          <PhoneStart
+            {...presence}
+            items={["mail", "calendar"].map((id) => ({
+              id,
+              content: (
+                <Button onClick={() => nav.navigate(id, { selectedId: id })}>
+                  {id}
+                </Button>
+              ),
+            }))}
+          />
+        )}
+        render={(route) => (
+          <section>
+            <PhonePart part="title">{route.toUpperCase()}</PhonePart>
+            <h2 data-phone-part="heading">
+              {route === "mail" ? "inbox" : "today"}
+            </h2>
+            <PhonePart part="row">Lunch at noon</PhonePart>
+          </section>
+        )}
+      />
+    </div>
+  );
+}
+```
+
+## Choose the surface
+
+- **PhoneFrame** adds a theme, optional status slot and navigation bar around **PageStack**. Use the stack alone inside an existing shell. Use **PhonePage** with `show`, `appear`, `direction`, `onEntered` and `onExited` if your router owns history.
+- **PhoneCommandBar** takes a `commands` array with `label`, `icon`, `onPress` and optional `disabled`. Put it in `PhoneScreen.bottom`. Use one to four short labels. The ellipsis reveals them and Back collapses them. The icon is a rendered element so the app can provide its own glyphs.
+- **PhoneScreen** fills the current stack page. Put a title in `header`, scrollable content in the children and persistent commands in `bottom`. Supply `scrollRef` to scroll the content when a message arrives. On both platforms, `followEnd` anchors a short conversation above the composer and keeps the latest message in view as content or keyboard height changes. Give the frame a bounded height so the commands can stay visible.
+- **PhoneStart** applies the position-based wave to [TileSequence](/docs/tile-sequence). Pair it with **StartPager** for a finite Start and All Apps surface. PhoneStart and nested stacks inherit the frame’s speed and motion profile. Try `version="8.0"` to compare earlier Start hinges, page turns and row timing with the default 8.1. Zero settles immediately. The system reduced motion setting takes priority.
+- **PhonePanorama** gives sections a shared title and optional background. **PhonePivot** uses more compact tabs. During a swipe, the section labels move with the gesture. The selected label settles at the leading edge, even when all labels fit. The larger panorama title travels more slowly. Both wrap, accept arrow keys and support controlled selection through `value` and `onValueChange`. Supply a stable `id`, `label` and `children` for each item. Mark gesture-sensitive descendants with `data-no-swipe`.
+- **ListDetail** connects rows to a detail title. **Gallery** provides albums, a grid and a photo viewer. Give records unique, nonempty IDs. Back unwinds the inner stack before leaving the host page.
+- **SettingsPage**, **ListPicker**, **DatePicker**, **TimePicker**, **LoopingSelector**, **AccentPicker**, **MessageBox** and **FullScreenPopup** cover settings and dialogs. Pickers take a label, value and change handler named `onValueChange`. Date and time use local JavaScript dates and US display conventions. Date and time changes commit on Done.
+
+## Motion rules
+
+Mark the outermost moving parts of a page. Use a title for the app name, a heading for section tabs and a row for each list entry. A marked parent carries its children. Hidden and offscreen targets do not extend the wave. With no visible targets the whole page turns. Give a standalone PhonePage a `viewportRef` when its clipping frame differs from its bounds.
+
+The default 8.1 entrance delays each part by 0.375 ms per vertical unit on a 480-unit-wide screen. The delay stops growing at 300 ms. Each part turns for 180 ms. A bottom command bar travels independently, so its position does not delay a selected row. The measurements come from the current layout, including scrolling. Use `preset` on PhonePage or a route-to-preset function on the stack.
+
+| Preset     | Use                                                                             |
+| ---------- | ------------------------------------------------------------------------------- |
+| auto       | Stagger visible headings and rows                                               |
+| page       | Turn the page as one piece                                                      |
+| hub        | Swing the page in while title, content and background slide different distances |
+| panorama   | Move a collection together while its title travels farther and settles later    |
+| pivot      | Bring in a compact summary just after the heading                               |
+| pivot-list | Reveal a folder heading first, then its visible rows from top to bottom         |
+| surface    | Reveal a map, browser or viewfinder as one plane                                |
+| apps       | Turn All Apps rows by vertical position on a standalone page                    |
+| drop       | Drop content when leaving a detail with Back                                    |
+| turnstile  | Turn a heading and its view together during an in-place view change             |
+| picker     | Bring a contact picker over a retained pivot and uncover the pivot on Back      |
+| panel      | Slide an overlay such as a keypad over a retained screen in 240 ms              |
+| sheet      | Raise a sheet and slide it down on dismissal                                    |
+| swivel     | Tilt a popup into view                                                          |
+| scrim      | Fade an overlay                                                                 |
+
+The four collection and surface entrances apply on forward navigation. Back uses the usual return motion. Choose the preset on the destination in either SDK. For example, pass this function to the stack's `preset` prop.
+
+```tsx
+function pageMotion(route: string) {
+  if (route === "collection") return "panorama";
+  if (route === "summary") return "pivot";
+  if (route === "inbox") return "pivot-list";
+  if (route === "map") return "surface";
+  return "auto";
+}
+```
+
+For `panorama`, mark the large moving name with `part="title"`. Use `part="heading"` for the section heading that travels with the collection. A `part="bar"` enters independently. For `pivot-list`, give each row its own PhonePart. The surface preset animates the entire page, including controls. These presets govern the entrance. PhonePanorama and PhonePivot handle swipes within the page.
+
+For a carried name, use `nav.navigate(id, { selectedId: id, continuum: true })`. Set the source PhonePart's `itemId` to that ID, add `data-phone-label` to the name inside it and mark the destination title. Use a transformable element such as a block or inline-block for the name. Only the other branches of the source row fade.
+
+For a conversation, import `threadTransition` from `@pane-ui/react/phone` or `@pane-ui/react-native`. For a profile, use `profileTransition` from the same entry point.
+
+```tsx
+nav.navigate("chat/" + id, { selectedId: id, transition: threadTransition });
+```
+
+Give the source row a matching `itemId`. On web, put `data-phone-label` on an inline-block name inside the row. On native, wrap the name in its own `PhonePart` with the matching ID. Mark the destination name as `title`, the body as `content` and the composer as `bar`. Back uses the same link automatically. For a custom web panorama, enable `splitRows` when the panel contains individually marked rows.
+
+`ListDetail` uses the thread timing by default. Set `layout="panorama"` for a profile. For changes within one screen, use `<PhoneChange value={period} effect="period">{grid}</PhoneChange>`. Use a stable numeric period identifier so selecting a day inside a month leaves the grid still. Other effects are `menu`, `update` and `fade`. Add `appear` to animate the initial mount.
+
+Both packages export `phoneGlyphs`, a set of 16 SVG path strings for a 24-unit view box. React also exports `PhoneIcon`. The `usePressTilt` hook is available for custom web hit targets. Use `usePhoneModal(open, dismiss)` to let Back close your own popup before it leaves a page.
+
+## Transitions between screens
+
+Use `transitionFor` on `PageStack` or `PhoneFrame` to set a default for a pair of routes. Both SDKs call it once when you navigate. The stack stores that choice for the return trip. An explicit `navigate` transition takes priority. Returning Home skips the detail transition.
+
+```tsx
+// Import pageTransitions from @pane-ui/react/phone or @pane-ui/react-native.
+function transitionFor(from: string, to: string) {
+  if (from === "inbox" && to.startsWith("letter/")) return pageTransitions.reader;
+  if (to === "compose") return pageTransitions.editor;
+  if (to.startsWith("notes/")) return pageTransitions.document;
+  if (to === "camera-roll") return pageTransitions.surface;
+}
+```
+
+Give the selected row a stable `itemId` and pass the same value as `selectedId` to `navigate`. For the reader transition, put `data-phone-label` on the sender within that row on web. In React Native, give the sender its own `PhonePart` with that ID and wrap the rest of the preview in a separate part. This lets the name travel while the preview fades. The document transition opens an existing file quickly. The editor rises from below. The surface transition moves the entire screen together, including unmarked content.
+
+For views that share a history entry, use `const [view, requestView, turn] = usePhoneView("month")`. Spread `turn` on a full-size `PhonePage` around both the heading and body. Call `requestView("week")` to turn out the current view, replace its content and turn the new view in. A change of date within a view can keep using `PhoneChange` with `effect="period"`. Key that element by view so the two motions never compete.
+
+## History and accessibility
+
+Use `useNavigation()` inside a page. Each visit has independent React state and scroll position, including repeated visits to the same route. Pause timers, video and expensive subscriptions when `nav.active` is false. Use `nav.onBack(handler)` in an effect, return its cleanup and have the handler return true when it consumes Back. `back()` pops a visit, `home()` returns to the first one and `exit()` calls the host's optional exit handler after departure.
+
+Web restores focus on Back and hides inactive pages from keyboard and assistive technology. The stack handles Escape and Backspace outside text editing. Your application owns browser history, persistence and any device integration. For the complete example see [the playground](/phone/sdk) and [the launcher](/phone).
+
+## Build a launcher
+
+[Try Pane Home](/phone/launcher). Hold a tile, drag it to a new position and release. Pause near the top or bottom edge to scroll. Select **Options** or use **Edit tiles** to move with buttons, resize or create a folder. Swipe left for All Apps. Jump to a letter, filter the list, then use the pin beside an app. A checkmark finds its existing tile. Back first closes the alphabet or editor, then clears a filter, then returns to Start.
+
+On a desktop, select **start** or **apps** beside the handset to change panes. Try a different accent, theme or motion speed. These controls share the phone’s settings. On a small screen the phone fills the viewport. You can also use the phone’s Search button to go directly to the app filter.
+
+Use the optional launcher entry when you want that entire interaction. The host owns the catalog, saved pins and destination screens. `LauncherSurface` connects the active pane directly to the frame's departure and return callbacks. The selected tile or list row hands off to the page heading without a timeout.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import "@pane-ui/react/styles.css";
+import "@pane-ui/react/tiles.css";
+import "@pane-ui/react/phone.css";
+import "@pane-ui/react/launcher.css";
+import { PhoneFrame, SettingsPage } from "@pane-ui/react/phone";
+import {
+  LauncherSurface,
+  launcherLayout,
+  readStartOptions,
+} from "@pane-ui/react/launcher";
+import { Glyph } from "@pane-ui/react/icons";
+
+const apps = [
+  { id: "clock", label: "clock", icon: "alarm" },
+  { id: "notes", label: "notes", icon: "notebook" },
+] as const;
+
+export function Home() {
+  const [page, setPage] = useState<"start" | "apps">("start");
+  const [pins, setPins] = useState(() => launcherLayout(["clock", "notes"]));
+  const [options, setOptions] = useState(() => readStartOptions());
+  return (
+    <div style={{ height: 640, maxWidth: 380 }}>
+      <PhoneFrame
+        initialRoute="start"
+        renderStart={(_, presence) => (
+          <LauncherSurface
+            presence={presence}
+            apps={apps}
+            pins={pins}
+            onPinsChange={setPins}
+            options={options}
+            onOptionsChange={setOptions}
+            page={page}
+            onPageChange={setPage}
+            renderArt={(app) => <Glyph name={app.icon} />}
+          />
+        )}
+        render={(route) => (
+          <SettingsPage title={route}>
+            <p>Your {route} content</p>
+          </SettingsPage>
+        )}
+      />
+    </div>
+  );
+}
+```
+
+- Assign stable, unique IDs without whitespace. Names may repeat. Keep a work profile's identity separate from a personal profile.
+- Pass decoded saved data to `restorePins(data, apps, complete)`. A malformed layout returns `null`. An empty array means the user intentionally unpinned everything. Set `complete` to false while a catalog loads or a profile is hidden.
+- The rendered order previews a drag. Persist on `onPinsChange`. Back, Escape and cancellation discard unfinished moves. The optional `options` and `onOptionsChange` pair adds folders, hidden apps and label overrides. Save these alongside pins. Use `restoreStartSnapshot({pins, options}, apps, complete)` for a validated restore.
+- Set `options.columns` to 4 or 6. Set `options.wallpaper` and supply a decorative board-sized `wallpaper` element for a continuous background across tiles. `hideLabels` keeps accessible names. `pauseLive` stops live previews. `locked` preserves the user's arrangement.
+- For photographic tiles, shade the lower edge of the artwork and set `captionColor` for that app. For example, `captionColor={(app) => app.id === "photos" ? "#fff" : undefined}` keeps the photo caption white while other captions follow the accent. Both SDKs keep the standard caption color on folders.
+- Supply `settingsId` to keep launcher settings reachable even on an empty Start. Use `appDetails`, `getShortcuts` and `launchShortcut` to expose system actions in the All Apps menu. A hidden app can be restored through **Hidden apps**. Hiding is a presentation preference, never a security boundary.
+- Increment `homeRequest` and set `page` to `"start"` on a dedicated Home action. A regular Back preserves the current pane and its scroll position.
+- For installed apps, supply `external(app)` and `launchExternal(app)`. Launch only after departure. Resolve the promise on resume or reject it on failure so the board can return.
+- Use `@pane-ui/react-native/launcher` with the same props and a measured `width` in React Native. Supply a native element for `renderArt`. The optional `/icons` entry exposes `glyphPaths` and `commands` on both platforms. The native sample renders paths in a 256 × 256 view box.
+
+## Live tile artwork
+
+Import `LiveFace` from `@pane-ui/react/live` or `@pane-ui/react-native/live`. Give it a positioned parent with a size, and pass decorative content as `front` and `back`. Keep the label and tap handler on the parent. `motion` accepts `turn`, `bounce`, `windup`, `cell` and `pan`. Use `axis="y"` for a sideways portrait cell. `delay` and `hold` are in milliseconds. The third argument of `LauncherSurface.renderArt` supplies `active` and the tile size. Pass `active` to the artwork so the clock can pause during navigation and editing.
+
+In the [launcher](/phone/launcher), select **settings → Classic layout** to replace the sample arrangement with the 19-tile layout. The layout switch replaces your pins. Local notes and preferences are kept.
+
+For a whole-tile preview, supply `renderBack` on the launcher surface. Return `null` for a static tile or an object such as `{ motion: "bounce", back: "Lunch at 1" }`. The front artwork, caption and accent turn together. The button and its accessible name stay in place. Small tiles always show their icon.
+
+### Launcher screen conventions
+
+Use `PhonePivot` on the web or `Pivot variant="phone"` in React Native for adjacent sections within a page. Place the person's name above the profile pivot. In a conversation the name alone is the context line. The thread list uses a larger heading. Keep the command bar outside the scrolling content and use `usePhoneModal` for temporary panels such as a keypad or view selector.
+
+The web gallery accepts `immersive` to center the selected photo and hide the heading strip until keyboard focus enters the viewer. The native gallery accepts a measured `height`. In a phone stack, Back dismisses the photo before the grid. Both SDKs use four thumbnails per row and two album covers per row.
+
+App search puts an exact name ahead of partial matches, including when the partial match belongs to an earlier letter. The unfiltered index stays alphabetical.

@@ -23,5 +23,11 @@
     "target": "ES2017"
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "examples/next"]
+  "exclude": [
+    "quality-results",
+    "node_modules",
+    "examples/next",
+    "examples/expo",
+    "packages/react-native"
+  ]
 }

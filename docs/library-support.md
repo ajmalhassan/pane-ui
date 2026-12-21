@@ -57,7 +57,7 @@ The matrix covers keyboard interaction, focus return, menu/dialog composition, m
 
 The text test applies 200% font size plus increased line/letter/word spacing to selected form, feedback and list content. It does not establish full-page text-resize or zoom conformance. Axe and DOM focus checks cannot validate spoken announcements, screen-reader reading order, braille output, or all visual clipping.
 
-See [verification history](library-verification.md) for exact results and known intermittent failures. CI uploads failure traces and bundle measurements. CI configuration must run successfully on GitHub before its Linux matrix is considered verified.
+CI uploads failure traces and bundle measurements. CI configuration must run successfully on GitHub before its Linux matrix is considered verified.
 
 ## Bundle budgets
 
@@ -82,11 +82,7 @@ See [verification history](library-verification.md) for exact results and known 
 | Standalone motion stylesheet                            |            711 |        341 |         400 |
 | Tile board stylesheet                                   |         13,336 |      3,311 |       3,350 |
 
-Measured with esbuild 0.28.2 on Node 24.21.0. The [budgets](../scripts/library-budgets.json) also cap raw minified bytes. Check the [consumer imports](../scripts/measure-library.mjs) before comparing numbers. The core stylesheet includes motion. Import the board stylesheet separately for board layouts. Review growth against the [decision log](example-decisions.md) before changing a limit. The views import uses the same slide implementation as Pivot. Measurements of separate imports overlap.
-
-## Latest accessibility audit
-
-See the [Airwaves verification](example-decisions.md#27--a-hub-should-remember-what-you-were-doing) for the latest gallery checks and the [11 December 2026 audit](accessibility-audit-2026-12-11.md) for fresh cross-browser results, the Start text-reflow fix and regression coverage, and the pending manual checklist. Passing automated checks does not close the manual gates.
+Measured with esbuild 0.28.2 on Node 24.21.0. The [budgets](../scripts/library-budgets.json) also cap raw minified bytes. Check the [consumer imports](../scripts/measure-library.mjs) before comparing numbers. The core stylesheet includes motion. Import the board stylesheet separately for board layouts. Measure the change before adjusting a limit. The views import uses the same slide implementation as Pivot. Measurements of separate imports overlap.
 
 ## Every package release
 
@@ -106,11 +102,3 @@ Nested menus/floating surfaces, shadow-root focus management, virtualization, da
 ## Benchmark
 
 Use [Radix accessibility](https://www.radix-ui.com/primitives/docs/overview/accessibility) and [React Aria quality](https://react-aria.adobe.com/quality) as references for keyboard, focus and assistive-technology rigor. Matching their maturity requires independent accessibility review, real-device evidence, stable APIs and ongoing maintenance; a component count or green test suite alone cannot establish it.
-
-### Shared-perspective tile motion (2026-09-16)
-
-TileSequence's default layered mode now uses the approved recording study: independently delayed planes with a common grid-edge camera, −88° forward turn, proportional leftward travel, 220ms duration and 33ms stagger. Group-only and individual modes retain their previous behavior. No additional runtime dependency was introduced. A backward return retraces the forward departure through the same edge with reversed easing and stagger.
-
-Verified: production build and library lint; all 529 unit tests (48 files); 38 navigation/phone browser checks across Chromium, mobile Chromium, Firefox and WebKit. Two existing native-touch injection checks are skipped outside Chromium. Unit and browser regression coverage includes shared camera coordinates, reverse-order departure, interruption, completion, focus return and reduced motion.
-
-Visual limitation: Playwright WebKit computes the same projected rectangles as Chromium but paints some perspective edges differently. Direct per-plane projection improves on the ancestor-perspective study. Static matrices, origin baking, matrix normalization, removing nested 3D contexts and changing backface handling did not establish full visual parity. No browser-specific compensation was added: it would risk distorting rendering on Safari versions not tested here. Navigation and accessibility checks pass; exact cross-engine visual parity remains open. Review the local isolated study under `experiments/transition-study` for the reference and comparison controls.

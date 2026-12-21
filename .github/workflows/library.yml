@@ -17,6 +17,8 @@ jobs:
       - run: npm run build:library
       - name: Verify fresh-agent review for release tags
         if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/@pane-ui/react@')
+        env:
+          PANE_RELEASE_REVIEW: ${{ secrets.PANE_RELEASE_REVIEW }}
         run: npm run release:check-agent
       - run: npm run typecheck
       - run: npm run lint

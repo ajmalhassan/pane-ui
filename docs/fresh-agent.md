@@ -1,6 +1,6 @@
 # Fresh-agent release check
 
-Run this review for **every candidate of @pane-ui/react**, including alphas and patches. The goal is to see what an independent author can build using the same materials a consumer receives. [Afterimage](example-decisions.md#23--a-fresh-agent-builds-a-film-festival-guide) is the first trial.
+Run this review for **every candidate of @pane-ui/react**, including alphas and patches. The goal is to see what an independent author can build using the same materials a consumer receives.
 
 ## Prepare the handoff
 
@@ -21,7 +21,7 @@ Choose a task different from the last review. Specify the outcome, who needs it,
 
 ## Review the first attempt
 
-Save the first working source before suggesting fixes. Attach the brief, agent identity, reviewer, decision log entry and durable evidence links to the draft. Record failed attempts too. Check each item against the [quality standard](quality-standard.md).
+Save the first working source before suggesting fixes. Attach the brief, agent identity, reviewer, outcome and durable evidence links to the draft. Record failed attempts too. Check each item against the [quality standard](quality-standard.md).
 
 - **Isolated consumer** — Inspect imports, styles and dependencies. Reject private selectors, workspace imports, copied gallery code and undocumented package requirements.
 - **Production build** — Type check and build the agent's finished app with `npm run build`. Open the preview and check console errors.
@@ -29,11 +29,11 @@ Save the first working source before suggesting fixes. Attach the brief, agent i
 - **Visuals and reflow** — Compare desktop and 320px screenshots, then double the text size. Verify theme typography, spacing, labels, badges and adjacent controls. For each prominent tile record its useful state, the event that changes it and the precise destination or action it opens. Check for app-made substitutes for public controls.
 - **Motion and focus** — Inspect both directions, reverse mid-transition, return from a scrolled detail and repeat with reduced motion. Check for flicker and lost focus.
 - **Accessibility** — Complete the task by keyboard. Check meaningful names, focus visibility, status updates, contrast and automated scan results.
-- **Blockers resolved** — Log gaps in [example decisions](example-decisions.md). Fix reusable failures in the package or docs, add regression tests and rerun the original app. Repeat the fresh review for changed release inputs.
+- **Blockers resolved** — Fix reusable failures in the package or docs, add regression tests and rerun the original app. Repeat the fresh review for changed release inputs.
 
 ## Verify the candidate
 
-Mark checks true only after review. Save the completed draft as `docs/agent-reviews/<version>.json` and commit it with the decision log entry. Keep evidence available beyond the temporary directory. Run
+Mark checks true only after review. Save the completed draft as `.superpowers/agent-reviews/<version>.json` locally. Keep the review and its evidence in private storage outside the temporary project. Before tagging, supply the same JSON as the repository Actions secret `PANE_RELEASE_REVIEW`. The release check reads this variable first and falls back to the ignored local file. Run
 
 ```sh
 npm run release:check-agent

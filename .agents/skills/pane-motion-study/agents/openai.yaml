@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pane motion study"
+  short_description: "Compare captured motion and refine shared tracks"
+  default_prompt: "Use $pane-motion-study to compare a transition with a reference and test both renderers."

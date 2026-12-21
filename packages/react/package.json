@@ -10,16 +10,35 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./phone": {
+      "types": "./dist/phone.d.ts",
+      "import": "./dist/phone.js"
+    },
     "./styles.css": "./dist/styles.css",
+    "./launcher.css": "./dist/launcher.css",
+    "./phone.css": "./dist/phone.css",
     "./tiles.css": "./dist/tiles.css",
     "./motion.css": "./dist/motion.css",
-    "./api.json": "./dist/api.json"
+    "./api.json": "./dist/api.json",
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "import": "./dist/icons.js"
+    },
+    "./launcher": {
+      "types": "./dist/launcher.d.ts",
+      "import": "./dist/launcher.js"
+    },
+    "./live": {
+      "types": "./dist/live.d.ts",
+      "import": "./dist/live.js"
+    }
   },
   "files": [
     "dist",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE-phosphor.txt"
   ],
   "sideEffects": [
     "**/*.css"

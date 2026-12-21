@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pane UI · Live tile motion</title>
+    <style>
+      :root {
+        background: #0c0e11;
+        color-scheme: dark;
+        color: white;
+        font:
+          17px/1.45 system-ui,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      main {
+        max-width: 900px;
+        margin: 5vh auto;
+        padding: 0 24px;
+      }
+      header {
+        color: #7dcbff;
+        text-transform: uppercase;
+        font-size: 0.72rem;
+        font-weight: 650;
+        letter-spacing: 0.17em;
+      }
+      h1 {
+        font-size: clamp(46px, 7vw, 84px);
+        font-weight: 220;
+        letter-spacing: -0.065em;
+        line-height: 1.03;
+        margin: 0.2em 0 0.4em;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        min-height: 44px;
+        padding: 6px 12px;
+      }
+      button[aria-pressed="true"],
+      #play {
+        color: #081016;
+        background: #83d3ff;
+      }
+      button:hover {
+        outline: 1px solid #83d3ff;
+      }
+      :focus-visible {
+        outline: 2px dashed white;
+        outline-offset: 3px;
+      }
+      nav,
+      section {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      article {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4vw;
+        margin: 4vh 0 2vh;
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+      }
+      figcaption {
+        font-size: clamp(22px, 3.4vw, 34px);
+        font-weight: 300;
+        margin-bottom: 12px;
+      }
+      .window {
+        background: #171a20;
+        display: grid;
+        place-items: center;
+        height: clamp(140px, 26vw, 260px);
+      }
+      .tile {
+        position: relative;
+        width: min(21vw, 195px);
+        aspect-ratio: 1;
+        background: #0754ed;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        letter-spacing: -0.04em;
+        font-size: clamp(33px, 7vw, 78px);
+        font-weight: 250;
+      }
+      i {
+        position: absolute;
+        inset: 0;
+        background: #067862;
+        display: grid;
+        place-items: center;
+        font-style: normal;
+      }
+      i:first-child {
+        background: #0754ed;
+      }
+      small {
+        position: absolute;
+        bottom: 5%;
+        left: 7%;
+        font-size: clamp(12px, 1.6vw, 18px);
+        letter-spacing: 0;
+        font-weight: 450;
+      }
+      output,
+      strong {
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+      }
+      output {
+        display: block;
+        margin: 10px 0;
+        color: #88d3ff;
+      }
+      input {
+        flex: 1 1 50%;
+        accent-color: #83d3ff;
+        min-height: 40px;
+      }
+      footer,
+      p {
+        font-size: 0.88rem;
+        color: #b9bec8;
+        max-width: 76ch;
+      }
+      a {
+        color: #83d3ff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>Pane UI &nbsp; / &nbsp; motion study 12</header>
+      <h1>live tiles</h1>
+      <nav aria-label="Motion"></nav>
+      <article>
+        <figure>
+          <figcaption>MetroWeb</figcaption>
+          <div class="window"><div class="tile"></div></div>
+          <output></output>
+        </figure>
+        <figure>
+          <figcaption>Pane UI</figcaption>
+          <div class="window"><div class="tile"></div></div>
+          <output></output>
+        </figure>
+      </article>
+      <section>
+        <button id="play">Play ¼×</button
+        ><input
+          aria-label="Elapsed milliseconds"
+          type="range"
+          min="0"
+          step="1"
+        /><strong></strong>
+      </section>
+      <p></p>
+      <footer>
+        Both sides use the same test artwork and clock. Scrub to compare the two
+        motion curves. These are sampled poses from
+        <a
+          href="https://github.com/ImperialBebek/metroweb/tree/8bb64d52c5d614a11ab25d5071c25181a7345d96/apps/web/src/start"
+          >MetroWeb</a
+        >
+        and Pane UI. Device frame pacing is measured separately.
+      </footer>
+    </main>
+    <script>
+      const data = __LIVE_DATA__;
+      const get = (s) => document.querySelector(s),
+        slider = get("input"),
+        play = get("#play");
+      let item, frame;
+      function paint(time) {
+        const t = Math.min(item.duration, Math.round(time));
+        const pan = item.kind === "pan";
+        slider.value = t;
+        get("strong").textContent = t + " / " + item.duration + " ms";
+        document.querySelectorAll(".tile").forEach((tile, i) => {
+          const value = item.points[t][i];
+          tile.style.transform = pan
+            ? "none"
+            : "perspective(" +
+              (item.kind === "cell" ? 300 : 800) +
+              "px) rotateX(" +
+              value +
+              "deg)";
+          [...tile.children].forEach((node, index) => {
+            node.style.visibility =
+              pan || index === Number(t >= item.swap) ? "visible" : "hidden";
+            node.style.transform = pan
+              ? "translateY(" + (value + index) * 100 + "%)"
+              : "none";
+          });
+          document.querySelectorAll("output")[i].textContent =
+            (value * (pan ? 100 : 1)).toFixed(2) + item.unit;
+        });
+      }
+      function stop() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        play.textContent = "Play ¼×";
+      }
+      function choose(row) {
+        stop();
+        item = row;
+        document
+          .querySelectorAll("nav button")
+          .forEach((button) =>
+            button.setAttribute(
+              "aria-pressed",
+              button.textContent === row.name,
+            ),
+          );
+        slider.max = row.duration;
+        document
+          .querySelectorAll(".tile")
+          .forEach(
+            (el) =>
+              (el.innerHTML =
+                "<i>16<small>wednesday</small></i><i>17<small>thursday</small></i>"),
+          );
+        get("p").textContent =
+          (row.swap ? "Faces change at " + row.swap + " ms. " : "") +
+          "Largest difference sampled every millisecond is " +
+          row.worst +
+          row.unit +
+          (row.swap ? "." : " of the tile height.");
+        paint(0);
+      }
+      data.forEach((row) => {
+        const button = document.createElement("button");
+        button.textContent = row.name;
+        button.onclick = () => choose(row);
+        get("nav").append(button);
+      });
+      slider.oninput = () => {
+        stop();
+        paint(+slider.value);
+      };
+      play.onclick = () => {
+        if (frame) {
+          stop();
+          return;
+        }
+        const start =
+          performance.now() -
+          (+slider.value === item.duration ? 0 : +slider.value) * 4;
+        play.textContent = "Pause";
+        function draw(now) {
+          const elapsed = Math.max(0, (now - start) / 4);
+          paint(elapsed);
+          if (elapsed >= item.duration) stop();
+          else frame = requestAnimationFrame(draw);
+        }
+        frame = requestAnimationFrame(draw);
+      };
+      choose(data[0]);
+    </script>
+  </body>
+</html>

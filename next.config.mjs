@@ -2,6 +2,8 @@ import nextra from "nextra";
 const withNextra = nextra({ search: { codeblocks: false } });
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The floating development badge otherwise obscures phone navigation.
+  devIndicators: false,
   // Pin the file-tracing root to this project so a lockfile above it is never inferred as the workspace root.
   outputFileTracingRoot: import.meta.dirname,
   async redirects() {

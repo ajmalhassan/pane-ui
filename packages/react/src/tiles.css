@@ -11,8 +11,13 @@
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  animation: wp-tile-flip var(--wp-flip-duration, 12s) var(--wp-flip-delay, 0s)
-    infinite;
+  animation: var(--wp-flip, wp-tile-flip) var(--wp-flip-duration, 12s)
+    var(--wp-flip-delay, 0s) infinite;
+}
+@keyframes wp-phone-flip {
+  to {
+    transform: rotateX(360deg);
+  }
 }
 .wp-flip-front,
 .wp-flip-back {
@@ -42,12 +47,8 @@
 .wp-tile-sequence[data-state="entering"] .wp-flip-back {
   display: none;
 }
-.wp-flip-front > img,
-.wp-flip-back > img,
-.wp-board-art > img,
-.wp-tile-mosaic > img,
-.wp-flip-front > svg,
-.wp-flip-back > svg {
+:is(.wp-flip-front, .wp-flip-back) > :is(img, svg),
+:is(.wp-board-art, .wp-tile-mosaic) > img {
   width: 100%;
   height: 100%;
   display: block;

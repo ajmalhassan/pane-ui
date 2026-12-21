@@ -1,0 +1,461 @@
+/* Optional phone surfaces. Avoid document-wide font, button and scrolling rules. */
+.wp-phone-frame,
+.wp-phone-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.wp-phone-frame[data-mode="dark"] {
+  --wp-background: #000;
+  --wp-foreground: #fff;
+}
+.wp-phone-frame[data-mode="light"] {
+  --wp-background: #fff;
+  --wp-foreground: #000;
+}
+.wp-phone-stack {
+  flex: 1;
+  isolation: isolate;
+}
+.wp-phone-stack > [data-phone-viewport] {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.wp-phone-stack > [data-phone-viewport] > [data-phone-page] {
+  min-height: 100%;
+}
+.wp-phone-nav {
+  display: flex;
+  background: var(--wp-background);
+  color: var(--wp-foreground);
+}
+.wp-phone-nav button {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 48px;
+  color: inherit;
+  background: none;
+  border: none;
+  font-size: 1.7rem;
+}
+.wp-phone-palette {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  max-width: 28rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+}
+.wp-phone-palette legend {
+  margin-bottom: 0.5em;
+}
+.wp-phone-palette button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  font-size: 1.35rem;
+}
+.wp-phone-palette button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 3px currentColor;
+}
+.wp-phone-palette button:focus-visible,
+.wp-phone-wheel :focus-visible,
+.wp-phone-nav :focus-visible,
+.wp-phone-options :focus-visible {
+  outline: 2px dashed var(--wp-foreground);
+  outline-offset: 2px;
+}
+.wp-phone-popup.wp-dialog {
+  width: min(100%, 480px);
+}
+.wp-phone-popup .wp-dialog-panel {
+  padding: clamp(12px, 4vw, 24px);
+  min-height: min(36rem, 80dvh);
+  border: none;
+}
+.wp-phone-columns {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-block: 24px;
+}
+.wp-phone-wheel {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.wp-phone-wheel button,
+.wp-phone-wheel [role="spinbutton"],
+.wp-phone-options button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(18px, 5vw, 28px);
+  background: var(--wp-surface);
+  margin-block: 6px;
+}
+.wp-phone-wheel [role="spinbutton"] {
+  background: var(--wp-accent);
+  color: var(--wp-on-accent);
+  overflow: hidden;
+  line-height: 64px;
+  touch-action: none;
+  cursor: ns-resize;
+}
+.wp-phone-wheel [role="spinbutton"] span {
+  display: block;
+}
+.wp-phone-options button {
+  text-align: start;
+  padding-inline: 12px;
+}
+.wp-phone-options button[aria-pressed="true"] {
+  color: var(--wp-accent-text);
+}
+.wp-phone-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.15rem;
+  padding: 1rem;
+}
+.wp-phone-settings h2 {
+  font-weight: 300;
+  font-size: clamp(2rem, 9cqi, 3.25rem);
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.035em;
+}
+.wp-phone-hub {
+  isolation: isolate;
+  position: relative;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  container-type: inline-size;
+  --wp-hub-time: 0ms;
+  user-select: none;
+}
+.wp-phone-hub > [data-scenery] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 134%;
+  z-index: -1;
+  transition: transform var(--wp-hub-time) ease-out;
+}
+.wp-phone-hub > [data-word] {
+  font-size: clamp(3rem, 20cqi, 8rem);
+  font-weight: 200;
+  letter-spacing: -0.035em;
+  line-height: 1.17;
+  margin: 0;
+  padding-inline: 4%;
+  width: max-content;
+  transition: transform var(--wp-hub-time);
+}
+.wp-phone-hub[data-variant="pivot"] > [data-word] {
+  font-size: clamp(0.875rem, 4cqi, 1.4rem);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding-block-start: 4%;
+}
+.wp-phone-hub > [role="tablist"] {
+  --hub-gap: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: var(--hub-gap);
+  margin-inline: 4%;
+  position: relative;
+  transition: translate var(--wp-hub-time);
+  color: var(--wp-muted);
+  font-size: clamp(1.5rem, 10cqi, 3rem);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.wp-phone-hub [data-leading] {
+  position: absolute;
+  inset-inline-end: calc(100% + var(--hub-gap));
+  pointer-events: none;
+}
+.wp-phone-hub > [role="tablist"] > button {
+  flex: none;
+  min-height: 44px;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+}
+.wp-phone-hub[data-variant="pivot"] > [role="tablist"] {
+  font-size: clamp(2rem, 14cqi, 4rem);
+}
+.wp-phone-hub > [role="tablist"] > button[aria-selected="true"] {
+  color: var(--wp-foreground);
+}
+.wp-phone-hub > [data-track] {
+  display: grid;
+  grid-template-columns: minmax(0, 90%);
+}
+.wp-phone-hub[data-variant="pivot"] > [data-track] {
+  grid-template-columns: minmax(0, 100%);
+}
+.wp-phone-hub > [data-track] > [role="tabpanel"] {
+  grid-area: 1/1;
+  padding: 4%;
+  min-width: 0;
+  overflow: hidden;
+  transition: transform var(--wp-hub-time);
+}
+.wp-phone-hub > [data-track] > [role="tabpanel"][inert] {
+  transform: translateX(100%);
+  pointer-events: none;
+}
+.wp-phone-hub :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.wp-phone-list,
+.wp-phone-detail {
+  padding: 1rem;
+}
+.wp-phone-detail h2,
+.wp-phone-photos > h2 {
+  font-size: 2.5rem;
+  letter-spacing: -0.035em;
+  font-weight: 300;
+  margin: 0.5em 0.35em;
+}
+.wp-phone-list [data-phone-id] > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: start;
+  padding: 12px 0;
+  font: inherit;
+}
+.wp-phone-list strong {
+  display: inline-block;
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+.wp-phone-list small {
+  display: block;
+  color: var(--wp-muted);
+  font-size: 1rem;
+}
+.wp-phone-albums,
+.wp-phone-grid {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.wp-phone-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.wp-phone-albums button,
+.wp-phone-grid button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  background: var(--wp-surface);
+  overflow: hidden;
+}
+.wp-phone-albums span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 24px 8px 8px;
+  text-align: start;
+  background: linear-gradient(transparent, #000c);
+  font-size: 1rem;
+  color: white;
+}
+.wp-phone-albums :is(svg, img),
+.wp-phone-grid :is(svg, img),
+.wp-phone-image :is(svg, img) {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.wp-phone-image img {
+  object-fit: contain;
+}
+
+.wp-dialog[data-framed] {
+  position: fixed;
+  margin: 0;
+  inset: auto;
+  overflow: hidden;
+}
+.wp-dialog[data-framed] .wp-dialog-panel {
+  max-height: 100%;
+  box-sizing: border-box;
+}
+.wp-phone-popup[data-framed] .wp-dialog-panel {
+  height: 100%;
+  min-height: 0;
+}
+.wp-dialog[data-framed]::backdrop {
+  background: transparent;
+}
+.wp-dialog[data-framed][role="alertdialog"] {
+  background: rgb(0 0 0 / 0.65);
+}
+
+[data-phone-page] > .wp-phone-stack {
+  position: absolute;
+  inset: 0;
+}
+.wp-phone-photos,
+.wp-phone-viewer,
+.wp-phone-viewer > div {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.wp-phone-viewer {
+  overflow: hidden;
+}
+.wp-phone-viewer > div {
+  background: #000;
+  color: #fff;
+  --wp-foreground: #fff;
+  --wp-muted: #b5b7bd;
+}
+
+.wp-phone-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.wp-phone-screen > * {
+  flex: none;
+}
+.wp-phone-scroll {
+  flex: 1 0 56px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  min-width: 0;
+}
+
+.wp-phone-end {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.wp-phone-commands {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  position: relative;
+  background: var(--wp-surface);
+  padding: 4px 44px;
+}
+.wp-phone-commands button {
+  background: none;
+  color: inherit;
+  border: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  font: inherit;
+  font-size: 13px;
+  min-width: 48px;
+  width: 25%;
+  max-width: 80px;
+  min-height: 48px;
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+}
+.wp-phone-commands span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  box-sizing: content-box;
+  border: 2px solid;
+  border-radius: 50%;
+}
+.wp-phone-commands button:disabled {
+  opacity: 0.45;
+}
+.wp-phone-commands button:enabled:active span {
+  background: var(--wp-foreground);
+  color: var(--wp-background);
+}
+.wp-phone-commands button[aria-expanded] {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  min-width: 44px;
+  width: 44px;
+  font-size: 21px;
+  font-weight: 600;
+  justify-content: start;
+  padding: 0;
+}
+
+.wp-phone-immersive,
+.wp-phone-immersive [data-track],
+.wp-phone-immersive .wp-phone-image {
+  height: 100%;
+  min-height: 0;
+}
+.wp-phone-immersive [data-track] {
+  grid-template-rows: minmax(0, 1fr);
+}
+.wp-phone-immersive [data-track] > [role="tabpanel"] {
+  padding: 0;
+}
+.wp-phone-immersive .wp-phone-image img {
+  object-fit: contain !important;
+}
+.wp-phone-immersive:not(:focus-within) > :is([role="tablist"], [data-word]),
+.wp-phone-immersive > [data-word] {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+}
+.wp-phone-immersive:focus-within > [role="tablist"] {
+  position: absolute;
+  z-index: 1;
+  background: #000b;
+}
+.wp-phone-scroll:empty {
+  flex-basis: 0;
+}

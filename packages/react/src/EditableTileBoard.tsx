@@ -69,7 +69,15 @@ export interface EditableTileBoardProps<T extends EditableTile = EditableTile> {
   /** Pass the boardProps returned by useTileNavigation. */
   sequence?: Pick<
     TileBoardProps,
-    "show" | "appear" | "duration" | "direction" | "onExited" | "onEntered"
+    | "show"
+    | "appear"
+    | "duration"
+    | "direction"
+    | "onExited"
+    | "onEntered"
+    | "mode"
+    | "viewportRef"
+    | "selectedId"
   >;
   /** Keep native links at rest and convert them into selection controls while editing. */
   link?: (tile: T) =>

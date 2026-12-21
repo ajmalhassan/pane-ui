@@ -18,7 +18,7 @@ export interface TileBoardGroup {
   /** Replace rows at or below a board width (wide 1080px, medium 810px,
    * narrow 540px). The smallest matching map wins. Keep the same IDs. */
   rowsAt?: Partial<Record<TileBoardBreakpoint, readonly string[]>>;
-  /** Item order determines keyboard order and the animation wave. */
+  /** Item order determines keyboard order and the default animation wave. */
   items: readonly { id: string; content: ReactNode }[];
   label?: string;
   /** Span the full board on a separate row below the side-by-side groups. */

@@ -4,6 +4,7 @@ export default {
   theme: "Theme and tokens",
   typography: "Typography and spacing",
   motion: "Motion principles",
+  phone: "Phone SDK",
   "accessibility-support": "Accessibility and support",
   "tile-hub": "TileHub",
   composition: "Composition patterns",

@@ -3,18 +3,21 @@ import {
   Pressable,
   Tile,
   TileSequence,
+  startWave,
   FlipArtwork,
 } from "@pane-ui/react";
 import { Landscape, PhoneIcon, Portrait, type IconName } from "./PhoneIcons";
 import type { Screen } from "./state";
 import s from "./phone.module.css";
 export function StartScreen({
+  selectedId,
   show,
   direction,
   onEntered,
   onExited,
   open,
 }: {
+  selectedId?: string;
   show: boolean;
   direction: "forward" | "backward";
   onEntered: () => void;
@@ -66,7 +69,9 @@ export function StartScreen({
       </h2>
       <TileSequence
         show={show}
-        mode="layered"
+        mode={startWave}
+        retainSpace
+        selectedId={selectedId}
         direction={direction}
         onEntered={onEntered}
         onExited={onExited}
@@ -134,18 +139,24 @@ export function StartScreen({
               </Tile>
             ),
           },
+          {
+            id: "all-apps",
+            size: "wide",
+            content: (
+              <Pressable
+                data-phone-focus="all-apps"
+                className={s.allApps}
+                onClick={() => open("apps", "all-apps")}
+              >
+                all apps{" "}
+                <span>
+                  <PhoneIcon name="arrow" />
+                </span>
+              </Pressable>
+            ),
+          },
         ]}
       />
-      <Pressable
-        data-phone-focus="all-apps"
-        className={s.allApps}
-        onClick={() => open("apps", "all-apps")}
-      >
-        all apps{" "}
-        <span>
-          <PhoneIcon name="arrow" />
-        </span>
-      </Pressable>
     </div>
   );
 }

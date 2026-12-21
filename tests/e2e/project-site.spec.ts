@@ -106,8 +106,7 @@ test("docs and gallery pass WCAG checks at narrow widths", async ({ page }) => {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    // Nextra leaves breadcrumbs/pagination outside main: its non-WCAG
-    // landmark advisory is tracked in docs/project-site-verification.md.
+    // Nextra places breadcrumbs and pagination outside the main landmark.
     expect(
       (
         await new AxeBuilder({ page })

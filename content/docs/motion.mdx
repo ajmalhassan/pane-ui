@@ -13,11 +13,40 @@ Navigation establishes a spatial relationship. Returning should restore that rel
 
 If home tiles depart through the left edge, they return through that same edge. If an app turns into view around a hinge, Back turns it out around that same hinge. Mirroring the motion to the other side implies a different journey.
 
-For a completed transition, reverse the path, transform endpoints, origin, stagger order and easing over the same duration. The last tile to leave is the first to return. Reverse the full sequence too: the app leaves before home returns. Use `direction="forward"` when moving onward and `direction="backward"` when returning through history in Transition and TileSequence.
+For a completed generic transition, reverse the path, transform endpoints, origin, stagger order and easing over the same duration. The last tile to leave is the first to return. Reverse the full sequence too: the app leaves before home returns. Use `direction="forward"` when moving onward and `direction="backward"` when returning through history in Transition and TileSequence.
 
 For an interrupted transition, reverse from the currently displayed frame without a jump or a replayed delay. Keep the final animation frame until the destination state is committed; never expose the resting surface between screens. Restore focus to the source control when it still exists.
 
 Reduced motion may remove the travel, but must preserve navigation order, completion and focus. Ambient tile flips and loading indicators are independent of this navigation rule.
+
+## Phone launches
+
+The [Phone SDK](/docs/phone) gives each surface its own timing. The selected Start tile exits last. Its completion releases the destination. The app name, section heading and visible rows turn in at delays calculated from their vertical positions. Back turns the app away before the board returns. Start uses a longer return and removes the selection hold. [Compare the profiles in the playground](/phone/sdk).
+
+## Start and All Apps
+
+Use `StartPager` for two adjacent pages with separate vertical scroll positions. [Try the phone demo](/phone). The parent sets the height. Both pages stay mounted. Only the selected page accepts interaction. Provide a button in each direction for keyboard and tap users.
+
+```tsx
+import { useState } from "react";
+import { StartPager, type StartPage } from "@pane-ui/react";
+
+export function Launcher() {
+  const [page, setPage] = useState<StartPage>("start");
+  return (
+    <div style={{ height: "80svh" }}>
+      <StartPager
+        value={page}
+        onValueChange={setPage}
+        start={<button onClick={() => setPage("apps")}>All apps →</button>}
+        apps={<button onClick={() => setPage("start")}>← Start</button>}
+      />
+    </div>
+  );
+}
+```
+
+The strip follows horizontal drags and resists pulling past either end. A tap takes 750 ms. Release settles in 350 ms. With reduced motion, the page changes immediately on selection. Supply `dir="rtl"` for right-to-left movement and `disabled` while editing tiles. The host owns focus, search, Back and the application catalog.
 
 ## Choose the right owner
 

@@ -308,8 +308,12 @@
   font-size: 12px;
   margin-top: 4px;
 }
+.start .tiles > :last-child {
+  justify-self: end;
+  width: max-content;
+}
 .allApps {
-  margin: 18px 0 0 auto;
+  margin: 10px 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -365,17 +369,63 @@
 .appBody :global(.wp-input) {
   font-size: 15px;
 }
+.appsPane {
+  position: relative;
+  padding: 10px 10px 20px 17.5%;
+  container-type: inline-size;
+}
+.appSearch {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 2%;
+  display: grid;
+  place-items: center;
+  width: 15%;
+  height: 44px;
+  cursor: text;
+}
+.appSearch svg {
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.appSearch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+.appSearch:focus-within,
+.appSearch[data-filtering="true"] {
+  width: 94%;
+  z-index: 1;
+}
+.appSearch:focus-within input,
+.appSearch[data-filtering="true"] input {
+  opacity: 1;
+  background: var(--wp-background);
+  color: var(--wp-foreground);
+  font: inherit;
+  border: 2px solid currentColor;
+  padding: 0 8px;
+}
+.appSearch:focus-within + .appList,
+.appSearch[data-filtering="true"] + .appList {
+  padding-top: 54px;
+}
 .appList {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  margin-top: 24px;
+  gap: 8px;
 }
 .appList button {
   display: flex;
   align-items: center;
-  gap: 13px;
-  font-size: 24px;
+  gap: 12px;
+  font-size: clamp(16px, 8cqw, 22px);
+  min-height: 42px;
   font-weight: 300;
   background: transparent;
   border: 0;
@@ -383,12 +433,26 @@
   padding: 0;
   text-align: left;
 }
+.appList button > span,
+.appLetter {
+  flex: none;
+  width: clamp(36px, 17cqw, 46px);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+}
 .appList button > span {
-  width: 48px;
-  height: 48px;
-  padding: 10px;
+  padding: 8px;
   background: var(--wp-accent);
   color: white;
+}
+.appLetter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid currentColor;
+  color: var(--wp-accent-text);
+  font-size: 26px;
+  font-weight: 300;
 }
 .appList svg {
   width: 100%;
@@ -408,12 +472,7 @@
 }
 .panorama {
   flex: 1;
-  --wp-panorama-panel-width: 88%;
-  padding: 0 0 20px 17px;
-}
-.panorama :global(.wp-panorama-headings) [role="tab"] {
-  font-size: 32px !important;
-  letter-spacing: -1px;
+  padding-bottom: 20px;
 }
 .peopleList {
   padding-right: 18px;
@@ -755,7 +814,7 @@
 }
 .start .tiles {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 136px;
+  grid-template-rows: repeat(4, 136px) auto;
   --wp-tile-gap: 8px;
   gap: 8px;
 }
@@ -764,6 +823,6 @@
 }
 @media (max-width: 400px) {
   .start .tiles {
-    grid-auto-rows: 124px;
+    grid-template-rows: repeat(4, 124px) auto;
   }
 }

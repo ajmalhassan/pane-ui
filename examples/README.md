@@ -35,10 +35,10 @@ Changes stay in the current page unless you explicitly save a dashboard layout, 
 
 ## For coding agents
 
-The Next site serves `/llms.txt` and `/examples/<id>/source.md`. The latter includes setup, an entry point and all listed files as fenced code. Find all IDs in [the catalog](shared/catalog.ts). Read the [agent guide](../skills/pane-ui/SKILL.md) at `/agent.md` and the generated API manifest at `/api.json`. The endpoints read a fixed allowlist at build time. External imports in shared examples must come from React or public Pane UI exports. The [decision log](../docs/example-decisions.md) explains which concerns belong in the host.
+The Next site serves `/llms.txt` and `/examples/<id>/source.md`. The latter includes setup, an entry point and all listed files as fenced code. Find all IDs in [the catalog](shared/catalog.ts). Read the [agent guide](../skills/pane-ui/SKILL.md) at `/agent.md` and the generated API manifest at `/api.json`. The endpoints read a fixed allowlist at build time. External imports in shared examples must come from React or public Pane UI exports.
 
 Check changes with `npm run test:package`, `npm --prefix examples/vite run build`, `npm run build` and `LIBRARY_PRODUCTION=1 npm run test:site:browser` from the root. Install the Playwright browsers first.
 
 ## Motion in the examples
 
-Compare the fixed toolbar and sliding folders in Mail with its list-to-reader transition. The former uses Pivot and the latter uses ViewTransition. The packing list keeps the input still while the trip changes. Dashboard, Field Atlas and the shop use Reflow to move individual items. See [the decision log](../docs/example-decisions.md) for the checks to repeat when adding another example.
+Compare the fixed toolbar and sliding folders in Mail with its list-to-reader transition. The former uses Pivot and the latter uses ViewTransition. The packing list keeps the input still while the trip changes. Dashboard, Field Atlas and the shop use Reflow to move individual items. See [the quality standard](../docs/quality-standard.md) for the checks to repeat when adding another example.

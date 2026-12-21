@@ -1,0 +1,221 @@
+.studio {
+  box-sizing: border-box;
+  background: #101114;
+  color: #fafafa;
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) minmax(0, 23rem);
+  gap: clamp(3rem, 9vw, 10rem);
+  align-content: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 3rem 1.2rem;
+  font:
+    18px/1.55 "Segoe UI",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  color-scheme: dark;
+}
+.notes {
+  align-self: center;
+}
+.notes p {
+  color: #c5cad0;
+}
+.notes h1 {
+  font-weight: 200;
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -0.06em;
+  margin: 0.3em 0;
+}
+.notes .kicker {
+  font-weight: 600;
+  letter-spacing: 0.17em;
+  font-size: 12px;
+  color: #76c4ff;
+}
+.notes a {
+  color: #76c4ff;
+  text-underline-offset: 4px;
+  font-size: 0.9em;
+}
+.rate {
+  display: flex;
+  gap: 0.4rem;
+  border: 0;
+  padding: 0;
+  margin: 2rem 0;
+}
+.rate legend {
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+}
+.rate button {
+  border: 1px solid #858d99;
+  background: none;
+  color: inherit;
+  font: inherit;
+  min-width: 60px;
+  padding: 0.45rem;
+  cursor: pointer;
+}
+.rate [aria-pressed="true"] {
+  background: #81caff;
+  border-color: #81caff;
+  color: #000;
+}
+.device {
+  isolation: isolate;
+  min-width: 0;
+  height: min(750px, 93svh);
+  min-height: 560px;
+  outline: 1px solid #44454a;
+  box-shadow: 0 24px 80px #0007;
+}
+.tray {
+  padding: 8px 14px 4px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.tray svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 5px;
+}
+.tiles {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-rows: auto !important;
+  gap: 8px !important;
+  padding: 14px;
+}
+.tiles > div {
+  grid-column: span 1 !important;
+  grid-row: span 1 !important;
+  aspect-ratio: 1;
+  min-height: 0 !important;
+}
+.tiles > div:nth-child(3) {
+  grid-column: span 2 !important;
+  aspect-ratio: 2.05;
+}
+.tile {
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: var(--wp-accent);
+  color: var(--wp-on-accent);
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  border: 0;
+}
+.tile > svg {
+  width: 43%;
+  height: 43%;
+}
+.tile > svg[role="img"] {
+  width: 100%;
+  height: 100%;
+}
+.tile > strong {
+  font-size: 4rem;
+  font-weight: 200;
+}
+.tile > span {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: start;
+  font-weight: 500;
+  padding: 1.2rem 0.6rem 0.45rem;
+  font-size: 1rem;
+}
+.tile:has(.faces) > span,
+.tile:has(svg[role="img"]) > span {
+  background: linear-gradient(transparent, #000c);
+  color: white;
+}
+.faces,
+.friends {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+}
+.faces svg,
+.friends svg {
+  width: 100%;
+  height: 100%;
+}
+.list {
+  padding: 1rem;
+}
+.context {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+}
+.list h2 {
+  font-size: 3.25rem;
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+  font-weight: 300;
+  margin: 0 0 1.2rem;
+}
+.row,
+.contact {
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  color: inherit;
+  background: none;
+  border: 0;
+  width: 100%;
+  font: inherit;
+  text-align: start;
+  font-size: 1.5rem;
+  font-weight: 300;
+  padding: 12px 0;
+}
+.contact {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.27rem;
+}
+.contact svg {
+  width: 56px;
+  height: 56px;
+}
+.row small {
+  font-size: 1rem;
+  color: var(--wp-muted);
+}
+.bubble {
+  padding: 1rem 1.5rem;
+  color: var(--wp-on-accent);
+  background: var(--wp-accent);
+}
+.device button:focus-visible,
+.device input:focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: -4px;
+}
+.device button {
+  cursor: pointer;
+}
+@media (max-width: 740px) {
+  .studio {
+    grid-template-columns: minmax(0, 23rem);
+    gap: 24px;
+    padding: 1.2rem;
+  }
+  .device {
+    grid-row: 1;
+    height: min(177vw, 720px);
+  }
+}

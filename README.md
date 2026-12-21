@@ -4,7 +4,13 @@ A React component library inspired by Windows Phone: light, spacious typography,
 
 **Public alpha.** Install `@pane-ui/react@alpha` from npm. Licensed under MIT; APIs may change before 1.0. See the support documentation for verified coverage and remaining manual checks.
 
-Use `@pane-ui/react@0.1.0-alpha.2` for the motion, typography, board, editing and spatial navigation APIs. See the [18 examples](examples/README.md) and [build guide for coding agents](skills/pane-ui/SKILL.md).
+Use `@pane-ui/react@0.1.0-alpha.2` for the motion, typography, board, editing and spatial navigation APIs. See the [18 examples](examples/README.md) and [web consumer guide for coding agents](skills/pane-ui/SKILL.md).
+
+**Working on Pane UI itself?** Start with the [cross-SDK guide](docs/cross-sdk.md) for setup, paired source files and verification. [AGENTS.md](AGENTS.md) links the contributor skills for SDK changes, launcher screens and motion studies.
+
+## Android and iOS preview
+
+The [React Native library](packages/react-native/README.md) is a local alpha for Android and iOS. Try the [Expo Start screen](examples/expo/README.md) or review the [device checklist](examples/expo/README.md). The preview includes Airwaves and a [Phone 8.1 demo](docs/windows-phone-motion.md) based on a Lumia screen recording. Mobile setup is separate from the published React package.
 
 ## Run the project site
 
@@ -18,34 +24,38 @@ npm run dev
 
 Open [the project homepage](http://localhost:3000). The site includes:
 
-| Route                  | What to explore                                                                               |
-| ---------------------- | --------------------------------------------------------------------------------------------- |
-| `/`                    | Interactive Start homepage with live tiles and app transitions                                |
-| `/about`               | Project introduction, foundations and component showcases                                     |
-| `/docs`                | Installation, foundations and component API documentation with interactive previews           |
-| `/examples`            | Example gallery and reusable source                                                           |
-| `/examples/home`       | Smart home · Change a scene and inspect individual devices                                    |
-| `/examples/dashboard`  | Personal dashboard · Move, resize and pin tiles, undo an edit and save locally                |
-| `/examples/blog`       | Field Notes · Search the journal, open a story and save it for later                          |
-| `/examples/portfolio`  | Studio Nila · Read a design brief and return to the selected project                          |
-| `/examples/analytics`  | Delivery analytics · Compare periods and inspect the underlying data table                    |
-| `/examples/station`    | Coast Rail · Change stations and save departures on this device                               |
-| `/examples/departures` | Departures · Filter flights, simulate a failed update and retry                               |
-| `/examples/music`      | Nearfield · Browse records and play a synthesized preview                                     |
-| `/examples/shop`       | Counterform · Adjust basket quantities and complete a simulated order                         |
-| `/examples/projects`   | Field Atlas · Create a task, change its stage and undo                                        |
-| `/examples/start`      | The complete Start launcher, artwork and reversible navigation                                |
-| `/examples/beats`      | A playable Web Audio step sequencer                                                           |
-| `/examples/pack`       | Illustrated packing lists with undo                                                           |
-| `/examples/focus`      | A countdown timer with a session history                                                      |
-| `/api.json`            | Generated API manifest with theme defaults, exports and types                                 |
-| `/agent.md`            | A coding guide for building boards and editors from the public API                            |
-| `/llms.txt`            | Index of example source and setup guides                                                      |
-| `/examples/settings`   | Settings form with validation, theme preview, save and reset                                  |
-| `/examples/inbox`      | Search, read state, compose dialog and local Sent messages                                    |
-| `/phone`               | Interactive phone recreation with Start, app list, People, Messages, Photos and Settings      |
-| `/library`             | Detailed component and motion workshop                                                        |
-| `/portfolio`           | Original portfolio; supporting `/blog`, `/projects/...` and `/resume` routes remain available |
+| Route                  | What to explore                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------ |
+| `/`                    | Interactive Start homepage with live tiles and app transitions                                         |
+| `/about`               | Project introduction, foundations and component showcases                                              |
+| `/docs`                | Installation, foundations and component API documentation with interactive previews                    |
+| `/examples`            | Example gallery and reusable source                                                                    |
+| `/examples/home`       | Smart home · Change a scene and inspect individual devices                                             |
+| `/examples/dashboard`  | Personal dashboard · Move, resize and pin tiles, undo an edit and save locally                         |
+| `/examples/blog`       | Field Notes · Search the journal, open a story and save it for later                                   |
+| `/examples/portfolio`  | Studio Nila · Read a design brief and return to the selected project                                   |
+| `/examples/analytics`  | Delivery analytics · Compare periods and inspect the underlying data table                             |
+| `/examples/station`    | Coast Rail · Change stations and save departures on this device                                        |
+| `/examples/departures` | Departures · Filter flights, simulate a failed update and retry                                        |
+| `/examples/music`      | Nearfield · Browse records and play a synthesized preview                                              |
+| `/examples/shop`       | Counterform · Adjust basket quantities and complete a simulated order                                  |
+| `/examples/projects`   | Field Atlas · Create a task, change its stage and undo                                                 |
+| `/examples/start`      | The complete Start launcher, artwork and reversible navigation                                         |
+| `/examples/beats`      | A playable Web Audio step sequencer                                                                    |
+| `/examples/pack`       | Illustrated packing lists with undo                                                                    |
+| `/examples/focus`      | A countdown timer with a session history                                                               |
+| `/api.json`            | Generated API manifest with theme defaults, exports and types                                          |
+| `/agent.md`            | A coding guide for building boards and editors from the public API                                     |
+| `/llms.txt`            | Index of example source and setup guides                                                               |
+| `/examples/settings`   | Settings form with validation, theme preview, save and reset                                           |
+| `/examples/inbox`      | Search, read state, compose dialog and local Sent messages                                             |
+| `/phone/launcher`      | Start, All Apps, 20 destinations including Shopping list, Classic layout and live artwork              |
+| `/phone/sdk`           | Local [Phone SDK](content/docs/phone.mdx) playground with launch speed, nested navigation and controls |
+| `/phone`               | Interactive phone recreation with Start, app list, People, Messages, Photos and Settings               |
+| `/library`             | Detailed component and motion workshop                                                                 |
+| `/portfolio`           | Original portfolio; supporting `/blog`, `/projects/...` and `/resume` routes remain available          |
+
+Try [Pane Home](examples/android-launcher/README.md) with `npm run build:launcher` for a single offline HTML file or `npm run build:android` for the ARM64 Android test APK. Android Home uses the same React Native SDK screen as **All apps → Launcher** in Expo, with a Kotlin module for installed apps and the optional Home role.
 
 The phone is a web demonstration, not an operating-system emulator. Sample messages and preferences stay local to the page session.
 
@@ -74,7 +84,7 @@ npm --prefix examples/vite ci
 npm --prefix examples/vite run dev
 ```
 
-See the [quality standard](docs/quality-standard.md), [agent guide](skills/pane-ui/SKILL.md) and [example decision log](docs/example-decisions.md) for design choices, gaps and follow-up work. Each gallery example serves complete source at `/examples/<id>/source.md`.
+See the [quality standard](docs/quality-standard.md) and [agent guide](skills/pane-ui/SKILL.md) for the checks to run on each example. Each gallery example serves complete source at `/examples/<id>/source.md`.
 
 The starter consumes the local built package and keeps its own exact dependencies and lockfile. See [example source and reuse notes](examples/README.md).
 
@@ -114,7 +124,7 @@ import "@pane-ui/react/styles.css";
 </Theme>;
 ```
 
-Read the [component API](packages/react/README.md), [design direction](docs/library-direction.md), [component roadmap](docs/component-roadmap.md), and [contributor guide](CONTRIBUTING.md).
+Read the [component API](packages/react/README.md) and [contributor guide](CONTRIBUTING.md).
 
 ## Included
 
@@ -158,10 +168,8 @@ npm run test:starter
 npm run test:next
 ```
 
-`test:package` installs the packed distribution into a clean temporary React consumer and server-renders it. Browser tests check tile geometry, touch contact, reduced motion, workshop interactions, and accessibility. The site browser gate uses the production build for docs search and phone journeys; install Playwright Chromium first with `npx playwright install chromium`. Set `ARTIFACT_BASE_URL=http://127.0.0.1:3101` to test an existing production preview instead of starting a managed server. See [the verification report](docs/library-verification.md) for measured results and remaining release work.
+`test:package` installs the packed distribution into a clean temporary React consumer and server-renders it. Browser tests check tile geometry, touch contact, reduced motion, workshop interactions, and accessibility. The site browser gate uses the production build for docs search and phone journeys; install Playwright Chromium first with `npx playwright install chromium`. Set `ARTIFACT_BASE_URL=http://127.0.0.1:3101` to test an existing production preview instead of starting a managed server.
 
 An independent project; not affiliated with Microsoft. The library code is MIT-licensed and does not bundle proprietary fonts. The website includes third-party reference imagery that is excluded from the MIT license; see [image sources and attribution](public/images/start/README.md).
-
-A focused [foundation review](docs/foundation-review.md) records the package boundaries, a verified hidden-state fix, and remaining release checks.
 
 See [support and release quality](docs/library-support.md) for browser evidence, bundle measurements and the remaining manual release gates.

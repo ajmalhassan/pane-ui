@@ -1,3 +1,4 @@
+import "@pane-ui/react/phone.css";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { PhoneDemo } from "@/examples/shared/phone/PhoneDemo";
@@ -36,8 +37,7 @@ export default function PhonePage() {
             <dl>
               <dt>01 / START</dt>
               <dd>
-                Open a tile. Watch the group turn away as its individual tiles
-                follow.
+                Swipe left for all apps or open a tile. Watch the others follow.
               </dd>
               <dt>02 / EXPLORE</dt>
               <dd>
@@ -50,8 +50,11 @@ export default function PhonePage() {
                 key to come home.
               </dd>
             </dl>
-            <Link className={styles.textLink} href="/docs/motion">
-              Read about the motion →
+            <Link className={styles.textLink} href="/phone/sdk">
+              Try the phone SDK →
+            </Link>
+            <Link className={styles.textLink} href="/phone/launcher">
+              Open the launcher →
             </Link>
             <p className={styles.note}>
               All content is local sample data. A browser demo, not an operating

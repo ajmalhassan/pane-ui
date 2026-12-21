@@ -31,6 +31,17 @@ for (const path of [
   "dist/typography.css",
   "dist/tiles.css",
   "dist/motion.css",
+  "dist/phone.js",
+  "dist/phone.d.ts",
+  "dist/phone.css",
+  "dist/live.js",
+  "dist/live.d.ts",
+  "dist/launcher.js",
+  "dist/launcher.d.ts",
+  "dist/launcher.css",
+  "dist/icons.js",
+  "dist/icons.d.ts",
+  "LICENSE-phosphor.txt",
   "README.md",
   "LICENSE",
 ]) {
@@ -51,6 +62,11 @@ for (const path of files.filter((path) => path.endsWith(".js"))) {
 }
 for (const name of [
   "Typography",
+  "PhoneControls",
+  "PhonePage",
+  "PhonePanorama",
+  "PhoneStack",
+  "PhoneCollections",
   "Pressable",
   "Tile",
   "Transition",
@@ -115,9 +131,13 @@ writeFileSync(
   `
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
+import {LauncherSurface,launcherLayout} from '@pane-ui/react/launcher';
+import {Glyph,glyphPaths} from '@pane-ui/react/icons';
+import {PhoneFrame,PhonePart} from '@pane-ui/react/phone';
 import { renderToString } from 'react-dom/server';
 import { Theme, TileLink, RevealTile, LiveTile, Transition, Stagger, Pivot, PivotList, PivotTrigger, PivotPanel, Panorama, TileSequence, BoardLink, TileCollection, ContentTile, QuantityStepper, Button, IconButton, AppBarLink, AppBarOverflow, ProgressDots, Field, TextField, TextArea, Checkbox, Switch, RadioGroup, Select, Slider, Progress, ProgressRing, MessageBanner, Dialog, AlertDialog, Menu, Popover, List, ListItem, SectionHeader, EmptyState } from '@pane-ui/react';
 const html = renderToString(h(Theme, {mode:'light'},
+  h(PhoneFrame,{initialRoute:'home',render:()=>h(PhonePart,{part:'heading'},'Phone SDK')}),
   h(TileLink, {href:'/hello',label:'hello'}, 'world'),
   h(RevealTile, {label:'details',front:'front',back:'back'}),
   h(LiveTile, {label:'news', accessibleLabel:'two updates',items:['one','two']}),
@@ -150,6 +170,12 @@ const html = renderToString(h(Theme, {mode:'light'},
   h(Switch, {label:'Sync',name:'sync'}),
   h(RadioGroup, {label:'Schedule',name:'schedule',options:[{value:'weekly',label:'Weekly'}],defaultValue:'weekly'})
 ));
+assert(html.includes('Phone SDK'));
+assert.equal(Object.keys(glyphPaths).length,74);
+assert(renderToString(h(Glyph,{name:'gear'})).includes('<path'));
+assert(renderToString(h(PhoneFrame,{initialRoute:'start',render:()=>null,renderStart:(_,presence)=>h(LauncherSurface,{presence,page:'start',onPageChange:()=>{},apps:[{id:'demo',label:'sample'}],pins:launcherLayout(['demo']),onPinsChange:()=>{},renderArt:()=>null})})).includes('Open sample'));
+assert(import.meta.resolve('@pane-ui/react/launcher.css').endsWith('/dist/launcher.css'));
+assert(import.meta.resolve('@pane-ui/react/phone.css').endsWith('/dist/phone.css'));
 assert(html.includes('href="/hello"'));
 assert(html.includes('visible content'));
 assert(!html.includes('absent content'));
@@ -192,6 +218,7 @@ const snippets = [];
 for (const guide of [
   "skills/pane-ui/SKILL.md",
   "content/docs/installation.mdx",
+  "content/docs/phone.mdx",
   "content/docs/transition.mdx",
   "content/docs/typography.mdx",
   "content/docs/tile-editor.mdx",
@@ -341,6 +368,7 @@ execFileSync(
     ...snippets,
     "shared/Demo.tsx",
     "shared/start/StartExample.tsx",
+    "shared/launcher/LauncherDemo.tsx",
   ],
   { cwd: temp, stdio: "inherit" },
 );

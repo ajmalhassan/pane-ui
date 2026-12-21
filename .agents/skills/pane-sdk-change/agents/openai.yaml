@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pane SDK change"
+  short_description: "Implement paired React and React Native behavior"
+  default_prompt: "Use $pane-sdk-change to make a shared SDK change and verify each consumer."

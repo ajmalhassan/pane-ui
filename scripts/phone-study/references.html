@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Pane UI · Lumia motion studies</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5f7fa;
+      --soft: #b4bac3;
+      --accent: #79d9ff;
+      background: #101114;
+      color: var(--ink);
+      font:
+        16px/1.45 "Segoe UI",
+        system-ui,
+        sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: clamp(14px, 2.3vw, 38px);
+    }
+    header,
+    .controls,
+    .track,
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    .top {
+      justify-content: space-between;
+    }
+    h1 {
+      font-weight: 300;
+      font-size: clamp(32px, 4vw, 62px);
+      letter-spacing: -0.05em;
+      margin: 0;
+      line-height: 1.16;
+    }
+    small,
+    .label {
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--soft);
+    }
+    select,
+    button {
+      border: 1px solid #60656f;
+      background: #1a1d22;
+      color: var(--ink);
+      padding: 9px 14px;
+      font: inherit;
+      border-radius: 2px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      background: #343945;
+    }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    button:disabled {
+      opacity: 0.52;
+      cursor: default;
+    }
+    a,
+    #family {
+      color: var(--accent);
+    }
+    #play {
+      background: var(--accent);
+      color: #051e26;
+      font-weight: 600;
+      border-color: transparent;
+      min-width: 120px;
+    }
+    #app {
+      min-width: 192px;
+      font-size: 19px;
+    }
+    #note {
+      max-width: 82ch;
+      margin: 12px 0;
+      color: #d1d7de;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 2.36fr repeat(3, 1fr);
+      gap: clamp(8px, 1vw, 16px);
+      margin-top: 22px;
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+    }
+    figcaption {
+      font-size: 14px;
+      color: var(--soft);
+      margin-bottom: 8px;
+    }
+    figcaption strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .stage {
+      background: black;
+      display: grid;
+      align-items: center;
+      height: clamp(260px, 28vw, 440px);
+      overflow: hidden;
+    }
+    iframe,
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      min-height: 0;
+      border: 0;
+    }
+    .track {
+      margin: 23px 0 14px;
+    }
+    input {
+      accent-color: var(--accent);
+    }
+    input[type="range"] {
+      flex: 1;
+      min-width: 110px;
+    }
+    output,
+    #sync {
+      font-variant-numeric: tabular-nums;
+      color: var(--soft);
+      font-size: 14px;
+    }
+    output {
+      width: 85px;
+    }
+    #sync {
+      margin-left: auto;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    footer {
+      margin-top: 22px;
+      border-top: 1px solid #353a42;
+      padding-top: 16px;
+      font-size: 14px;
+      color: var(--soft);
+    }
+    #offset {
+      width: 84px;
+      font: inherit;
+      background: #15181e;
+      border: 1px solid #60656f;
+      padding: 9px;
+      color: white;
+    }
+    #player {
+      min-height: 200px;
+    }
+    #meta {
+      font-size: 14px;
+    }
+    @media (max-width: 975px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      figure:first-child {
+        grid-column: 1/-1;
+      }
+      .stage {
+        height: clamp(190px, 51vw, 360px);
+      }
+      figure:first-child .stage {
+        height: clamp(205px, 47vw, 360px);
+      }
+      #sync {
+        margin: 0;
+      }
+      figcaption {
+        font-size: 12px;
+      }
+      #meta {
+        width: 100%;
+      }
+      button,
+      select {
+        padding: 8px;
+      }
+      #app {
+        width: 100%;
+      }
+      header label {
+        flex: 1;
+      }
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .stage span {
+      padding: 24px;
+      text-align: center;
+      color: var(--soft);
+    }
+    #app {
+      max-width: min(88vw, 440px);
+      min-width: min(88vw, 192px);
+    }
+    #pair {
+      color: var(--accent);
+    }
+    @media (min-width: 901px) {
+      .grid.no-video {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .grid.no-video > figure:first-child {
+        display: none;
+      }
+    }
+    @media (max-width: 900px) {
+      .no-video > figure:first-child {
+        display: none;
+      }
+    }
+  </style>
+  <main>
+    <div class="top">
+      <small>Pane UI &nbsp; / &nbsp; Motion studies &nbsp; 0.3.5</small
+      ><a href="Pane-Launcher.html">Try the launcher ↗</a>
+    </div>
+    <header>
+      <h1 id="heading">Lumia motion</h1>
+      <label
+        >Study
+        <select id="app"></select
+      ></label>
+    </header>
+    <p id="note"></p>
+    <div class="grid">
+      <figure>
+        <figcaption>
+          <strong>Original</strong> ·
+          <a id="source" target="_blank" rel="noopener"></a>
+        </figcaption>
+        <div class="stage">
+          <div id="player">Connect to view the original.</div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Web · 0.3.4</figcaption>
+        <div class="stage"><img id="before" alt="Earlier React capture" /></div>
+      </figure>
+      <figure>
+        <figcaption><strong>Web · 0.3.5</strong></figcaption>
+        <div class="stage"><img id="web" alt="Revised React capture" /></div>
+      </figure>
+      <figure>
+        <figcaption><strong>Android · 0.3.5</strong></figcaption>
+        <div class="stage">
+          <span id="noAndroid" hidden>No Android capture for this step</span>
+          <img id="android" alt="React Native emulator capture" />
+        </div>
+      </figure>
+    </div>
+    <div class="track">
+      <output id="time"></output
+      ><input
+        type="range"
+        aria-label="Time from alignment point"
+        id="cursor"
+        step="1"
+        min="-1200"
+        max="980"
+        value="-1200"
+      /><span id="sync"></span>
+    </div>
+    <div class="controls">
+      <button id="play" disabled>Play</button><button id="reset">Replay</button>
+      <button id="pair" hidden></button>
+      <button id="prev" aria-label="Back 40 milliseconds">−40 ms</button
+      ><button id="next" aria-label="Forward 40 milliseconds">+40 ms</button>
+      <select id="speed" aria-label="Playback speed">
+        <option value=".25">0.25×</option>
+        <option value=".5">0.5×</option>
+        <option value="1">1×</option>
+      </select>
+      <select id="align" aria-label="Alignment">
+        <option value="reveal">Align reveals</option>
+        <option value="tap">Align taps</option>
+      </select>
+      <label
+        >Source offset
+        <input
+          type="number"
+          id="offset"
+          value="0"
+          step="40"
+          min="-1500"
+          max="1500"
+        />ms</label
+      >
+      <label><input type="checkbox" id="local" /> Pane only</label>
+    </div>
+    <footer>
+      <div class="top"><span id="meta"></span><span id="family"></span></div>
+      <p>
+        Zero marks the estimated tap or the start of the incoming view. Use the
+        offset to fine-tune the original. The phone footage plays on YouTube and
+        controls the clock. Pane holds the last captured frame between updates.
+        Select Pane only to review offline.
+      </p>
+    </footer>
+  </main>
+  <script src="index.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      cursor = $("cursor"),
+      app = $("app"),
+      sides = ["before", "web", "android"];
+    let study,
+      player,
+      ready = false,
+      cued = false,
+      localTime = 0,
+      playing = false,
+      awaiting = false,
+      frames,
+      stamp,
+      lastProgress,
+      stalled = false,
+      videoError = false;
+    const online = () => !!study.video && !$("local").checked;
+    const origin = () =>
+      study[$("align").value] + Number($("offset").value) / 1000;
+    const at = () => origin() + Number(cursor.value) / 1000;
+    const paint = (ms) => {
+      cursor.value = String(Math.round(ms));
+      const t = Number(cursor.value);
+      $("time").textContent = (t > 0 ? "+" : "") + t + " ms";
+      $("sync").textContent = online()
+        ? videoError
+          ? "Video unavailable · select Pane only"
+          : stalled
+            ? "Source stalled · replay or select Pane only"
+            : !cued
+              ? "Connecting to YouTube…"
+              : awaiting
+                ? "Syncing…"
+                : at().toFixed(2) + " s · source"
+        : "Local captures";
+      if (!frames) return;
+      for (const key of sides) {
+        const list = frames[key];
+        if (!list) continue;
+        const time =
+          t +
+          ($("align").value === "tap"
+            ? 0
+            : key === "android"
+              ? study.native
+              : study.web);
+        const frame = list.findLast(([ms]) => ms <= time) || list[0];
+        if ($(key).dataset.time !== String(frame[0])) {
+          $(key).dataset.time = frame[0];
+          $(key).src = "data:image/jpeg;base64," + frame[1];
+        }
+      }
+    };
+    function controls() {
+      $("play").textContent = playing
+        ? "Pause"
+        : Number(cursor.value) >= Number(cursor.max)
+          ? "Replay"
+          : "Play";
+      $("play").disabled = !frames || (online() && (!cued || videoError));
+      $("reset").disabled = $("play").disabled;
+      $("reset").hidden = $("play").textContent === "Replay";
+    }
+    function stop() {
+      playing = false;
+      awaiting = false;
+      if (ready) player.pauseVideo();
+      controls();
+    }
+    function seek(t) {
+      stop();
+      paint(t);
+      if (cued && online()) {
+        player.seekTo(at(), true);
+        player.pauseVideo();
+      }
+    }
+    function play() {
+      if ($("play").disabled) return;
+      if (playing) {
+        stop();
+        return;
+      }
+      if (Number(cursor.value) >= Number(cursor.max)) paint(cursor.min);
+      localTime = Number(cursor.value);
+      stamp = lastProgress = performance.now();
+      stalled = false;
+      playing = true;
+      if (online()) {
+        awaiting = true;
+        player.mute();
+        player.seekTo(at(), true);
+        player.setPlaybackRate(Number($("speed").value));
+        player.playVideo();
+      }
+      controls();
+      paint(cursor.value);
+    }
+    function tick(now) {
+      if (playing) {
+        if (online()) {
+          const state = player.getPlayerState();
+          const s = player.getCurrentTime();
+          if (now - lastProgress > 8500) {
+            stalled = true;
+            stop();
+            paint(cursor.value);
+          } else if (state === 1 && (!awaiting || Math.abs(s - at()) < 0.45)) {
+            if (awaiting || Math.abs(s - at()) > 0.0005) lastProgress = now;
+            awaiting = false;
+            paint((s - origin()) * 1000);
+          } else if (!awaiting && (state === 2 || state === 0)) stop();
+        } else {
+          localTime += (now - stamp) * Number($("speed").value);
+          paint(localTime);
+        }
+        stamp = now;
+        if (Number(cursor.value) >= Number(cursor.max)) stop();
+      }
+      requestAnimationFrame(tick);
+    }
+    function cue() {
+      cued = false;
+      if (ready && study.video) {
+        player.mute();
+        player.cueVideoById({ videoId: study.video, startSeconds: at() });
+      }
+      controls();
+      paint(cursor.value);
+    }
+    function receive(id, data) {
+      if (id !== study.id) return;
+      frames = data;
+      $("noAndroid").hidden = !!frames.android;
+      $("android").hidden = !frames.android;
+      for (const key of ["web", "before"])
+        $(key).closest("figure").hidden = !frames[key];
+      $("android").alt = frames.android
+        ? "React Native emulator capture"
+        : "Android capture unavailable";
+      paint(cursor.value);
+      controls();
+    }
+    function align() {
+      cursor.max =
+        $("align").value === "tap"
+          ? Math.ceil(1000 * (study.reveal - study.tap)) + 950
+          : 980;
+    }
+    function choose() {
+      stop();
+      study =
+        catalog.find((item) => item.id === location.hash.slice(1)) ||
+        catalog[0];
+      app.value = study.id;
+      const pair = catalog.find((item) => item.id === study.pair);
+      $("pair").hidden = !pair;
+      if (pair) {
+        $("pair").textContent = "View " + pair.name.split(" · ").at(-1);
+        $("pair").onclick = () => (location.hash = pair.id);
+      }
+      document
+        .querySelector(".grid")
+        .classList.toggle("no-video", !study.video);
+      $("offset").parentElement.hidden = !study.video;
+      $("local").parentElement.hidden = !study.video;
+      $("source").closest("figure").hidden = !study.video;
+      $("noAndroid").hidden = true;
+      if (study.inside) {
+        $("align").hidden = true;
+        cursor.min = study.video ? "-480" : "-120";
+      }
+      frames = null;
+      videoError = stalled = false;
+      $("heading").textContent = study.name.toLowerCase();
+      $("family").textContent = study.preset;
+      $("note").textContent = study.note;
+      $("source").textContent = study.source + " ↗";
+      $("source").href =
+        "https://www.youtube.com/watch?v=" +
+        study.video +
+        "&t=" +
+        Math.floor(study.tap - 1) +
+        "s";
+      $("offset").value = 0;
+      align();
+      cursor.value = cursor.min;
+      $("meta").textContent =
+        "Estimated source tap " +
+        study.tap.toFixed(2) +
+        " s · reveal " +
+        study.reveal.toFixed(2) +
+        " s";
+      if (study.inside)
+        $("meta").textContent = study.video
+          ? "Source cue " + study.tap.toFixed(2) + " s"
+          : "Pane only · no matched recording";
+      for (const key of sides) {
+        $(key).removeAttribute("src");
+        delete $(key).dataset.time;
+      }
+      const script = document.createElement("script");
+      script.src = "frames/" + study.id + ".js";
+      script.onload = () => script.remove();
+      script.onerror = () => {
+        $("sync").textContent = "Missing local frames";
+      };
+      document.body.appendChild(script);
+      cue();
+    }
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player("player", {
+        width: "100%",
+        height: "100%",
+        playerVars: { playsinline: 1 },
+        events: {
+          onReady() {
+            ready = true;
+            cue();
+          },
+          onStateChange({ data }) {
+            // A new cue cancels an early playVideo request. Only enable
+            // playback after the player has acknowledged the new source.
+            if (data === 5) {
+              cued = true;
+              controls();
+              paint(cursor.value);
+            }
+            if (data === 1 && online() && cued && !playing) {
+              player.setPlaybackRate(Number($("speed").value));
+              lastProgress = performance.now();
+              stalled = false;
+              playing = true;
+              controls();
+            }
+          },
+          onError() {
+            videoError = true;
+            stop();
+            paint(cursor.value);
+          },
+        },
+      });
+    }
+    for (const row of catalog) app.add(new Option(row.name, row.id));
+    app.onchange = () => (location.hash = app.value);
+    window.onhashchange = choose;
+    $("play").onclick = play;
+    $("reset").onclick = () => {
+      stop();
+      paint(cursor.min);
+      play();
+    };
+    $("next").onclick = () => seek(+cursor.value + 40);
+    $("prev").onclick = () => seek(+cursor.value - 40);
+    $("local").onchange = () => {
+      stalled = false;
+      seek(cursor.value);
+    };
+    $("speed").onchange = () => {
+      if (online() && ready) player.setPlaybackRate(Number($("speed").value));
+    };
+    $("align").onchange = () => {
+      align();
+      seek(cursor.min);
+    };
+    $("offset").onchange = () => seek(cursor.value);
+    cursor.oninput = () => seek(cursor.value);
+    choose();
+    requestAnimationFrame(tick);
+  </script>
+  <script async src="https://www.youtube.com/iframe_api"></script>
+</html>

@@ -1,6 +1,8 @@
 # Contributing
 
-Pane UI is an independent Windows Phone inspired React library, published on npm as `@pane-ui/react` under the MIT license. It is a public alpha; APIs may change before 1.0.
+Pane UI includes the public React alpha (`@pane-ui/react`) and a local React Native preview for Android and iOS. Both are MIT licensed. APIs may change before 1.0.
+
+For SDK and launcher work, follow the [cross-SDK guide](docs/cross-sdk.md). It covers clean installs, generated sources, consumer refreshes and paired tests. The [agent instructions](AGENTS.md) link three reusable contributor workflows.
 
 ## Report a bug or request a feature
 
@@ -25,11 +27,18 @@ For the standalone [Next.js App Router consumer](examples/next/README.md), run `
 
 For the standalone React consumer, follow [examples/vite/README.md](examples/vite/README.md). All seventeen examples share source with the site. The starter uses a local package dependency, not a public registry package.
 
+## Mobile development
+
+The [Expo setup](examples/expo/README.md) uses independent mobile installs. Run `npm run test:mobile` after changing mobile code or the web theme tokens. Review [device checks](docs/cross-sdk.md#verification) before extending support claims.
+
 ## Where code belongs
 
+- `packages/react-native` contains the Android and iOS library.
+- `examples/expo` contains its consumer and interaction tests.
 - `packages/react/src`: framework-independent library, CSS, and types.
 - `app/(site)` and `components/site`: project homepage, gallery, example routes and site presentation.
 - `app/(documentation)`, `content/docs`, `components/docs` and `mdx-components.tsx`: Nextra routing, MDX reference and interactive previews.
+- `examples/shared/launcher` contains the web launcher and the model shared with Expo. The Android host lives in `examples/expo/modules/pane-home`.
 - `examples/shared/phone`: phone recreation, application state and screen content.
 - `examples/shared`: the shared example components, their CSS modules and the catalog used by the gallery, Markdown routes and Vite.
 - `examples/vite`: independent React consumer, its own manifest and lockfile.
@@ -45,7 +54,7 @@ Keep React as a peer dependency. Core components must not import Next.js, applic
 
 ## Add an example
 
-1. Pick a real task and define a successful outcome using the [quality standard](docs/quality-standard.md). Record API gaps and tradeoffs in the [decision log](docs/example-decisions.md).
+1. Pick a real task and define a successful outcome using the [quality standard](docs/quality-standard.md).
 2. Keep the example and styles in `examples/shared`. Use React and public Pane UI imports. Own the demo data, storage and routing in the application. Start with the [screen recipe](skills/pane-ui/SKILL.md#build-the-screen-before-styling-it). Use a single PageHeader at level 2 inside the gallery and inherit the Theme font. Check the first render with JavaScript off and at 320px with enlarged text.
 3. Register the entry point and every source file in [catalog.ts](examples/shared/catalog.ts), register the lazy entry in [Vite](examples/shared/Demo.tsx) and [Next](components/site/SiteDemo.tsx) and provide gallery artwork. Check the gallery, Markdown source and standalone Vite route.
 4. Add interaction coverage in [start-examples.spec.ts](tests/e2e/start-examples.spec.ts). Check narrow layouts, keyboard use, reduced motion, focus after closing, empty states and recovery. Run the package verifier to catch hidden dependencies.
@@ -85,7 +94,7 @@ Review text wrapping, 320px containers, light/dark themes, accents, RTL, large t
 
 ## Changes and release
 
-Every package release, including alphas, requires a [fresh-agent build and review](docs/fresh-agent.md). Prepare it with `npm run release:prepare-agent`. Commit the evidence record and run `npm run release:check-agent` against the final candidate.
+Every package release, including alphas, requires a [fresh-agent build and review](docs/fresh-agent.md). Prepare it with `npm run release:prepare-agent`. Keep the evidence private and run `npm run release:check-agent` against the final candidate.
 
 For local distribution, run `npm run build:library` and `npm pack ./packages/react` from the root. Install the resulting `.tgz` by its actual path in a separate React 19 consumer. `npm pack` creates a local archive; neither this workflow nor the Vite starter publishes a registry package.
 

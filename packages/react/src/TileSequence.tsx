@@ -6,6 +6,7 @@ import {
   useRef,
   type HTMLAttributes,
   type ReactNode,
+  type RefObject,
 } from "react";
 import {
   useBrowserLayoutEffect,
@@ -13,6 +14,7 @@ import {
   watchMotion,
   turnEasing,
 } from "./usePresence.js";
+import type { startWave } from "./startWaveWeb.js";
 import type { TileAppearance } from "./Tile.js";
 
 export interface TileSequenceItem {
@@ -36,8 +38,10 @@ export interface TileSequenceProps
   /** Static decorations sharing the grid, outside the animated tracks. */
   overlay?: ReactNode;
   /** A tile wave in a shared perspective by default. */
-  mode?: "layered" | "group" | "individual";
-  /** Used only by individual mode. */
+  mode?: "layered" | "group" | "individual" | typeof startWave;
+  /** Start wave clipping surface. Defaults to the nearest StartPager or browser viewport. */
+  viewportRef?: RefObject<HTMLElement | null>;
+  /** Held until last in individual and Start departures. */
   selectedId?: string;
   duration?: number;
   interval?: number;
@@ -59,9 +63,10 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
       appear = false,
       retainSpace = false,
       selectedId,
+      viewportRef,
       mode = "layered",
-      duration = mode === "layered" ? 220 : 260,
-      interval = mode === "layered" ? 33 : 40,
+      duration,
+      interval,
       direction = "forward",
       onEntered,
       onExited,
@@ -100,19 +105,8 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
       const sign = (direction === "forward") === entering ? 1 : -1;
       // Group-only mode owns the root. Layered mode projects each tile through
       // the same camera without moving the upper rows ahead of their wave.
-      const tracks = [
-        ...(mode === "group" && ids.length
-          ? [{ key: "group", element: root.current, index: 0, group: true }]
-          : []),
-        ...(mode !== "group"
-          ? tileOrder.map((id, index) => ({
-              key: `tile:${id}`,
-              element: nodes.current.get(id),
-              index,
-              group: false,
-            }))
-          : []),
-      ];
+      const group = mode === "group";
+      const tracks = group ? ["group"] : tileOrder;
       // Layout coordinates are unaffected by in-flight transforms. The positioned
       // root is the offset parent, so every leaf can address one camera.
       const width = Math.max(1, root.current?.clientWidth ?? 0);
@@ -136,38 +130,51 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
         finish(show);
       };
       const motion = watchMotion(settle);
-      const milliseconds = Number.isFinite(duration)
-        ? Math.max(0, duration)
-        : mode === "layered"
-          ? 220
-          : 260;
+      const milliseconds =
+        duration !== undefined && Number.isFinite(duration)
+          ? Math.max(0, duration)
+          : mode === "layered"
+            ? 220
+            : 260;
       const spacing = Math.min(
-        Number.isFinite(interval)
+        interval !== undefined && Number.isFinite(interval)
           ? Math.max(0, interval)
           : mode === "layered"
             ? 33
             : 40,
         240 / Math.max(1, tileOrder.length - 1),
       );
-      if (!tracks.length || props.hidden || motion.skip || milliseconds === 0)
+      if (!ids.length || props.hidden || motion.skip || milliseconds === 0)
         settle();
       else {
         const promises: Promise<unknown>[] = [];
         // Starting an animation invalidates style/layout. Read the whole wave
         // first so each subsequent tile does not force another layout flush.
-        const measuredTracks = tracks.map((track) => ({
-          ...track,
-          left: mode === "layered" ? track.element?.offsetLeft ?? 0 : 0,
-          top: mode === "layered" ? track.element?.offsetTop ?? 0 : 0,
-        }));
-        for (const {
-          key: id,
-          element,
+        const wave =
+          typeof mode === "function" && root.current
+            ? mode(
+                root.current,
+                nodes.current,
+                selectedId,
+                entering,
+                viewportRef?.current,
+                duration,
+              )
+            : undefined;
+        const measuredTracks = tracks.map((key) => {
+          const element = group ? root.current : nodes.current.get(key);
+          return {
+            key,
+            element,
+            left: layered ? element?.offsetLeft ?? 0 : 0,
+            top: layered ? element?.offsetTop ?? 0 : 0,
+          };
+        });
+        for (const [
           index,
-          group,
-          left,
-          top,
-        } of measuredTracks) {
+          { key, element, left, top },
+        ] of measuredTracks.entries()) {
+          const id = group ? "group" : "tile:" + key;
           if (!element || typeof element.animate !== "function") continue;
           const sampled = snapshots.current.get(id);
           const hidden: Keyframe = {
@@ -193,30 +200,33 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
                 ? "left center"
                 : "right center");
           try {
-            const animation = element.animate(
-              [
-                // Zero alpha lets browsers skip rasterizing delayed tiles until
-                // they move. Subpixel alpha prepares them without a visible flash.
-                {
-                  ...from,
-                  ...(prepare ? { opacity: 0.001 } : {}),
-                  transformOrigin,
-                },
-                { ...(entering ? resting : hidden), transformOrigin },
-              ],
-              {
-                duration: milliseconds,
-                // Interrupted frames move immediately; replaying their old stagger
-                // would freeze partially turned tiles at the reversal point.
-                delay: sampled || group ? 0 : index * spacing,
-                easing: layered
-                  ? entering
-                    ? "cubic-bezier(0, 0, 0.58, 1)"
-                    : "cubic-bezier(0.42, 0, 1, 1)"
-                  : turnEasing(entering),
-                fill: "both",
-              },
-            );
+            const animation = wave
+              ? wave(element, key, sampled)
+              : element.animate(
+                  [
+                    // Zero alpha lets browsers skip rasterizing delayed tiles until
+                    // they move. Subpixel alpha prepares them without a visible flash.
+                    {
+                      ...from,
+                      ...(prepare ? { opacity: 0.001 } : {}),
+                      transformOrigin,
+                    },
+                    { ...(entering ? resting : hidden), transformOrigin },
+                  ],
+                  {
+                    duration: milliseconds,
+                    // Interrupted frames move immediately; replaying their old stagger
+                    // would freeze partially turned tiles at the reversal point.
+                    delay: sampled || group ? 0 : index * spacing,
+                    easing: layered
+                      ? entering
+                        ? "cubic-bezier(0, 0, 0.58, 1)"
+                        : "cubic-bezier(0.42, 0, 1, 1)"
+                      : turnEasing(entering),
+                    fill: "both",
+                  },
+                );
+            if (!animation) continue;
             animations.push({ id, element, animation });
             promises.push(animation.finished.catch(() => undefined));
             if (prepare) animation.pause();
@@ -267,6 +277,7 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
       props.hidden,
       identities,
       selectedId,
+      viewportRef,
       duration,
       interval,
       direction,
@@ -281,7 +292,7 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
           .filter(Boolean)
           .join(" ")}
         data-state={phase}
-        data-mode={mode}
+        data-mode={typeof mode === "function" ? "start" : mode}
         data-direction={direction}
         hidden={(phase === "exited" && !retainSpace) || props.hidden}
         inert={unavailable || props.inert}

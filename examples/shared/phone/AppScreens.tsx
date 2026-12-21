@@ -1,10 +1,10 @@
-import { useId, useState } from "react";
+import { PhonePanorama } from "@pane-ui/react/phone";
+import { Fragment, useId, useState } from "react";
 import {
   AppBar,
   AppBarAction,
   Button,
   Field,
-  Panorama,
   Pressable,
   RadioGroup,
   TextArea,
@@ -49,7 +49,7 @@ const apps: { screen: Screen; label: string; icon: IconName }[] = [
 ];
 function Heading({ title, eyebrow }: { title: string; eyebrow?: string }) {
   return (
-    <header className={s.appHeader}>
+    <header data-phone-part="title" className={s.appHeader}>
       {eyebrow && <p>{eyebrow}</p>}
       <h2 tabIndex={-1} data-phone-heading>
         {title}
@@ -58,7 +58,6 @@ function Heading({ title, eyebrow }: { title: string; eyebrow?: string }) {
   );
 }
 export function AppScreens(p: AppScreensProps) {
-  const [query, setQuery] = useState("");
   const [recipient, setRecipient] = useState("");
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
@@ -75,47 +74,11 @@ export function AppScreens(p: AppScreensProps) {
     p.setPerson(message.recipient);
     if (p.screen === "compose") p.open("conversation", "compose-new");
   }
-  if (p.screen === "apps")
-    return (
-      <>
-        <Heading title="applications" />
-        <div className={s.appBody}>
-          <TextField
-            aria-label="Search applications"
-            placeholder="search applications"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <div className={s.appList}>
-            {apps
-              .filter((a) =>
-                a.label.toLowerCase().includes(query.toLowerCase()),
-              )
-              .map((a) => (
-                <Pressable
-                  key={a.screen}
-                  data-phone-focus={`app-${a.screen}`}
-                  onClick={() => p.open(a.screen, `app-${a.screen}`)}
-                >
-                  <span>
-                    <PhoneIcon name={a.icon} />
-                  </span>
-                  {a.label}
-                </Pressable>
-              ))}
-            {apps.every(
-              (a) => !a.label.toLowerCase().includes(query.toLowerCase()),
-            ) && <p>No applications found.</p>}
-          </div>
-        </div>
-      </>
-    );
   if (p.screen === "people")
     return (
       <>
-        <Heading title="people" />
-        <Panorama
-          aria-label="People sections"
+        <PhonePanorama
+          title="people"
           className={s.panorama}
           items={[
             {
@@ -191,9 +154,13 @@ export function AppScreens(p: AppScreensProps) {
   if (p.screen === "messages")
     return (
       <>
-        <Heading title="messaging" eyebrow="MESSAGES" />
+        <header className={s.appHeader}>
+          <p data-phone-part="title">MESSAGING</p>
+          <h2 data-phone-heading tabIndex={-1} data-phone-part="heading">
+            threads
+          </h2>
+        </header>
         <div className={s.appBody}>
-          <p className={s.pivotLabel}>threads</p>
           {[
             ...new Set([
               ...p.messages.map((m) => m.recipient),
@@ -205,6 +172,8 @@ export function AppScreens(p: AppScreensProps) {
             return (
               <Pressable
                 key={name}
+                data-phone-part="row"
+                data-phone-id={name}
                 className={s.thread}
                 data-phone-focus={`thread-${name}`}
                 onClick={() => {
@@ -213,7 +182,7 @@ export function AppScreens(p: AppScreensProps) {
                 }}
               >
                 <span>
-                  {name}
+                  <span data-phone-label="">{name}</span>
                   <time>
                     {last ? "now" : sampleIndex === 0 ? "09:37" : "yesterday"}
                   </time>
@@ -231,7 +200,7 @@ export function AppScreens(p: AppScreensProps) {
             );
           })}
         </div>
-        <AppBar className={s.appBar}>
+        <AppBar data-phone-part="content" className={s.appBar}>
           <AppBarAction
             data-phone-focus="compose-new"
             icon={<PhoneIcon name="add" />}
@@ -251,7 +220,10 @@ export function AppScreens(p: AppScreensProps) {
           title={p.person.split(" ")[0].toLowerCase()}
           eyebrow="MESSAGING"
         />
-        <div className={`${s.appBody} ${s.conversation}`}>
+        <div
+          data-phone-part="content"
+          className={`${s.appBody} ${s.conversation}`}
+        >
           <p className={s.conversationDate}>TODAY</p>
           <div className={s.received}>
             Coffee at the usual place?<small>09:37</small>
@@ -272,6 +244,7 @@ export function AppScreens(p: AppScreensProps) {
             ))}
         </div>
         <form
+          data-phone-part="content"
           className={s.reply}
           onSubmit={(e) => {
             e.preventDefault();
@@ -300,6 +273,7 @@ export function AppScreens(p: AppScreensProps) {
       <>
         <Heading title="new message" />
         <form
+          data-phone-part="content"
           className={`${s.appBody} ${s.compose}`}
           onSubmit={(e) => {
             e.preventDefault();
@@ -342,8 +316,10 @@ export function AppScreens(p: AppScreensProps) {
       <>
         <Heading title="photos" />
         <div className={s.appBody}>
-          <p className={s.pivotLabel}>camera roll</p>
-          <div className={s.photoGrid}>
+          <p data-phone-part="heading" className={s.pivotLabel}>
+            camera roll
+          </p>
+          <div data-phone-part="content" className={s.photoGrid}>
             {[0, 1, 2, 3, 1, 0].map((variant, i) => (
               <Pressable
                 key={i}
@@ -358,7 +334,9 @@ export function AppScreens(p: AppScreensProps) {
               </Pressable>
             ))}
           </div>
-          <p className={s.sectionNote}>6 moments · original demo artwork</p>
+          <p data-phone-part="content" className={s.sectionNote}>
+            6 moments · original demo artwork
+          </p>
         </div>
       </>
     );
@@ -366,14 +344,14 @@ export function AppScreens(p: AppScreensProps) {
     return (
       <>
         <Heading title={photos[p.photo].toLowerCase()} eyebrow="CAMERA ROLL" />
-        <div className={s.photoDetail}>
+        <div data-phone-part="content" className={s.photoDetail}>
           <Landscape variant={p.photo} />
           <p>
             {photos[p.photo]}
             <small>September 15 · Original vector artwork</small>
           </p>
         </div>
-        <AppBar className={s.appBar}>
+        <AppBar data-phone-part="content" className={s.appBar}>
           <AppBarAction
             icon={<PhoneIcon name="back" />}
             label="previous"
@@ -390,8 +368,10 @@ export function AppScreens(p: AppScreensProps) {
   return (
     <>
       <Heading title="settings" />
-      <div className={`${s.appBody} ${s.settings}`}>
-        <p className={s.pivotLabel}>theme</p>
+      <div data-phone-part="content" className={`${s.appBody} ${s.settings}`}>
+        <p data-phone-part="heading" className={s.pivotLabel}>
+          theme
+        </p>
         <RadioGroup
           label="Background"
           name={`${id}-background`}
@@ -423,6 +403,69 @@ export function AppScreens(p: AppScreensProps) {
           Your colors carry through every app and tile. Settings last until you
           reload.
         </p>
+      </div>
+    </>
+  );
+}
+
+export function AppsList({
+  open,
+  query,
+  setQuery,
+}: {
+  open: AppScreensProps["open"];
+  query: string;
+  setQuery: (s: string) => void;
+}) {
+  const matches = apps.filter((a) =>
+    a.label.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  return (
+    <>
+      <h2 className={s.srOnly} data-phone-heading tabIndex={-1}>
+        applications
+      </h2>
+      <div className={s.appsPane}>
+        <label
+          data-phone-part="row"
+          className={s.appSearch}
+          data-filtering={!!query}
+        >
+          <PhoneIcon name="search" />
+          <input
+            aria-label="Search applications"
+            placeholder="search apps"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+        <div className={s.appList}>
+          {matches.map((a, i) => (
+            <Fragment key={a.screen}>
+              {!query && a.label[0] !== matches[i - 1]?.label[0] && (
+                <span
+                  data-phone-part="row"
+                  className={s.appLetter}
+                  aria-hidden="true"
+                >
+                  {a.label[0].toLowerCase()}
+                </span>
+              )}
+              <Pressable
+                data-phone-part="row"
+                data-phone-id={a.screen}
+                data-phone-focus={`app-${a.screen}`}
+                onClick={() => open(a.screen, `app-${a.screen}`)}
+              >
+                <span>
+                  <PhoneIcon name={a.icon} />
+                </span>
+                {a.label}
+              </Pressable>
+            </Fragment>
+          ))}
+          {!matches.length && <p>No applications found.</p>}
+        </div>
       </div>
     </>
   );

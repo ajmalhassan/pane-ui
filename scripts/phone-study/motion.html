@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pane Home · Motion review</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      background: #0d0e10;
+      color: #fafafa;
+      font:
+        16px/1.45 "Segoe UI",
+        system-ui,
+        sans-serif;
+      --muted: #b7bbc2;
+      --line: #383a40;
+      --blue: #6cc7ff;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 1570px;
+      padding: 20px clamp(14px, 4vw, 66px) 40px;
+    }
+    header,
+    nav,
+    .controls,
+    .title,
+    footer {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+    }
+    header {
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(26px, 3.6vw, 47px);
+      line-height: 1.1;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      margin: 0;
+    }
+    a {
+      color: var(--blue);
+      text-underline-offset: 0.22em;
+    }
+    small,
+    footer,
+    p {
+      color: var(--muted);
+    }
+    p {
+      margin: 9px 0;
+    }
+    button,
+    select {
+      font: inherit;
+      padding: 7px 12px;
+      color: inherit;
+      border: 1px solid #696c71;
+      border-radius: 0;
+      background: #17191d;
+      cursor: pointer;
+      min-height: 40px;
+    }
+    button:hover,
+    select:hover {
+      background: #343740;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 3px;
+    }
+    #play {
+      background: #0764ac;
+      min-width: 93px;
+      border-color: transparent;
+    }
+    nav {
+      padding: 12px 0;
+      border-block: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+    nav label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+    }
+    nav select {
+      color: white;
+    }
+    #case {
+      min-width: 250px;
+    }
+    #status {
+      margin-left: auto;
+      color: var(--blue);
+    }
+    #stage {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: clamp(10px, 2vw, 34px);
+      min-height: 200px;
+    }
+    figure {
+      flex: 1;
+      min-width: 0;
+      max-width: min(31vh, 330px);
+      margin: 0;
+    }
+    figcaption {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: space-between;
+    }
+    figcaption span {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      outline: 1px solid var(--line);
+      background: black;
+      aspect-ratio: 360/652;
+      object-fit: contain;
+      object-position: top;
+    }
+    figure.android {
+      max-width: min(25.25vh, 269px);
+    }
+    figure.android img {
+      aspect-ratio: 234/520;
+    }
+    .crop img,
+    .crop .android img {
+      object-fit: cover;
+      aspect-ratio: 336/199;
+    }
+    .crop figure,
+    .crop .android {
+      max-width: 370px;
+    }
+    .crop {
+      margin-block: 24px;
+    }
+    .controls {
+      margin-top: 16px;
+    }
+    input[type="range"] {
+      flex: 1;
+      min-width: 80px;
+      accent-color: var(--blue);
+    }
+    output {
+      width: 80px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .title {
+      margin-top: 18px;
+    }
+    h2 {
+      font-size: 22px;
+      letter-spacing: -0.02em;
+      font-weight: 450;
+      margin: 0;
+    }
+    .title a {
+      margin-left: auto;
+    }
+    footer {
+      font-size: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      margin-top: 16px;
+    }
+    details {
+      max-width: 960px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #source {
+      margin: 15px auto;
+    }
+    #player {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16/9;
+    }
+    #readme {
+      max-width: 100ch;
+    }
+    #stage .online {
+      max-width: 42%;
+      flex: 1.8;
+    }
+    @media (max-width: 790px) {
+      nav {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 8px;
+      }
+      nav label {
+        min-width: 0;
+      }
+      nav label:first-child,
+      #status {
+        grid-column: 1/-1;
+      }
+      nav label select {
+        width: 0;
+      }
+      #stage:has(.lumia) .before,
+      #stage:has(.lumia) .android {
+        order: 2;
+      }
+      .controls {
+        position: sticky;
+        bottom: 0;
+        padding: 8px 0;
+        background: #0d0e10;
+        gap: 8px;
+      }
+      .controls #play {
+        min-width: 67px;
+      }
+      .controls output {
+        width: 72px;
+      }
+      .controls #rate {
+        min-width: 60px;
+        padding-inline: 4px;
+      }
+      nav select {
+        flex: 1;
+        min-width: 0 !important;
+      }
+      #status {
+        width: 100%;
+      }
+      figcaption {
+        font-size: 13px;
+        display: block;
+        min-height: 48px;
+      }
+      figcaption span {
+        display: block;
+      }
+      #stage {
+        flex-wrap: wrap;
+      }
+      figure {
+        flex: 1 1 36%;
+        max-width: 40vw;
+      }
+      figure.android {
+        max-width: 33vw;
+      }
+      #stage .online {
+        flex-basis: 100%;
+        max-width: 100%;
+      }
+      input[type="range"] {
+        order: 5;
+        flex-basis: 100%;
+      }
+      button,
+      select {
+        padding: 6px 10px;
+      }
+      .title a {
+        margin-left: 0;
+      }
+    }
+  </style>
+  <header>
+    <h1>motion review</h1>
+    <small
+      >Pane Home 0.3.4 &nbsp; / &nbsp; 19 apps &nbsp; / &nbsp;
+      <span id="count"></span> transitions</small
+    >
+  </header>
+  <nav>
+    <label
+      >App
+      <select id="app"></select></label
+    ><label
+      >Action
+      <select id="case"></select></label
+    ><button id="prev" aria-label="Previous action">←</button
+    ><button id="next" aria-label="Next action">→</button
+    ><span id="status" aria-live="polite"></span>
+  </nav>
+  <main>
+    <div id="stage"></div>
+    <div class="controls">
+      <button id="play">Play</button
+      ><button id="less" aria-label="Previous frame">−1</button
+      ><button id="more" aria-label="Next frame">+1</button
+      ><input
+        id="scrub"
+        type="range"
+        min="-100"
+        step="1"
+        aria-label="Elapsed milliseconds"
+      /><output id="time"></output
+      ><select aria-label="Playback speed" id="rate">
+        <option value=".125">⅛×</option>
+        <option selected value=".25">¼×</option>
+        <option value=".5">½×</option>
+        <option value="1">1×</option></select
+      ><label><input type="checkbox" id="loop" checked /> Loop</label>
+    </div>
+    <div class="title">
+      <h2 id="name"></h2>
+      <a id="original" target="_blank" rel="noopener">View original ↗</a
+      ><button id="online" hidden>Show recording</button>
+    </div>
+    <p id="note"></p>
+    <p id="readme"></p>
+  </main>
+  <footer>
+    <details>
+      <summary>How to read the comparison</summary>
+      <p>
+        Play defaults to quarter speed. Use the arrow keys to step to the next
+        available sample across all columns. Each caption shows the time of the
+        actual frame, with the last available image held between samples. No
+        interpolated frames.
+      </p>
+      <p>
+        The two React builds ran in Chromium at 360 × 652. Zero is the action in
+        the browser. Android samples come from a 720 × 1600 emulator and use an
+        approximate visual start. Screen sizes, content and compositor timing
+        differ. The Android column includes launches from the sample and Classic
+        tile layouts. The browser uses Start or a filtered All Apps list.
+        Compare the incoming app separately when the launch paths differ.
+        Android captures use the development build.
+      </p>
+      <p>
+        Original frames come from Nobel Tech’s Lumia 625 recording and the Nokia
+        People demo. The heading samples use the first readable text as zero and
+        show only the top of the screen. Offline samples are drawn from earlier
+        motion studies. Online chapters stream from the official player and can
+        be aligned by eye. Their starting points are approximate.
+      </p>
+      <p>
+        There is no matched reference for every app. Unmatched transitions
+        compare Pane releases. The highlighted implementation notes explain what
+        to inspect.
+      </p>
+    </details>
+    <a href="Pane-Launcher.html">Try the launcher ↗</a>
+  </footer>
+  <script src="index.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const names = {
+      lumia: "Lumia 625",
+      before: "React · 0.3.3",
+      after: "React · 0.3.4",
+      android: "Android",
+    };
+    const refs = {
+      "messaging-0": 57.441,
+      "messaging-1": 60.143,
+      "messaging-2": 67.117,
+      "people-1": 13.4,
+      "people-2": 17.8,
+      "phone-0": 19.169,
+      "phone-3": 29.863,
+      "photos-2": 173.34,
+      "photos-3": 179.012,
+      apps: 134.735,
+    };
+    const online = {
+      "phone-1": 20,
+      "phone-2": 27,
+      "phone-4": 36,
+      "phone-5": 41,
+      "calendar-0": 95,
+      "calendar-3": 99,
+      "calendar-4": 102,
+      "calendar-5": 103,
+      "calendar-6": 106,
+      "calendar-7": 109,
+      "calculator-1": 147,
+      "settings-0": 208,
+      "settings-1": 213,
+      "office-0": 126,
+    };
+    const crop = ["phone-0", "phone-3", "messaging-0"];
+    const anchors = {
+      "phone-0": [559, 563, 590],
+      "messaging-0": [590, 601, 590],
+    };
+    const notes = {
+      "messaging-1":
+        "Follow the name as the preview disappears. The conversation rises into view before the name descends. The previous build waited for the command bar to turn.",
+      "messaging-2":
+        "The conversation drops away. The selected name unfolds and the threads fade in. The command bar settles last.",
+      "people-1":
+        "Watch the selected name travel down and across as the portrait fades. The profile rises before its small heading arrives.",
+      "people-2":
+        "The original cuts directly to the list around 18.52 s. The missing return motion uses the continuous Messaging recording as a guide.",
+      "phone-0":
+        "The reference starts after a SIM warning. Compare the position of the first readable heading only. The two launches begin differently.",
+      "phone-3":
+        "The label leads the change. The old paragraph fades first and the incoming copy becomes visible later. A drag stays attached to the finger.",
+      "messaging-0":
+        "Watch the left edge of the first readable “threads” and the first conversation appearing underneath.",
+      "photos-2":
+        "Compare the pause as the grid disappears. The original opens a screenshot in All. Pane opens a landscape photo in Camera Roll.",
+      "photos-3":
+        "The image drops away before the grid returns. Navigation bars and image aspect ratios differ.",
+      "photos-1":
+        "Album to grid. The archived album reference is a still and cannot establish timing.",
+      apps: "Compare the leading edge of the alphabetized list. Both launchers start from the All Apps arrow.",
+      "store-1":
+        "Pinning an app returns directly to Start. The new tile should already occupy its final slot.",
+      "calculator-1":
+        "Digits update immediately on both builds. A delayed readout would slow repeated entry.",
+    };
+    const apps = {
+      phone:
+        "The keypad slides over history. Closing it reveals the retained screen. Contact selection uses a separate page.",
+      messaging:
+        "Watch the conversation list and bottom commands move independently.",
+      people:
+        "Check the title, section labels and contact rows as the active panel changes.",
+      photos:
+        "Check that the grid returns to the same selection and the image stays inside its mask.",
+      calendar:
+        "The date heading and grid change together. The view menu rises from the commands. A date inside the current month keeps the grid still.",
+      alarms:
+        "The reminder text should leave with the list. The editor rises as a single sheet.",
+      notes:
+        "Follow the empty state and command bar as the editor enters or leaves.",
+      office:
+        "The editor slides up from the same edge as Notes. The original Office footage only shows a document.",
+      mail: "Watch the sender, subject and body. The sender now moves with the detail page.",
+      browser:
+        "Watch the reading list caption leave with the rows and return above the saved articles.",
+      maps: "The map moves as a single layer while destination rows turn independently.",
+      store:
+        "Watch the catalog description and the row stagger. The pin command returns to Start.",
+      "data sense":
+        "Watch the heading, local storage total and supporting counts as the page enters and leaves.",
+      games:
+        "Only the changed score moves. The scoring controls keep their positions.",
+      wallet: "Watch the stamp count update inside the stationary card.",
+      camera:
+        "The viewfinder fills its original bounds as the scene changes. The camera controls use a separate bottom track.",
+      music:
+        "The artwork fades and the new track name settles above the controls. The native music demo has different content.",
+      calculator:
+        "The readout and keypad rows use a bounded stagger, even on tall screens.",
+      settings:
+        "Watch the controls and accent palette enter in order. The theme switch remains immediate.",
+    };
+    let preview = false;
+    let active,
+      data,
+      views = [],
+      times = [],
+      frame = 0,
+      playing = false,
+      start,
+      base,
+      loader,
+      player,
+      origin,
+      onlineMode = false;
+    const appNames = [...new Set(catalog.map((c) => c.app))].sort((a, b) =>
+      a === "Start" ? -1 : b === "Start" ? 1 : a.localeCompare(b),
+    );
+    $("app").replaceChildren(...appNames.map((a) => new Option(a, a)));
+    $("count").textContent = catalog.length;
+    function stop() {
+      playing = false;
+      $("play").textContent = "Play";
+      cancelAnimationFrame(frame);
+      player?.pauseVideo?.();
+    }
+    function draw(t) {
+      t = Math.round(Math.min(+$("scrub").max, Math.max(-100, t)));
+      $("scrub").value = t;
+      $("time").textContent = (t > 0 ? "+" : "") + t + " ms";
+      for (const v of views) {
+        const item = v.items.findLast((f) => f[0] <= t) || v.items[0];
+        if (v.last === item) continue;
+        v.last = item;
+        v.img.src =
+          "data:image/" +
+          (item[1].startsWith("iV") ? "png" : "jpeg") +
+          ";base64," +
+          item[1];
+        v.clock.textContent = Math.round(item[0]) + " ms";
+      }
+    }
+    function tick(now) {
+      if (!playing) return;
+      let t = base + (now - start) * Number($("rate").value);
+      const max = Number($("scrub").max);
+      if (t > max + 130) {
+        if (!$("loop").checked) {
+          draw(max);
+          stop();
+          return;
+        }
+        base = -100;
+        start = now;
+        t = base;
+        if (onlineMode) playSource();
+      }
+      draw(t);
+      frame = requestAnimationFrame(tick);
+    }
+    function playSource() {
+      if (!player?.seekTo) return;
+      player.mute();
+      player.seekTo(origin + base / 1000, true);
+      player.setPlaybackRate(+$("rate").value);
+      player.playVideo();
+    }
+    function play() {
+      if (playing) {
+        stop();
+        return;
+      }
+      if (!views.length) return;
+      base = preview ? -100 : +$("scrub").value;
+      preview = false;
+      if (base >= +$("scrub").max) base = -100;
+      playing = true;
+      $("play").textContent = "Pause";
+      start = performance.now();
+      if (onlineMode) playSource();
+      frame = requestAnimationFrame(tick);
+    }
+    function step(by) {
+      preview = false;
+      stop();
+      const t = +$("scrub").value;
+      draw(
+        by > 0
+          ? times.find((x) => x > t) ?? times.at(-1)
+          : times.findLast((x) => x < t) ?? times[0],
+      );
+      if (onlineMode)
+        player?.seekTo?.(origin + Number($("scrub").value) / 1000, true);
+    }
+    function choose(id) {
+      stop();
+      player?.destroy?.();
+      player = null;
+      onlineMode = false;
+      views = [];
+      data = null;
+      active =
+        catalog.find((c) => c.id === id) ||
+        catalog.find((c) => c.id === "messaging-1");
+      const c = active;
+      location.hash = c.id;
+      $("app").value = c.app;
+      $("case").replaceChildren(
+        ...catalog
+          .filter((x) => x.app === c.app)
+          .map((a, i) => new Option(i + 1 + " · " + a.label, a.id)),
+      );
+      $("case").value = c.id;
+      $("stage").replaceChildren();
+      $("stage").classList.toggle("crop", crop.includes(c.id));
+      $("name").textContent = c.app + " / " + c.label;
+      $("status").textContent = c.has
+        ? c.id === "people-2"
+          ? "Reference contains a cut"
+          : crop.includes(c.id)
+            ? "Original heading crop"
+            : "Original frames"
+        : online[c.id]
+          ? "Related recording"
+          : "Pane comparison";
+      $("note").textContent = notes[c.id] || apps[c.app] || "";
+      $("readme").textContent = anchors[c.id]
+        ? "Aligned at the first readable heading."
+        : c.has
+          ? "Original and emulator alignment is approximate."
+          : online[c.id]
+            ? location.protocol === "file:"
+              ? "Use View original for the surrounding footage. The chapter provides context only."
+              : "The linked chapter provides context. Use Show recording to compare the surrounding footage by eye."
+            : "No matching motion footage in the reference set.";
+      origin = refs[c.id] ?? online[c.id];
+      $("original").hidden = !origin;
+      $("original").href =
+        "https://www.youtube.com/watch?v=" +
+        (c.app === "people" ? "LzJKt_xyIWQ" : "no8WVvu5db4") +
+        "&t=" +
+        Math.floor(origin) +
+        "s";
+      $("online").hidden = !online[c.id] || location.protocol === "file:";
+      $("online").textContent = "Show recording";
+      loader?.remove();
+      loader = document.createElement("script");
+      loader.src = "frames/" + c.id + ".js";
+      loader.onerror = () => {
+        $("status").textContent = "Capture unavailable";
+      };
+      document.body.append(loader);
+    }
+    function receive(id, sides) {
+      if (id !== active.id) return;
+      data = sides;
+      const offsets = anchors[id] || [0, 0, 0],
+        list = [];
+      for (const [key, rows] of Object.entries(data)) {
+        const fig = document.createElement("figure");
+        fig.className = key;
+        const img = new Image(),
+          cap = document.createElement("figcaption"),
+          clock = document.createElement("span");
+        img.alt =
+          key === "lumia" && active.app === "people"
+            ? "Nokia demo"
+            : names[key];
+        cap.append(img.alt, clock);
+        fig.append(cap, img);
+        $("stage").append(fig);
+        const delta = offsets[["before", "after", "android"].indexOf(key)] || 0;
+        const items = rows.map(([t, d]) => [Math.round(t - delta), d]);
+        views.push({ img, clock, items });
+        list.push(...items.map((a) => a[0]));
+      }
+      const max = anchors[id] ? 235 : active.duration;
+      $("scrub").max = max;
+      times = [
+        ...new Set([
+          -100,
+          0,
+          max,
+          ...list.filter((x) => x >= -100 && x <= max),
+        ]),
+      ].sort((a, b) => a - b);
+      preview = true;
+      draw(anchors[id] ? 33 : id === "messaging-1" ? 400 : 0);
+    }
+    $("play").onclick = play;
+    $("scrub").oninput = (e) => {
+      stop();
+      preview = false;
+      draw(+e.target.value);
+      if (onlineMode)
+        player?.seekTo?.(origin + Number(e.target.value) / 1000, true);
+    };
+    $("less").onclick = () => step(-1);
+    $("more").onclick = () => step(1);
+    $("rate").onchange = () => {
+      if (playing) {
+        stop();
+        play();
+      }
+    };
+    $("prev").onclick = () =>
+      choose(catalog.at(catalog.indexOf(active) - 1).id);
+    $("next").onclick = () =>
+      choose(catalog[(catalog.indexOf(active) + 1) % catalog.length].id);
+    $("app").onchange = (e) =>
+      choose(catalog.find((c) => c.app === e.target.value).id);
+    $("case").onchange = (e) => choose(e.target.value);
+    window.onhashchange = () => {
+      if (location.hash.slice(1) !== active.id) choose(location.hash.slice(1));
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.target.matches("input,select,button,a,summary")) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        step(e.key === "ArrowRight" ? 1 : -1);
+      }
+      if (e.key === " ") {
+        e.preventDefault();
+        play();
+      }
+    });
+    function attach() {
+      if (!onlineMode) return;
+      player = new YT.Player("player", {
+        videoId: "no8WVvu5db4",
+        playerVars: { start: Math.floor(origin), playsinline: 1, rel: 0 },
+        events: {
+          onReady: () => {
+            player.mute();
+            player.cueVideoById({
+              videoId: "no8WVvu5db4",
+              startSeconds: origin,
+            });
+            $("readme").textContent =
+              "The player starts at about " +
+              origin +
+              " seconds. Use the source controls to inspect the surrounding chapter. Network buffering can shift the comparison.";
+          },
+          onError: () => {
+            $("readme").textContent =
+              "The recording could not play here. Use View original to open it.";
+          },
+        },
+      });
+    }
+    $("online").onclick = () => {
+      if (onlineMode) {
+        choose(active.id);
+        return;
+      }
+      stop();
+      draw(0);
+      onlineMode = true;
+      const fig = document.createElement("figure");
+      fig.className = "online";
+      fig.innerHTML =
+        '<figcaption>Lumia 625 · chapter</figcaption><div id="player"></div>';
+      $("stage").prepend(fig);
+      $("online").textContent = "Hide recording";
+      if (window.YT?.Player) attach();
+      else {
+        window.onYouTubeIframeAPIReady = attach;
+        const s = document.createElement("script");
+        s.src = "https://www.youtube.com/iframe_api";
+        s.onerror = () => {
+          $("readme").textContent =
+            "Use View original to open the source in a separate tab.";
+        };
+        document.head.append(s);
+      }
+    };
+    choose(location.hash.slice(1));
+  </script>
+</html>

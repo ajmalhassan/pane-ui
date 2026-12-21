@@ -31,7 +31,10 @@ export interface TileHubProps
       PageHeaderProps,
       "heading" | "level" | "context" | "actions" | "size"
     >,
-    Pick<TileBoardProps, "stackAt" | "navigation" | "wrap" | "captions"> {
+    Pick<
+      TileBoardProps,
+      "stackAt" | "navigation" | "wrap" | "captions" | "mode" | "viewportRef"
+    > {
   groups: readonly TileHubGroup[];
   /** Destination ID, or null for the board. Keep destination IDs stable during exit. */
   value: string | null;
@@ -107,6 +110,7 @@ export const TileHub = forwardRef<HTMLDivElement, TileHubProps>(
               joined
               {...board}
               {...boardProps}
+              selectedId={target ?? undefined}
               groups={groups.map((group) => ({
                 ...group,
                 items: group.items.map(

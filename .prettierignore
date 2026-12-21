@@ -11,7 +11,11 @@ package-lock.json
 # Local SDD and design exploration, git-ignored.
 .superpowers
 
-# The approved specification and its plans. These are signed-off documents
-# rather than source: `format` must not rewrite them, and `format:check` must
-# not report them.
-docs/superpowers
+packages/react-native/dist
+/packages/react-native/src/*.generated.ts
+examples/expo/.expo
+examples/expo/dist
+examples/expo/ios
+examples/expo/android
+examples/expo/start-assets
+/packages/react/src/glyphPaths.ts

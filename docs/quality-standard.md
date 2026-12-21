@@ -1,6 +1,6 @@
 # Pane UI quality standard
 
-A developer should be able to reproduce Start, then build a completely different product with the same public imports. A visitor should be able to finish a task in every demo. These are release criteria. Record exceptions and remaining manual checks in the [decision log](example-decisions.md).
+A developer should be able to reproduce Start, then build a completely different product with the same public imports. A visitor should be able to finish a task in every demo. These are release criteria.
 
 ## Acceptance checks
 
@@ -29,16 +29,3 @@ For each new example, pick one change a visitor can recognize on return. Test th
 ## Recurring release check
 
 For each release candidate, require a [fresh-agent build](fresh-agent.md) using the packed library and public docs. Preserve the first attempt, review the complete journey, log gaps and verify the final candidate against its evidence record.
-
-## Roadmap in execution order
-
-1. Stress the existing board with Smart Home. Generalize layout and spatial focus, unify tokens and document component choices.
-2. Prove the changes with unequal groups, spanning tiles, disabled controls and independent consumers.
-3. Make a personal dashboard editable with reordering, resizing, pinning, keyboard controls, undo and opt-in persistence.
-4. Exercise live content, pause and recovery with departures and a music collection.
-5. Add analytics, a portfolio and a blog. Surface a selection on Start and connect every example to complete source and standalone builds.
-6. Generate an API reference for tooling, ship an agent guide and test the documented path. Measure release readiness, including manual checks still needed.
-
-## Current status
-
-All six implementation steps have working examples in the checkout. See [decisions 09–24](example-decisions.md#2026-12-12--fifteen-examples-and-a-second-consumer) for results, costs and remaining manual release checks. Revisit each criterion when a new example exposes a limitation.

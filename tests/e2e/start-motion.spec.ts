@@ -194,3 +194,37 @@ test("replacing a sliding destination preserves the outgoing screen and panel po
     "city",
   );
 });
+
+test("Photos flips edge-on after 250 ms and lands at 750 ms on both turns", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator(".wp-tile-sequence")).toHaveAttribute(
+    "data-state",
+    "entered",
+  );
+  const rotor = page
+    .getByRole("link", { name: "Open photos", exact: true })
+    .locator(".wp-flip-rotor");
+  const frames = await rotor.evaluate((el) => {
+    const animation = el.getAnimations()[0];
+    animation.pause();
+    const { duration, delay } = animation.effect!.getTiming();
+    return [0.32, 0.76].map((start) =>
+      [-10, 125, 250, 500, 750, 1100].map((ms) => {
+        animation.currentTime = Number(delay) + Number(duration) * start + ms;
+        const m = new DOMMatrix(getComputedStyle(el).transform);
+        return (Math.atan2(m.m23, m.m22) * 180) / Math.PI;
+      }),
+    );
+  });
+  for (const [turn, samples] of frames.entries()) {
+    for (const [i, angle] of [0, 21.62, 90, 173.21, 180, 180].entries()) {
+      const delta = ((samples[i] - turn * 180 - angle + 540) % 360) - 180;
+      expect(Math.abs(delta)).toBeLessThan(0.5);
+    }
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(rotor).toHaveCSS("animation-name", "none");
+});

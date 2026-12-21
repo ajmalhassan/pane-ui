@@ -1,13 +1,34 @@
 "use client";
-import { useEffect, useReducer, useRef, useState } from "react";
-import { Pressable, Theme, Transition, TileMotion } from "@pane-ui/react";
-import { AppScreens, type Accent, type Message } from "./AppScreens";
+import { PhonePage } from "@pane-ui/react/phone";
+import {
+  useLayoutEffect,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
+import {
+  StartPager,
+  type StartPage,
+  Pressable,
+  Theme,
+  TileMotion,
+} from "@pane-ui/react";
+import { AppsList, AppScreens, type Accent, type Message } from "./AppScreens";
 import { StartScreen } from "./StartScreen";
 import { PhoneIcon } from "./PhoneIcons";
 import { initialNavigation, navigationReducer, type Screen } from "./state";
 import s from "./phone.module.css";
 export function PhoneDemo() {
   const [nav, dispatch] = useReducer(navigationReducer, initialNavigation);
+  const [page, setPage] = useState<StartPage>("start");
+  const [query, setQuery] = useState("");
+  const positions = useRef([0, 0]);
+  function changePage(next: StartPage) {
+    if (nav.phase !== "idle") return;
+    setPage(next);
+    if (next === "start") setQuery("");
+  }
   const [accent, setAccent] = useState<Accent>("blue");
   const [mode, setMode] = useState<"dark" | "light">("dark");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -19,27 +40,44 @@ export function PhoneDemo() {
   const visible = nav.phase === "idle" || nav.phase === "entering";
   function open(screen: Screen, trigger?: string) {
     interacted.current = true;
+    if (screen === "apps") {
+      if (nav.screen !== "start") dispatch({ type: "home" });
+      changePage("apps");
+      return;
+    }
+    if (nav.screen === "start")
+      positions.current = Array.from(
+        root.current?.querySelectorAll("[data-pane]") ?? [],
+        (node) => node.scrollTop,
+      );
     dispatch({ type: "open", screen, trigger });
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (nav.phase === "mounting") {
       if (scroll.current) scroll.current.scrollTop = 0;
+      if (nav.screen === "start")
+        root.current?.querySelectorAll("[data-pane]").forEach((el, i) => {
+          el.scrollTop = positions.current[i] ?? 0;
+        });
       dispatch({ type: "mounted" });
     }
-  }, [nav.phase]);
+  }, [nav.phase, nav.screen]);
   useEffect(() => {
     if (nav.phase !== "idle" || !interacted.current) return;
+    const pane =
+      nav.screen === "start"
+        ? root.current?.querySelector<HTMLElement>('[data-pane="' + page + '"]')
+        : root.current;
     const target = nav.focus
       ? Array.from(
-          root.current?.querySelectorAll<HTMLElement>("[data-phone-focus]") ??
-            [],
+          pane?.querySelectorAll<HTMLElement>("[data-phone-focus]") ?? [],
         ).find((el) => el.dataset.phoneFocus === nav.focus)
       : null;
-    (
-      target ?? root.current?.querySelector<HTMLElement>("[data-phone-heading]")
-    )?.focus({ preventScroll: true });
+    (target ?? pane?.querySelector<HTMLElement>("[data-phone-heading]"))?.focus(
+      { preventScroll: true },
+    );
     // Restore the trigger inside the phone without scrolling the hosting page.
-    if (target && scroll.current) {
+    if (target && scroll.current && nav.screen !== "start") {
       const control = target.getBoundingClientRect();
       const viewport = scroll.current.getBoundingClientRect();
       if (control.bottom > viewport.bottom)
@@ -47,9 +85,13 @@ export function PhoneDemo() {
       else if (control.top < viewport.top)
         scroll.current.scrollTop -= viewport.top - control.top + 8;
     }
-  }, [nav.phase, nav.screen, nav.focus]);
+  }, [nav.phase, nav.screen, nav.focus, page]);
   const back = () => {
     interacted.current = true;
+    if (nav.screen === "start" && nav.phase === "idle" && page === "apps") {
+      changePage("start");
+      return;
+    }
     dispatch({ type: "back" });
   };
   return (
@@ -85,24 +127,59 @@ export function PhoneDemo() {
             </span>
           </div>
           <div
+            data-phone-viewport=""
             ref={scroll}
             className={s.viewport}
             data-phone-screen={nav.screen}
           >
             {nav.screen === "start" ? (
-              <StartScreen
-                show={visible}
-                direction={nav.direction}
-                onEntered={() => dispatch({ type: "entered" })}
-                onExited={() => dispatch({ type: "exited" })}
-                open={open}
+              <StartPager
+                value={page}
+                disabled={nav.phase !== "idle"}
+                onValueChange={changePage}
+                apps={
+                  <PhonePage
+                    preset="apps"
+                    selectedId={nav.pending?.screen}
+                    retainSpace
+                    show={page !== "apps" || visible}
+                    direction={nav.direction}
+                    onEntered={() => dispatch({ type: "entered" })}
+                    onExited={() => dispatch({ type: "exited" })}
+                  >
+                    <AppsList open={open} query={query} setQuery={setQuery} />
+                  </PhonePage>
+                }
+                start={
+                  <StartScreen
+                    selectedId={nav.pending?.screen}
+                    show={page !== "start" || visible}
+                    direction={nav.direction}
+                    onEntered={() => dispatch({ type: "entered" })}
+                    onExited={() => dispatch({ type: "exited" })}
+                    open={open}
+                  />
+                }
               />
             ) : (
-              <Transition
+              <PhonePage
                 key={nav.screen}
                 show={visible}
                 direction={nav.direction}
-                preset="turnstile"
+                preset={
+                  nav.screen === "people"
+                    ? "hub"
+                    : nav.screen === "conversation"
+                      ? "drop"
+                      : "auto"
+                }
+                selectedId={
+                  nav.pending?.screen === "conversation" ? person : undefined
+                }
+                continuum={
+                  nav.screen === "conversation" ||
+                  nav.pending?.screen === "conversation"
+                }
                 className={s.app}
                 onEntered={() => dispatch({ type: "entered" })}
                 onExited={() => dispatch({ type: "exited" })}
@@ -121,7 +198,7 @@ export function PhoneDemo() {
                   photo={photo}
                   setPhoto={setPhoto}
                 />
-              </Transition>
+              </PhonePage>
             )}
           </div>
         </Theme>
@@ -129,7 +206,9 @@ export function PhoneDemo() {
           <Pressable
             aria-label="Phone back"
             onClick={back}
-            disabled={nav.screen === "start" && nav.phase === "idle"}
+            disabled={
+              nav.screen === "start" && page === "start" && nav.phase === "idle"
+            }
           >
             <PhoneIcon name="back" />
           </Pressable>
@@ -137,6 +216,8 @@ export function PhoneDemo() {
             aria-label="Phone Start"
             onClick={() => {
               interacted.current = true;
+              setQuery("");
+              setPage("start");
               dispatch({ type: "home" });
             }}
           >
@@ -152,7 +233,7 @@ export function PhoneDemo() {
       </div>
       <p className={s.caption}>
         Nokia Lumia 520 · Cyan
-        <span>Tap a tile to explore · Esc goes back</span>
+        <span>Swipe left for all apps · Esc goes back</span>
       </p>
     </TileMotion>
   );

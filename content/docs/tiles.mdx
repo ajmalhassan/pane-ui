@@ -242,6 +242,8 @@ Board buttons and links accept a visual `badge` such as a remaining task count. 
 
 Wrap decorative flips in `TileMotion`. Its button pauses the composition, and its optional `labels` object accepts `pause`, `resume` and `reduced` labels. Each accepts text or JSX. Keep the full accessible name when shortening a label on phones. The system motion preference and document visibility take precedence. Use one `FlipArtwork` for the entire face or use a `TileMosaic` with independently timed cells. Set `duration` and `delay` in **seconds**. Defaults are 12 and 0. The front stays visible with reduced motion. Put essential text and controls outside artwork.
 
+Use `motion="phone"` on `FlipArtwork` to turn edge-on in 250 ms and land on the next face after 750 ms. Changing `duration` changes the wait between turns. A full cycle takes at least 3 seconds, with turns starting at 32% and 76%. Browsers without CSS `linear()` easing show the front face. Omit `motion` for the standard turn, which takes 6% of the cycle.
+
 ```tsx
 import { BoardLink, FlipArtwork, TileMosaic, TileMotion } from "@pane-ui/react";
 
