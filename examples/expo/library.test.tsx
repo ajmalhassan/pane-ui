@@ -2840,3 +2840,47 @@ test("launcher keeps the lower alphabet modal accessible and preserves the apps 
   await press("Jump to N");
   expect(await screen.findByLabelText("Open notes")).toBeTruthy();
 });
+
+test("weather replays a feed interruption and restores the last place on Start", async () => {
+  jest.useFakeTimers();
+  const { unmount } = await render(<Launcher width={360} back={jest.fn()} />);
+  const press = async (name: string) =>
+    fireEvent.press(await screen.findByRole("button", { name }));
+  await press("All apps");
+  await fireEvent.changeText(screen.getByLabelText("Search apps"), "weath");
+  await press("Pin weather");
+  await press("Open weather");
+  expect(await screen.findByText("Loading sample weather…")).toBeTruthy();
+  expect(screen.getByText("Showers")).toBeTruthy();
+  await fireEvent.press(screen.getByRole("tab", { name: "forecast" }));
+  expect(screen.getByText("Tomorrow")).toBeTruthy();
+  await press("places");
+  await press("Remove Tokyo");
+  await press("Add Helsinki");
+  expect(await screen.findByText("Snow")).toBeTruthy();
+  await screen.findByText(/Sample data · °C/);
+  await press("refresh");
+  expect(await screen.findByText("-3°")).toBeTruthy();
+  await press("refresh");
+  expect(await screen.findByText(/Sample feed interrupted/)).toBeTruthy();
+  expect(screen.getByText("-3°")).toBeTruthy();
+  await press("Retry");
+  expect(await screen.findByText("-4°")).toBeTruthy();
+  await press("Start");
+  await unmount();
+  await render(<Launcher width={360} back={jest.fn()} />);
+  await screen.findByRole("button", { name: "Open weather" });
+  expect(
+    screen.getByText("Helsinki", { includeHiddenElements: true }),
+  ).toBeTruthy();
+  await press("Open weather");
+  await press("places");
+  expect(screen.getByRole("button", { name: "Add Tokyo" })).toBeTruthy();
+  await press("Remove Helsinki");
+  await press("View Seattle");
+  expect(await screen.findByText("Showers")).toBeTruthy();
+  await press("Back");
+  expect(
+    screen.getByText("Seattle", { includeHiddenElements: true }),
+  ).toBeTruthy();
+}, 15000);

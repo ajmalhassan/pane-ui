@@ -1,4 +1,9 @@
 import { expect, it } from "vitest";
+import {
+  cities,
+  outlook,
+  weatherSnapshot,
+} from "../../examples/shared/launcher/weather";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   alphabetKeys,
@@ -233,4 +238,32 @@ it("keeps the alphabet stable during search and includes other scripts once", ()
   expect(alphabetKeys(indexApps(apps, "mai")).filter((k) => k.enabled)).toEqual(
     [{ key: "M", enabled: true }],
   );
+});
+
+it("restores known weather stations in order and rolls the forecast across years", () => {
+  const station = {
+    ...newRecord("weather", "Weather"),
+    id: "weather/places",
+    text: "gone,hel,hel,sea",
+  };
+  const other = newRecord("notes", "packing list");
+  const rows = saveRecord([station, other], {
+    ...station,
+    id: "weather/hour",
+    text: "1",
+  });
+  const snapshot = weatherSnapshot(readLibrary(JSON.stringify(rows)));
+  expect(snapshot.saved.map((city) => city.name)).toEqual([
+    "Helsinki",
+    "Seattle",
+  ]);
+  expect(snapshot.temperature).toBe(-3);
+  expect(snapshot.today.condition).toBe("Snow");
+  expect(weatherSnapshot([{ ...station, text: "gone" }]).city.name).toBe(
+    "Seattle",
+  );
+  expect(
+    outlook(cities[0], new Date(2025, 11, 30)).map((day) => day.label),
+  ).toEqual(["Today", "Tomorrow", "Thursday", "Friday", "Saturday"]);
+  expect(rows).toContain(other);
 });

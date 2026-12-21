@@ -10,7 +10,7 @@ Use `@pane-ui/react@0.1.0-alpha.2` for the motion, typography, board, editing an
 
 ## Android and iOS preview
 
-The [React Native library](packages/react-native/README.md) is a local alpha for Android and iOS. Try the [Expo Start screen](examples/expo/README.md) or review the [device checklist](examples/expo/README.md). The preview includes Airwaves and a [Phone 8.1 demo](docs/windows-phone-motion.md) based on a Lumia screen recording. Mobile setup is separate from the published React package.
+The [React Native library](packages/react-native/README.md) is a local alpha for Android and iOS. Try the [Expo Start screen](examples/expo/README.md) or review the [device checklist](examples/expo/README.md#more-journeys). The preview includes Airwaves and a [Phone 8.1 demo](docs/windows-phone-motion.md) based on a Lumia screen recording. Mobile setup is separate from the published React package.
 
 ## Run the project site
 
@@ -49,7 +49,7 @@ Open [the project homepage](http://localhost:3000). The site includes:
 | `/llms.txt`            | Index of example source and setup guides                                                               |
 | `/examples/settings`   | Settings form with validation, theme preview, save and reset                                           |
 | `/examples/inbox`      | Search, read state, compose dialog and local Sent messages                                             |
-| `/phone/launcher`      | Start, All Apps, 20 destinations including Shopping list, Classic layout and live artwork              |
+| `/phone/launcher`      | Start, All Apps, 21 destinations including Weather and Shopping list, Classic layout and live artwork  |
 | `/phone/sdk`           | Local [Phone SDK](content/docs/phone.mdx) playground with launch speed, nested navigation and controls |
 | `/phone`               | Interactive phone recreation with Start, app list, People, Messages, Photos and Settings               |
 | `/library`             | Detailed component and motion workshop                                                                 |

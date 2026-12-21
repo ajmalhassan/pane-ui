@@ -6,7 +6,7 @@ export function launcherPreset(id: string) {
   if (id.startsWith("edit:")) return "sheet";
   if (["music", "office", "games"].includes(id)) return "panorama";
   if (id === "mail") return "pivot-list";
-  if (["wallet", "usage", "store"].includes(id)) return "pivot";
+  if (["wallet", "usage", "store", "weather"].includes(id)) return "pivot";
   if (["camera", "maps", "browser"].includes(id)) return "surface";
   return "auto";
 }
@@ -24,7 +24,9 @@ export function launcherMotion(from: string, to: string) {
 }
 
 export function artworkInk({ id }: { id: string }) {
-  return id === "photos" || id === "people" ? "#fff" : undefined;
+  return id === "photos" || id === "people" || id === "weather"
+    ? "#fff"
+    : undefined;
 }
 export const messagePath =
   "M1 2h30v23H15l-8 6v-6H1zM10 8v4h2V8zm10 0v4h2V8zM8 15q8 12 16 0h-2.5q-5.5 7-11 0z";
@@ -48,6 +50,7 @@ export const phoneApps = [
   { id: "wallet", label: "wallet", icon: "wallet" },
   { id: "office", label: "office", icon: "file-text" },
   { id: "usage", label: "data sense", icon: "chart-pie-slice" },
+  { id: "weather", label: "weather", icon: "lightning" },
   { id: "shopping", label: "shopping list", icon: "list-checks" },
 ] as const satisfies readonly { id: string; label: string; icon: GlyphName }[];
 export type AppId = (typeof phoneApps)[number]["id"];

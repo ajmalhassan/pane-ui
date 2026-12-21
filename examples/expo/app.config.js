@@ -5,11 +5,11 @@ module.exports = ({ config }) => {
     {
       ...config,
       name: "Pane Home",
-      version: "0.3.9",
+      version: "0.3.10",
       backgroundColor: "#000000",
       android: {
         package: "ui.pane.home",
-        versionCode: 12,
+        versionCode: 13,
         allowBackup: false,
         intentFilters: [{ action: "MAIN", category: ["HOME", "DEFAULT"] }],
         blockedPermissions: [

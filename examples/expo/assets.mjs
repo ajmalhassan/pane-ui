@@ -75,3 +75,11 @@ await writeFile(
   new URL("launcher.ts", folder),
   model.replace("@pane-ui/react/icons", "@pane-ui/react-native/icons"),
 );
+const weather = await readFile(
+  new URL("../shared/launcher/weather.ts", import.meta.url),
+  "utf8",
+);
+await writeFile(
+  new URL("weather.ts", folder),
+  weather.replace('from "./model"', 'from "./launcher"'),
+);

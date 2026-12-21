@@ -66,6 +66,7 @@ import {
   readLibrary,
   type LocalRecord,
 } from "./start-assets/launcher";
+import { Weather, WeatherTile } from "./WeatherApp";
 import { Airwaves } from "./Airwaves";
 import { PhotosHub } from "./PhotosHub";
 import {
@@ -740,6 +741,13 @@ export function Launcher({
           </View>
         );
       }
+      if (app.id === "weather")
+        return (
+          <WeatherTile
+            rows={rows}
+            edge={width * (options.columns === 6 ? 0.28 : 0.43)}
+          />
+        );
       if (app.id === "shopping") {
         const { items, remaining, summary } = shoppingList(rows);
         if (!items.length) return glyph;
@@ -841,6 +849,17 @@ export function Launcher({
             renderStroke={renderStroke}
             renderBack={(app) => {
               if ("device" in app) return null;
+              if (app.id === "weather")
+                return {
+                  motion: "turn",
+                  back: (
+                    <WeatherTile
+                      rows={rows}
+                      edge={width * (options.columns === 6 ? 0.28 : 0.43)}
+                      tomorrow
+                    />
+                  ),
+                };
               const preview = tilePreview(app.id, rows, pins.length);
               return preview
                 ? {
@@ -1092,6 +1111,8 @@ export function Launcher({
                 />
               </SettingsPage>
             );
+          if (route === "weather")
+            return <Weather active={nav.active} rows={rows} save={save} />;
           if (route === "shopping") return <Shopping rows={rows} save={save} />;
           if (route === "calendar")
             return <Calendar day={day} select={selectDay} rows={rows} />;

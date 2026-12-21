@@ -43,6 +43,7 @@ See the [component API](../../packages/react-native/README.md) and [cross-platfo
 
 ## More journeys
 
+- Pin **weather** from All Apps. Swipe through Now, Forecast and Places. Add a city and watch the Start tile update. Weather runs offline with eight sample cities. See [the cross-SDK guide](../../docs/cross-sdk.md#weather-swipeable-sections-and-async-data) for the refresh and retry flow.
 - Open the **people** tile, tap **Chris Lee** and choose **Back to contacts** or use Android Back. Try scrolling down to **Ella Chen**, opening her profile and returning to the same place. The [People hub](PeopleHub.tsx) and [Messaging](Messaging.tsx) inherit motion from the package’s ListDetail component. The contacts and portraits are fictional. The adjacent headings, service labels and command icons are illustrative. The example never reads contacts or starts communication.
 
 - Open **Examples → Airwaves**, choose **cedar rain**, tap Save and Play, then go Back. Check the heart and count. The four station loops are generated on installation. Sound starts only on request. Playback stops on leaving a station or backgrounding the example. Saved stations persist locally.

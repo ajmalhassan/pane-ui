@@ -44,6 +44,7 @@ import {
   contacts,
   type LocalRecord,
 } from "./model";
+import { Weather } from "./WeatherApp";
 import { Calendar } from "./Calendar";
 import s from "./launcher.module.css";
 export interface Store {
@@ -1056,6 +1057,10 @@ export function Apps({
       return <Dialer store={store} number={param} />;
     case "calculator":
       return <Calculator />;
+    case "weather":
+      return (
+        <Weather rows={store.rows} save={store.save} active={nav.active} />
+      );
     case "shopping":
       return <Shopping store={store} nav={nav} />;
     case "calendar":

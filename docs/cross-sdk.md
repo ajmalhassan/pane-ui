@@ -85,6 +85,16 @@ npx playwright test tests/e2e/launcher.spec.ts -g shopping
 
 In the web launcher or Expo Launcher, search All Apps for **shopping** and pin the result. In the standalone Android host first enable **Launcher settings → Show sample apps**. Keep an existing pin and saved record when testing an upgrade. Check Back from an editor with an unfinished draft in the list, then Home from the editor. Reopen after restarting the app and confirm only saved values survived.
 
+### Weather, swipeable sections and async data
+
+Use [Weather on web](../examples/shared/launcher/WeatherApp.tsx) and [Weather in Expo](../examples/expo/WeatherApp.tsx) for an app with unequal panel heights, saved places and a refresh action. In All Apps, pin **weather** and open its tile. Swipe to Forecast, then Places. Add Helsinki and confirm the snow scene appears. Refresh twice to interrupt the bundled sample feed. Retry, go Home and reopen the app. Check the city, temperature and saved places.
+
+- **Share the feature model.** [weather.ts](../examples/shared/launcher/weather.ts) owns the sample reports, city IDs, forecast, request state and landscape geometry. Each screen renders the same shapes using its platform's SVG components. The launcher owns saved records. Use stable, namespaced keys and handle missing or unknown IDs on restore.
+- **Register new files in Expo.** [assets.mjs](../examples/expo/assets.mjs) copies named files only. It writes `model.ts` as `start-assets/launcher.ts` and adapts the model import in `weather.ts`. Check imports in the copied file, run `node examples/expo/assets.mjs` and typecheck Expo. Keep generated copies out of version control.
+- **Control the pivot.** Pass `items`, `value` and `onValueChange` to `PhonePivot`. Web takes a `title` and keeps inactive panels mounted. Native puts a `PhonePart` with `part="title"` in `PhoneScreen.header`. Use `retainPanels` on native if visited children need to stay mounted. The selected panel sets the height on both platforms. Use `PhoneScreen.scrollRef` to reset the scroll when changing sections. Move focus to the active tab if a command hides the selected row, or to a neighboring row after deletion.
+- **Handle interruptions.** Keep the last report visible during loading and failure. Cancel pending work on cleanup and when the route becomes inactive. Keep current data on the front of the tile and tomorrow’s high on the reverse. Test a refresh followed immediately by Home.
+- **Check each runtime.** Run the route in Next.js, open the offline HTML and run the Expo consumer. React APIs available in the standalone bundle can differ from the Next.js runtime. For a focused check use `npx playwright test tests/e2e/launcher.spec.ts -g weather` and repeat the Expo test command above with `-t weather`.
+
 ### Calendar selection and motion
 
 - Start in [the shared model](../examples/shared/launcher/model.ts). `calendarPeriod` derives the visible dates and events. Both consumers use the same local calendar logic, including month boundaries.

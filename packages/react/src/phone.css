@@ -216,7 +216,14 @@
   grid-template-columns: minmax(0, 90%);
 }
 .wp-phone-hub[data-variant="pivot"] > [data-track] {
+  position: relative;
   grid-template-columns: minmax(0, 100%);
+}
+/* Keep the swipe neighbors mounted without making a short panel scroll
+   as far as the tallest one. Panoramas still share a common canvas. */
+.wp-phone-hub[data-variant="pivot"] > [data-track] > [inert] {
+  position: absolute;
+  inset: 0 0 auto;
 }
 .wp-phone-hub > [data-track] > [role="tabpanel"] {
   grid-area: 1/1;

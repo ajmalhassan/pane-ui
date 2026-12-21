@@ -1,0 +1,173 @@
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.tile,
+.report,
+.thumb {
+  position: relative;
+  isolation: isolate;
+}
+.tile,
+.report {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  align-items: flex-start;
+  text-align: start;
+  color: white;
+  text-shadow: 0 1px 4px #00132a90;
+  font-weight: 400;
+}
+.tile {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  line-height: 1.12;
+  padding-inline: 5%;
+  justify-content: flex-start;
+}
+.tile span {
+  font-size: 13cqh;
+  white-space: nowrap;
+}
+.tile span:first-of-type {
+  margin-top: 6cqh;
+}
+.tile span:last-child {
+  font-size: 11cqh;
+}
+.tile strong,
+.report strong {
+  font-weight: 300;
+  letter-spacing: -0.065em;
+  line-height: 1;
+}
+.tile strong {
+  font-size: 37cqh;
+}
+.report {
+  padding: 4%;
+  font-size: clamp(1.3rem, 7.5cqi, 2rem);
+  line-height: 1.2;
+}
+.report strong {
+  font-size: 27cqi;
+}
+.metrics {
+  margin: 10px 0 0;
+}
+.metrics div,
+.day,
+.place,
+.place button,
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.metrics div,
+.status {
+  justify-content: space-between;
+}
+.metrics div,
+.day {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  overflow-wrap: anywhere;
+}
+.metrics div {
+  min-height: 44px;
+  font-size: 1.125rem;
+}
+.metrics dd {
+  font-weight: 300;
+  font-size: 1.45rem;
+  margin: 0;
+}
+.metrics dt,
+.day small,
+.low,
+.status {
+  color: var(--wp-muted);
+}
+.caption {
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+.place + .caption {
+  margin-top: 20px;
+}
+.day,
+.place {
+  min-height: 64px;
+  font-size: clamp(1rem, 5.8cqi, 1.5rem);
+}
+.day small {
+  display: block;
+  font-size: 1rem;
+}
+.day > span:last-child {
+  margin-inline-start: auto;
+  font-size: 7cqi;
+  font-weight: 300;
+  white-space: nowrap;
+}
+.thumb {
+  display: block;
+  flex: none;
+  width: 16cqi;
+  height: 12cqi;
+}
+.place button {
+  background: none;
+  border: none;
+  min-height: 52px;
+  min-width: 44px;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  justify-content: center;
+}
+.place button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  text-align: start;
+}
+.place button[aria-current="true"] {
+  color: var(--wp-accent-text);
+}
+.place svg:not(.sky) {
+  width: 22px;
+  height: 22px;
+}
+.status {
+  padding: 8px 4%;
+  font-size: 0.94rem;
+}
+.status button {
+  flex: none;
+  white-space: nowrap;
+}
+.status [role="status"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (max-height: 620px) {
+  .metrics {
+    margin-top: 6px;
+  }
+  .metrics div {
+    min-height: 36px;
+  }
+  .day {
+    min-height: 48px;
+  }
+}

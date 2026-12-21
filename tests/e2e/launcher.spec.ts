@@ -918,3 +918,50 @@ test("a short All Apps pane scrolls its alphabet and still pins from the row men
   await press(page, "Pin to Start");
   await expect(button(page, "Open wallet")).toBeFocused();
 });
+
+test("weather swipes, retries a sample update and keeps the selected place on Start", async ({
+  page,
+}) => {
+  await press(page, "All apps");
+  await page.getByRole("searchbox").fill("weath");
+  await press(page, "Pin weather");
+  const tile = button(page, "Open weather");
+  await tile.click();
+  const panel = page.getByRole("tabpanel");
+  await expect(panel).toContainText("Showers");
+  const box = (await panel.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.8, box.y + 56);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.2, box.y + 56, { steps: 8 });
+  await page.mouse.up();
+  await expect(panel).toContainText("Tomorrow");
+  await press(page, "places");
+  // The longer Places panel must not force Now to share its scroll height.
+  expect((await panel.boundingBox())!.height).toBeGreaterThan(box.height);
+  await press(page, "Remove London");
+  await expect(button(page, "View Tokyo")).toBeFocused();
+  await press(page, "Add Helsinki");
+  await expect(page.getByRole("tab", { name: "now" })).toBeFocused();
+  await expect(panel).toContainText("Snow");
+  await press(page, "refresh");
+  await expect(panel).toContainText("-3°");
+  await press(page, "refresh");
+  await expect(page.getByText(/Sample feed interrupted/)).toBeVisible();
+  await expect(panel).toContainText("-3°");
+  await press(page, "Retry");
+  await expect(page.getByRole("status")).toBeFocused();
+  await expect(panel).toContainText("-4°");
+  await press(page, "refresh");
+  await press(page, "Start");
+  await expect(tile).toContainText("Helsinki");
+  await page.reload();
+  await expect(tile).toContainText("-4°");
+  await tile.click();
+  await press(page, "places");
+  await expect(button(page, "Add London")).toBeVisible();
+  await press(page, "Remove Helsinki");
+  await press(page, "View Seattle");
+  await expect(panel).toContainText("12°");
+  await press(page, "Back");
+  await expect(tile).toContainText("Seattle");
+});

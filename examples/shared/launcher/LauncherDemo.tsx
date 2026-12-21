@@ -42,6 +42,7 @@ import {
   type LocalRecord,
 } from "./model";
 type App = (typeof phoneApps)[number];
+import { WeatherTile } from "./WeatherApp";
 import { Apps } from "./Apps";
 import { Scene, Portrait } from "./Artwork";
 import s from "./launcher.module.css";
@@ -94,6 +95,7 @@ function art(
           />
         </div>
       );
+    if (app.id === "weather") return <WeatherTile rows={rows} />;
     if (app.id === "shopping") {
       const { items, remaining, summary } = shoppingList(rows);
       if (items.length)
@@ -321,6 +323,11 @@ export function LauncherDemo({ children }: { children?: ReactNode }) {
               art(app, where, clock, rows, state)
             }
             renderBack={(app) => {
+              if (app.id === "weather")
+                return {
+                  motion: "turn",
+                  back: <WeatherTile rows={rows} tomorrow />,
+                };
               const preview = tilePreview(app.id, rows, pins.length);
               return preview
                 ? {
