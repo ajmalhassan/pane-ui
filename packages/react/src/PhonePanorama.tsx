@@ -282,7 +282,10 @@ export function PhonePanorama({
       }}
       onPointerUp={(e) => finish(e)}
       onPointerCancel={(e) => finish(e, true)}
-      onLostPointerCapture={(e) => finish(e, true)}
+      onLostPointerCapture={(e) => {
+        // Taking capture from a touched child bubbles its loss through the hub.
+        if (e.target === e.currentTarget) finish(e, true);
+      }}
       onClickCapture={(e) => {
         if (suppress.current && e.detail) {
           e.preventDefault();

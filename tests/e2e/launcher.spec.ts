@@ -640,6 +640,70 @@ test("calendar creates on a selected date, marks it, navigates back and deletes"
     "true",
   );
 });
+test("People keeps a touch swipe that starts on a contact, then accepts a tap", async ({
+  page,
+  context,
+  browserName,
+  isMobile,
+}) => {
+  test.skip(browserName !== "chromium" || !isMobile, "CDP touch input");
+  await button(page, "Open people").tap();
+  const all = page.getByRole("tab", { name: "all", exact: true });
+  const together = page.getByRole("tab", { name: "together" });
+  const contact = page
+    .getByRole("tabpanel", { name: "all" })
+    .getByRole("button")
+    .first();
+  await expect(contact).toBeVisible();
+  const name = (await contact.innerText()).trim();
+  const box = (await contact.boundingBox())!;
+  const cdp = await context.newCDPSession(page);
+  // Real touch gives the child implicit capture before the hub takes over.
+  async function swipe(x: number, y: number, dx: number) {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y, id: 1 }],
+    });
+    for (let i = 1; i <= 8; i++) {
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: x + (dx * i) / 8, y: y + 2, id: 1 }],
+      });
+    }
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  }
+  try {
+    await swipe(
+      box.x + box.width * 0.8,
+      box.y + box.height / 2,
+      -box.width * 0.6,
+    );
+    await expect(together).toHaveAttribute("aria-selected", "true");
+    const portrait = page
+      .getByRole("tabpanel", { name: "together" })
+      .getByRole("button")
+      .first();
+    const photo = (await portrait.boundingBox())!;
+    await swipe(
+      photo.x + photo.width / 2,
+      photo.y + photo.height / 2,
+      box.width * 0.6,
+    );
+    await expect(all).toHaveAttribute("aria-selected", "true");
+    await contact.tap();
+    await expect(
+      page.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
+    await button(page, "Back").tap();
+    await expect(all).toHaveAttribute("aria-selected", "true");
+  } finally {
+    await cdp.detach();
+  }
+});
+
 test("People headings follow a partial swipe, cancel and settle at the leading edge", async ({
   page,
 }) => {
