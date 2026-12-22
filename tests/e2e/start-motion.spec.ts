@@ -273,6 +273,8 @@ test("The hero, playground and launcher share the phone wave and playback speed"
     ["#board", "Open people"],
   ]) {
     const wave = page.locator(selector + " .wp-tile-sequence[data-mode=start]");
+    // A reversal intentionally skips the stagger. Measure a fresh departure.
+    await expect(wave).toHaveAttribute("data-state", "entered");
     const tile = wave.getByRole("link", { name, exact: true });
     await tile.click();
     await expect(wave).toHaveAttribute("data-state", "exiting");
