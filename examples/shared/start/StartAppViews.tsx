@@ -51,7 +51,17 @@ export function StartAppViews({
       {app === "photos" && (
         <div>
           <div className={s.photoAlbum}>
-            <figure className={s.footballPhoto}>
+            <figure>
+              <Photo
+                src="/images/start/coast.webp"
+                alt="A palm-lined road curving along the coast"
+                width={1536}
+                height={1024}
+                sizes="(max-width: 600px) 90vw, 55vw"
+              />
+              <figcaption>coast road</figcaption>
+            </figure>
+            <figure>
               <Photo
                 src="/images/start/football.png"
                 alt="The Windows Phone sample photo: a child in a red shirt kicking a football"
@@ -71,7 +81,7 @@ export function StartAppViews({
               />
               <figcaption>41 megapixels.</figcaption>
             </figure>
-            <figure className={s.weddingPhoto}>
+            <figure>
               <Photo
                 src="/images/start/wedding.png"
                 alt="Rival phone owners at the wedding in the Lumia 920 commercial"

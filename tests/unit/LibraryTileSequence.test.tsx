@@ -6,6 +6,7 @@ import { TileSequence } from "../../packages/react/src/TileSequence.js";
 
 type Run = {
   element: Element;
+  animation: { playbackRate: number };
   frames: Keyframe[];
   options: KeyframeAnimationOptions;
   cancel: ReturnType<typeof vi.fn>;
@@ -48,7 +49,9 @@ beforeEach(() => {
       const cancel = vi.fn();
       const pause = vi.fn();
       const play = vi.fn();
+      const animation = { finished, cancel, pause, play, playbackRate: 1 };
       runs.push({
+        animation,
         element: this,
         frames,
         options,
@@ -58,7 +61,7 @@ beforeEach(() => {
         pause,
         play,
       });
-      return { finished, cancel, pause, play };
+      return animation;
     }),
   });
 });
@@ -620,7 +623,7 @@ it("returns along the forward departure path with reversed timing", async () => 
     expect(back.frames.at(-1)).toEqual(out.frames[0]);
     expect(Number(back.options.delay) + Number(out.options.delay)).toBe(66);
     expect(back.options.duration).toBe(out.options.duration);
-    expect(back.options.easing).toBe("cubic-bezier(0, 0, 0.58, 1)");
+    expect(back.options.easing).toBe("ease-out");
   }
 });
 
@@ -806,4 +809,21 @@ it("does not resurrect a cancelled tile during surface preparation", async () =>
   expect(runs[1].play).toHaveBeenCalledOnce();
   await act(async () => runs.slice(1).forEach((run) => run.finish()));
   expect(entered).toHaveBeenCalledOnce();
+});
+
+it("scales stagger and travel together, then settles a wave when motion is switched off", () => {
+  const exited = vi.fn();
+  const renderWave = (show: boolean, speed: number) => (
+    <TileSequence show={show} items={items} speed={speed} onExited={exited} />
+  );
+  const { rerender } = render(renderWave(true, 1));
+  rerender(renderWave(false, 0.25));
+  expect(runs.map((run) => run.animation.playbackRate)).toEqual([
+    0.25, 0.25, 0.25,
+  ]);
+  expect(runs.map((run) => run.options.delay)).toEqual([0, 33, 66]);
+  expect(exited).not.toHaveBeenCalled();
+  rerender(renderWave(false, 0));
+  expect(exited).toHaveBeenCalledTimes(1);
+  for (const run of runs) expect(run.cancel).toHaveBeenCalledTimes(1);
 });

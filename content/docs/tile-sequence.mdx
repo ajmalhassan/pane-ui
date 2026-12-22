@@ -41,7 +41,7 @@ export function StartTiles({ visible }: { visible: boolean }) {
 
 ## Position-based Start wave
 
-Import `startWave` from `@pane-ui/react` and pass it as the mode on TileSequence or TileBoard.
+Import `startWave` from `@pane-ui/react` and pass it as the mode on TileSequence or TileBoard. Set `speed={0.5}` for half speed or `speed={0}` to settle immediately. The default is 1. The rate applies to the turns and their stagger. For EditableTileBoard, pass `sequence={{ ...boardProps, mode: startWave, speed, selectedId }}` to use the launcher’s hold, pickup, reflow and drop timings. Pass the same speed to PhonePage for the destination.
 
 ```tsx
 <TileSequence
@@ -63,6 +63,7 @@ A StartPager supplies the visible bounds. For a custom scroll surface, pass its 
 | `show`                  | `boolean`; required                                                     | Desired presence of the grid.                                                                  |
 | `mode`                  | `"layered"` (default), `"group"`, `"individual"`, `startWave`           | Layered, group, individual or position-based turns.                                            |
 | `selectedId`            | `string`; optional                                                      | Selected tile exits last in individual and Start modes.                                        |
+| `speed`                 | `number`; default `1`                                                   | Playback rate for the complete wave. Use zero to disable it.                                   |
 | `duration`, `interval`  | `number`; layered: `220`, `33` ms; group and individual: `260`, `40` ms | Index delays cap at 240 ms. Start ignores interval and defaults to 128 ms out and 300 ms back. |
 | `viewportRef`           | `RefObject`                                                             | Optional Start clipping surface.                                                               |
 | `direction`             | `"forward"` (default), `"backward"`                                     | Start infers the direction from show.                                                          |

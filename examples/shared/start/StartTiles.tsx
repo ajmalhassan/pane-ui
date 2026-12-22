@@ -85,8 +85,8 @@ export function startFace(tile: StartTile, span: TileSpan): EditableTileFace {
         ...base,
         artwork: (
           <FlipArtwork
-            front={<span className={s.football} />}
-            back={<span className={s.weddingTile} />}
+            front={<span className={s.coast} />}
+            back={<span className={s.football} />}
             delay={2}
             motion="phone"
             duration={17}

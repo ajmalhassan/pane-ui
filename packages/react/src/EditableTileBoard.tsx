@@ -1,4 +1,5 @@
 "use client";
+import { phoneTileStyle } from "./phoneTileStyle.js";
 
 import {
   useId,
@@ -27,6 +28,7 @@ import {
   type TileLayoutItem,
   type TileSpan,
 } from "./TileEditor.js";
+import { tileMotion } from "./launcherModel.js";
 import { Reflow } from "./Reflow.js";
 import { Transition } from "./Transition.js";
 import { useTileDrag } from "./useTileDrag.js";
@@ -72,6 +74,8 @@ export interface EditableTileBoardProps<T extends EditableTile = EditableTile> {
     | "show"
     | "appear"
     | "duration"
+    | "speed"
+    | "retainSpace"
     | "direction"
     | "onExited"
     | "onEntered"
@@ -175,7 +179,11 @@ export function EditableTileBoard<T extends EditableTile>({
     onSelect(id);
     onEditingChange(true);
   }
+  const phone = typeof sequence?.mode === "function";
+  const rate = sequence?.speed ?? 1;
+  const speed = rate > 0 && Number.isFinite(rate) ? rate : 0;
   const drag = useTileDrag({
+    hold: phone ? tileMotion.hold : undefined,
     root,
     layout,
     editing,
@@ -309,7 +317,7 @@ export function EditableTileBoard<T extends EditableTile>({
             show={pinned}
             appear={editing && !previousIds.has(id)}
             direction={pinned ? "forward" : "backward"}
-            duration={190}
+            duration={speed ? 190 / speed : 0}
             onExited={() => setDisplayed(layout)}
           >
             <div className="wp-edit-face">
@@ -436,7 +444,15 @@ export function EditableTileBoard<T extends EditableTile>({
       tabIndex={-1}
       className={"wp-editor " + className}
       data-editing={editing || undefined}
-      duration={editing ? undefined : 0}
+      data-phone-tiles={phone ? "" : undefined}
+      style={phone ? phoneTileStyle(speed) : undefined}
+      duration={
+        editing && speed ? (phone ? tileMotion.reflow : 240) / speed : 0
+      }
+      easing={
+        phone ? "cubic-bezier(" + tileMotion.easing.join(",") + ")" : undefined
+      }
+      settleDuration={phone && speed ? tileMotion.settle / speed : undefined}
       onKeyDown={(e) => {
         if (editing && e.key === "Escape") {
           e.preventDefault();

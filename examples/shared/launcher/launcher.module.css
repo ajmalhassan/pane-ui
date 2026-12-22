@@ -1293,3 +1293,136 @@
   min-width: 0;
   flex: 1;
 }
+
+.embedded {
+  --height: clamp(538px, min(100svh - 202px, 69vw), 680px);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  isolation: isolate;
+  min-width: 0;
+  color-scheme: dark;
+}
+.embedded::before {
+  content: "";
+  position: absolute;
+  inset: -12% -40% -7%;
+  background: radial-gradient(
+    ellipse closest-side,
+    #00589870,
+    #05316159 48%,
+    transparent
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+.embedded .device {
+  order: 0;
+  width: calc(var(--height) * 0.493);
+  background: linear-gradient(135deg, #171a20, #050607 24%, #000 78%, #10171e);
+  padding: calc(var(--height) * 0.054) calc(var(--height) * 0.016)
+    calc(var(--height) * 0.018);
+  height: var(--height);
+  border-radius: calc(var(--height) * 0.032);
+  box-shadow:
+    inset 0 0 0 2px #05060a,
+    inset 0 0 0 3px #363940,
+    0 0 0 3px #00a6f0,
+    0 0 0 5px #006eac,
+    0 30px 42px #0009;
+}
+.embedded .device::before,
+.embedded .hardware {
+  display: block;
+}
+.embedded .hardware i {
+  right: -7px;
+}
+.previewControls,
+.previewControls div {
+  display: flex;
+  align-items: center;
+}
+.previewControls {
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 44px;
+  margin-bottom: 11px;
+  font-size: 14px;
+  width: min(100%, max(288px, var(--height) * 0.493));
+}
+/* Hand vertical scrolling back to the site at each edge of the demo. */
+.embedded .device [data-phone-viewport],
+.embedded .device :global(.wp-phone-scroll),
+.embedded .device :global(.wp-phone-screen) {
+  overscroll-behavior-y: auto;
+}
+.embedded .device [data-pane] {
+  /* StartPager contains scroll by default through its inline style. */
+  overscroll-behavior-y: auto !important;
+}
+.previewControls a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 36px;
+  color: white;
+}
+.prompt {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+}
+.prompt::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #57d8b7;
+  border-radius: 50%;
+}
+.previewControls button {
+  min-width: 38px;
+  height: 44px;
+  font: inherit;
+  color: #a4b0c3;
+  background: transparent;
+  padding: 0 5px;
+  border: none;
+  cursor: pointer;
+}
+.previewControls [aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+}
+.previewControls [aria-pressed="true"],
+.previewControls a:hover,
+.previewControls button:hover {
+  color: #5ec5ff;
+}
+@media (max-width: 780px) {
+  .embedded {
+    --height: clamp(500px, min(150vw, 75svh), 630px);
+  }
+}
+@media (max-width: 370px) {
+  .previewControls {
+    font-size: 13px;
+  }
+  .previewControls button {
+    min-width: 34px;
+  }
+}
+
+/* Projected pages can briefly extend outside their scroll containers. Keep
+   the usable screen width fixed without turning off any scroll gestures. */
+.device :global(.wp-phone-frame),
+.device :global(.wp-phone-frame) * {
+  scrollbar-width: none;
+}
+.device :global(.wp-phone-frame)::-webkit-scrollbar,
+.device :global(.wp-phone-frame) *::-webkit-scrollbar {
+  display: none;
+}

@@ -12,8 +12,18 @@ import { useEnvironment } from "./useEnvironment.js";
 export interface ReflowProps extends ComponentPropsWithoutRef<"div"> {
   /** Move marked items to their new layout in milliseconds. Zero disables motion. @default 240 */
   duration?: number;
+  /** Easing for layout changes and drops. */
+  easing?: string;
+  /** Duration for a released data-dragging item in milliseconds. */
+  settleDuration?: number;
 }
-type Box = { x: number; y: number; width: number; height: number };
+type Box = {
+  dragging: boolean;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
 type Snapshot = Map<string, Box>;
 
 // Capture immediately before React mutates the DOM. Cached post-render rectangles
@@ -36,7 +46,13 @@ class Layout extends Component<
       if (width && height)
         items.set(element.getAttribute("data-reflow")!, {
           element,
-          box: { x: x - origin.x, y: y - origin.y, width, height },
+          box: {
+            dragging: element.hasAttribute("data-dragging"),
+            x: x - origin.x,
+            y: y - origin.y,
+            width,
+            height,
+          },
         });
     }
     return items;
@@ -77,6 +93,11 @@ class Layout extends Component<
       })
     )
       return;
+    const {
+      duration,
+      settleDuration = duration,
+      easing = "cubic-bezier(.2,.7,.25,1)",
+    } = this.props;
     const inFlight = this.active.size > 0;
     this.stop();
     const destinations = inFlight ? this.measure() : current;
@@ -105,8 +126,9 @@ class Layout extends Component<
         const animation = element.animate(
           [start, { transform: "none", transformOrigin: "top left" }],
           {
-            duration: this.props.duration,
-            easing: "cubic-bezier(.2,.7,.25,1)",
+            duration:
+              from?.dragging && !box.dragging ? settleDuration : duration,
+            easing,
           },
         );
         this.active.set(element, animation);
@@ -121,7 +143,12 @@ class Layout extends Component<
     }
   }
   render() {
-    const { duration: _, ...props } = this.props;
+    const {
+      duration: _,
+      easing: _easing,
+      settleDuration: _settle,
+      ...props
+    } = this.props;
     return <div {...props} data-reflow-root="" ref={this.node} />;
   }
 }

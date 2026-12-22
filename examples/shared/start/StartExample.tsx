@@ -1,8 +1,10 @@
 "use client";
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
+  type ReactNode,
   type MouseEvent,
   type ComponentType,
 } from "react";
@@ -16,6 +18,7 @@ import {
   Dialog,
   type TileEditAction,
   TileMotion,
+  startWave,
   useTileNavigation,
   Transition,
   BackButton,
@@ -31,13 +34,11 @@ import {
 } from "./startLayout";
 import { sizeName, startFace } from "./StartTiles";
 import { featured, ExampleArt } from "./ExampleArt";
-import {
-  Clock,
-  CommandIcon,
-  Palette,
-  useStartAccent,
-  Wallpaper,
-} from "./StartSurface";
+import { Clock, CommandIcon, Palette, useStartAccent } from "./StartSurface";
+import { PhonePage, PhonePart } from "@pane-ui/react/phone";
+import { launcherPreset } from "../launcher/model";
+import { MotionRates, useMotionSpeed, type MotionSpeed } from "./MotionSpeed";
+import { followsHere, useTileLinks } from "./useTileLinks";
 import { Mark } from "./Mark";
 
 import { StartAppViews, type PhotoProps } from "./StartAppViews";
@@ -56,7 +57,11 @@ export function StartExample({
   examples = site + "/examples",
   photo,
   exampleHref,
+  children,
+  motion,
 }: {
+  motion?: MotionSpeed;
+  children?: ReactNode;
   site?: string;
   home?: string;
   examples?: string;
@@ -73,6 +78,10 @@ export function StartExample({
     boardProps,
     transitionProps,
   } = useTileNavigation<StartApp>({ revealFocus: true });
+  const local = useMotionSpeed();
+  const { speed, rate } = motion ?? local;
+  const links = useTileLinks();
+  const [launchId, setLaunchId] = useState<StartApp | null>(null);
   const board = useTileLayout({
     tiles: startTiles,
     initialLayout: originalStart,
@@ -159,6 +168,29 @@ export function StartExample({
         editButton.current?.focus();
     }
   }, [phase]);
+  // A history traversal can reverse an in-flight turn. Restore the scroll
+  // only when the visible surface changes, never mid-animation.
+  const boardScroll = useRef<number | null>(null);
+  const restoration = useRef<ScrollRestoration | null>(null);
+  function holdScroll() {
+    if (restoration.current === null)
+      restoration.current = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    if (!surface.current?.hidden) boardScroll.current = window.scrollY;
+  }
+  function releaseScroll() {
+    if (restoration.current === null) return;
+    history.scrollRestoration = restoration.current;
+    restoration.current = null;
+  }
+  useLayoutEffect(() => {
+    if (!boardVisible) window.scrollTo(0, 0);
+    else if (boardScroll.current !== null)
+      window.scrollTo(0, boardScroll.current);
+  }, [boardVisible]);
+  useEffect(() => {
+    if (phase === "board") releaseScroll();
+  }, [phase]);
   const [quiet, setQuiet] = useState(true);
   const [volume, setVolume] = useState(65);
   const pending = useRef(false);
@@ -173,33 +205,33 @@ export function StartExample({
         );
         return;
       }
+      const app = parseApp();
+      if (app || surface.current?.hidden || pending.current) holdScroll();
       pending.current = false;
-      navigate(parseApp());
+      if (app) setLaunchId(app);
+      navigate(app);
     };
     sync();
     window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      releaseScroll();
+    };
   }, [navigate, site, examples]);
   useEffect(() => {
     if (phase === "detail") pending.current = false;
   }, [phase]);
   function open(event: MouseEvent<HTMLAnchorElement>, app: StartApp) {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    )
-      return;
+    if (!followsHere(event)) return;
     event.preventDefault();
     if (phase !== "board" && phase !== "board-enter") return;
+    holdScroll();
     // A second click during entrance replaces the unseen destination.
     if (pending.current)
       history.replaceState({ paneStart: true }, "", destination(app));
     else history.pushState({ paneStart: true }, "", destination(app));
     pending.current = true;
+    setLaunchId(app);
     navigate(app);
   }
   function back() {
@@ -210,17 +242,87 @@ export function StartExample({
       navigate(null);
     }
   }
+  const gallery = (
+    <section
+      className={s.featured}
+      hidden={!boardVisible || (editing && !children)}
+      aria-label="Featured examples"
+    >
+      <div className={s.row}>
+        <h2>Examples</h2>
+        <a href={examples}>
+          View more <CommandIcon path="M3 12h18m-8-8 8 8-8 8" />
+        </a>
+      </div>
+      <div className={s.covers}>
+        {featured.map(([id, name, type]) => (
+          <article key={id}>
+            <a href={exampleHref?.(id) ?? examples + "/" + id}>
+              <ExampleArt id={id} />
+              <small>{type}</small>
+              <strong>{name}</strong>
+            </a>
+            <button
+              type="button"
+              aria-label={
+                pinned.has("example-" + id)
+                  ? "Find " + name + " on board"
+                  : "Pin " + name + " to board"
+              }
+              title={
+                pinned.has("example-" + id) ? "Find on board" : "Pin to board"
+              }
+              onClick={() => {
+                const key = "example-" + id;
+                if (pinned.has(key)) {
+                  const tile = surface.current?.querySelector<HTMLElement>(
+                    '[data-tile="' + key + '"]',
+                  );
+                  tile?.focus({ preventScroll: true });
+                  tile?.scrollIntoView({ block: "center" });
+                } else {
+                  edit({ type: "pin", id: key });
+                  requestAnimationFrame(revealPin);
+                }
+              }}
+            >
+              <CommandIcon
+                path={
+                  pinned.has("example-" + id)
+                    ? "M4 12l5 5L20 6"
+                    : "m14 2 8 8m-9-7-5 6-4 1 10 10 1-4 6-7M9 15l-7 7"
+                }
+              />
+            </button>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
   return (
-    <Theme mode="dark" accent={palette.accent} className={s.desktop}>
-      <Wallpaper />
+    <Theme
+      mode="dark"
+      accent={palette.accent}
+      className={s.desktop}
+      data-landing={children ? "" : undefined}
+    >
+      {!children && (
+        <div
+          className={s.wallpaper}
+          aria-hidden="true"
+          hidden={!boardVisible}
+        />
+      )}
       <header className={s.header}>
         <a href={home} className={s.brand}>
           <Mark />
           Pane UI
         </a>
-        <p className={s.intro}>React components inspired by Windows Phone</p>
         <nav aria-label="Quick links">
           <a href={site + "/docs"}>Docs ↗</a>
+          <a className={s.galleryLink} href={examples}>
+            Examples
+          </a>
           <a href="https://github.com/ajmalhassan/pane-ui">
             <svg
               aria-hidden="true"
@@ -234,18 +336,54 @@ export function StartExample({
             GitHub ↗
           </a>
         </nav>
+        {!children && <Clock />}
       </header>
       <main id="main" className={s.main}>
+        {children && (
+          <div hidden={!boardVisible} inert={editing}>
+            {children}
+            {gallery}
+          </div>
+        )}
         <div
+          data-motion-off={!speed || undefined}
+          style={{ "--tile-speed": speed || 1 } as React.CSSProperties}
+          id="board"
           hidden={!boardVisible}
           ref={surface}
           className={s.launcher}
           data-editing={editing || undefined}
         >
-          <header className={s.startIntro}>
-            <h1 className={s.startHeading}>Hi</h1>
-            <Clock />
-          </header>
+          {children ? (
+            <div className={s.row} inert={editing}>
+              <h2>Tile playground</h2>
+              <MotionRates
+                label="Web tile motion"
+                className={s.rates}
+                speed={speed}
+                rate={rate}
+              />
+            </div>
+          ) : (
+            <header className={s.startIntro}>
+              <h1 className={s.startHeading}>Pane UI</h1>
+              <p className={s.intro}>
+                A Windows Phone UI library for React and React Native.
+              </p>
+              <a className={s.tryLauncher} href={site + "/phone/launcher"}>
+                Try the launcher
+                <CommandIcon path="M3 12h18m-8-8 8 8-8 8" />
+              </a>
+            </header>
+          )}
+          {!children && (
+            <MotionRates
+              label="Web tile motion"
+              className={s.rates}
+              speed={speed}
+              rate={rate}
+            />
+          )}
           <TileMotion
             className={s.motion}
             labels={{
@@ -277,8 +415,17 @@ export function StartExample({
                 { start: 7 },
                 { start: 11, fullWidth: true },
               ]}
-              sequence={boardProps}
-              aria-label="Start tiles"
+              sequence={{
+                ...boardProps,
+                mode: startWave,
+                duration: undefined,
+                viewportRef: surface,
+                selectedId:
+                  phase === "board-exit" ? launchId ?? undefined : undefined,
+                speed,
+                ...links.exit,
+              }}
+              aria-label="Board tiles"
               editing={editing}
               onEditingChange={arrange}
               selectedId={selected}
@@ -287,7 +434,7 @@ export function StartExample({
                 say("");
               }}
               onEdit={edit}
-              link={({ app, path, example }) =>
+              link={({ id, app, path, example }) =>
                 app
                   ? {
                       href: destination(app),
@@ -295,6 +442,7 @@ export function StartExample({
                       onClick: (event) => open(event, app),
                     }
                   : {
+                      onClick: (event) => links.follow(event, id),
                       href: path
                         ? site + "/docs/" + path
                         : example
@@ -343,7 +491,7 @@ export function StartExample({
             className={s.dock}
             show={editing}
             preset="slide"
-            duration={185}
+            duration={speed ? 185 / speed : 0}
             direction={editing ? "forward" : "backward"}
           >
             <div
@@ -359,19 +507,19 @@ export function StartExample({
                 {!message && (
                   <strong>
                     {startTiles.find((tile) => tile.id === selected)?.label ??
-                      "Start"}
+                      "Tile board"}
                   </strong>
                 )}
                 <p role="status">
                   {message ||
                     (selected
                       ? "Drag to move. Use the corners to resize or unpin."
-                      : "Pin a tile or reset Start to get going.")}
+                      : "Pin a tile or reset the board to get going.")}
                 </p>
               </div>
               <AppBar
                 role="group"
-                aria-label="Arrange Start"
+                aria-label="Arrange tiles"
                 className={s.commands}
               >
                 <AppBarAction
@@ -424,13 +572,13 @@ export function StartExample({
                 />
                 <AppBarAction
                   label="Reset"
-                  aria-label="Reset Start"
+                  aria-label="Reset board"
                   icon={<CommandIcon path="M3 3v7h7M3 10a9 9 0 1 1 1 8" />}
                   onClick={() => {
                     select("people");
                     say(
                       board.reset()
-                        ? "Default Start restored."
+                        ? "Default layout restored."
                         : "Could not clear saved layout.",
                     );
                   }}
@@ -452,93 +600,44 @@ export function StartExample({
             <p role="status">Could not load the saved layout.</p>
           )}
         </div>
-        <Transition {...transitionProps} className={s.app}>
-          <div className={s.appHeading}>
+        <PhonePage
+          {...transitionProps}
+          className={s.app}
+          preset={launcherPreset(current ?? "")}
+          speed={speed}
+        >
+          <PhonePart part="title" className={s.appHeading}>
             <span className={s.backSlot}>
               <BackButton
                 onClick={back}
-                label="Back to Start"
+                label="Back to board"
                 disabled={phase !== "detail"}
               />
             </span>
             <h1 tabIndex={-1} ref={headingRef}>
               {current ? appNames[current] : ""}
             </h1>
-          </div>
-          <StartAppViews
-            photo={photo}
-            site={site}
-            app={current}
-            quiet={quiet}
-            onQuietChange={setQuiet}
-            volume={volume}
-            onVolumeChange={setVolume}
-          />
-        </Transition>
-        <section
-          className={s.featured}
-          hidden={!boardVisible || editing}
-          aria-label="Featured examples"
-        >
-          <div className={s.row}>
-            <h2>examples</h2>
-            <a href={examples}>
-              View more <CommandIcon path="M3 12h18m-8-8 8 8-8 8" />
-            </a>
-          </div>
-          <div className={s.covers}>
-            {featured.map(([id, name, type]) => (
-              <article key={id}>
-                <a href={exampleHref?.(id) ?? examples + "/" + id}>
-                  <ExampleArt id={id} />
-                  <small>{type}</small>
-                  <strong>{name}</strong>
-                </a>
-                <button
-                  type="button"
-                  aria-label={
-                    pinned.has("example-" + id)
-                      ? "Find " + name + " on Start"
-                      : "Pin " + name + " to Start"
-                  }
-                  title={
-                    pinned.has("example-" + id)
-                      ? "Find on Start"
-                      : "Pin to Start"
-                  }
-                  onClick={() => {
-                    const key = "example-" + id;
-                    if (pinned.has(key)) {
-                      const tile = surface.current?.querySelector<HTMLElement>(
-                        '[data-tile="' + key + '"]',
-                      );
-                      tile?.focus({ preventScroll: true });
-                      tile?.scrollIntoView({ block: "center" });
-                    } else {
-                      edit({ type: "pin", id: key });
-                      requestAnimationFrame(revealPin);
-                    }
-                  }}
-                >
-                  <CommandIcon
-                    path={
-                      pinned.has("example-" + id)
-                        ? "M4 12l5 5L20 6"
-                        : "m14 2 8 8m-9-7-5 6-4 1 10 10 1-4 6-7M9 15l-7 7"
-                    }
-                  />
-                </button>
-              </article>
-            ))}
-          </div>
-        </section>
+          </PhonePart>
+          <PhonePart part="content">
+            <StartAppViews
+              photo={photo}
+              site={site}
+              app={current}
+              quiet={quiet}
+              onQuietChange={setQuiet}
+              volume={volume}
+              onVolumeChange={setVolume}
+            />
+          </PhonePart>
+        </PhonePage>
+        {!children && gallery}
       </main>
       <Dialog
         open={picker}
         onOpenChange={setPicker}
         finalFocusRef={pinOpener}
         className={s.picker}
-        title="pin to Start"
+        title="Pin to board"
         onClose={revealPin}
       >
         <button
@@ -549,7 +648,7 @@ export function StartExample({
         >
           <CommandIcon path="M4 4l16 16M4 20 20 4" />
         </button>
-        {["Examples", "Start tiles"].map((group) => {
+        {["Examples", "Board tiles"].map((group) => {
           const choices = available.filter(
             (tile) => Boolean(tile.example) === (group === "Examples"),
           );
@@ -573,9 +672,10 @@ export function StartExample({
           );
         })}
       </Dialog>
-      <footer className={s.footer} hidden={editing}>
+      {/* Keep the page height stable during a drag at the bottom of the board. */}
+      <footer className={s.footer} inert={editing}>
         <a href={site + "/about"}>About Pane UI</a>
-        <a href={site + "/examples/start#source"}>View Start source</a>
+        <a href={site + "/examples/start#source"}>View source</a>
         <a href={site + "/docs/tile-editor"}>Tile editor guide</a>
       </footer>
     </Theme>

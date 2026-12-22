@@ -1,5 +1,6 @@
 # Start-screen image sources
 
+- sound.svg: Original vector illustration of the Seattle skyline and Puget Sound, created for Pane UI.
 - contacts.webp: AI-generated fictional contact portraits, created for Pane UI. No real contact identities are represented.
 - coast.webp: AI-generated coastal-road photograph, created for Pane UI.
 - lenka-everything-at-once.png: user-supplied reference artwork for Lenka's “Everything at Once”. Third-party artwork; not covered by the repository's MIT software license. Displayed in the Pane UI Start homepage demo. The listening action links to the official video; no audio is bundled.

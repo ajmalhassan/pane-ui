@@ -68,7 +68,7 @@ for (const id of exampleIds) {
         .getByRole("button", { name: "Phone back", exact: true })
         .click();
       await page
-        .getByRole("button", { name: "Back to Start", exact: true })
+        .getByRole("button", { name: "Back to board", exact: true })
         .click();
       await expect(phone).toBeFocused();
     }

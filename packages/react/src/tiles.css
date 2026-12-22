@@ -584,7 +584,7 @@ a:focus-visible .wp-flip-rotor {
   scale: none;
 }
 .wp-editor[data-editing] .wp-edit-item:not([data-lifted]) .wp-edit-face {
-  opacity: 0.8;
+  opacity: var(--wp-dim, 0.8);
 }
 .wp-editor .wp-tile-sequence-item:has(.wp-edit-item[data-lifted]) {
   z-index: 2;
@@ -646,7 +646,7 @@ a:focus-visible .wp-flip-rotor {
       opacity 160ms;
   }
   .wp-editor[data-editing] .wp-edit-item:not([data-lifted]) .wp-edit-face {
-    transform: scale(0.94);
+    transform: scale(var(--wp-idle-scale, 0.94));
   }
   .wp-edit-item[data-lifted] .wp-edit-face {
     transform: scale(1.012);
@@ -655,7 +655,8 @@ a:focus-visible .wp-flip-rotor {
     transform: scale(1.045);
   }
   .wp-edit-command {
-    animation: wp-edit-reveal 160ms cubic-bezier(0.15, 0.7, 0.25, 1) both;
+    animation: wp-edit-reveal var(--wp-pickup, 160ms)
+      cubic-bezier(0.15, 0.7, 0.25, 1) both;
   }
   @keyframes wp-edit-reveal {
     from {

@@ -1,0 +1,242 @@
+.hero {
+  display: grid;
+  grid-template-columns: 55% minmax(0, 1fr);
+  align-items: center;
+  gap: 3%;
+  padding-block: clamp(12px, 2svh, 25px) 0;
+}
+.copy {
+  min-width: 0;
+}
+.hero h1 {
+  margin: 0 0 0 -0.045em;
+  color: #fff;
+  font-weight: var(--wp-display-weight);
+  font-size: clamp(48px, min(5.65vw, 10svh), 84px);
+  line-height: 1.02;
+  letter-spacing: -0.046em;
+}
+.hero h1 a {
+  color: var(--wp-accent-text);
+  text-decoration: none;
+}
+.copy p {
+  color: #bdc6d4;
+  font-size: clamp(17px, 1.42vw, 21px);
+  letter-spacing: -0.012em;
+  line-height: 1.45;
+  max-width: 26em;
+  text-wrap: balance;
+  margin: 22px 0 clamp(28px, 4.8svh, 48px);
+}
+.copy p a {
+  color: white;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--wp-accent-text);
+}
+.copy h1 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.04em;
+  text-underline-offset: 0.08em;
+}
+.destinations {
+  width: min(100%, clamp(400px, 54svh, 494px));
+}
+.destinations .tiles {
+  --wp-tile-unit: calc((100cqi - 16px) / 3);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  container-type: inline-size;
+}
+.destinations .tiles a[data-size] {
+  --wp-tile-content-padding: 0;
+  display: grid;
+  aspect-ratio: auto;
+  min-height: calc((100cqi - 16px) / 3);
+  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  color: white;
+  text-decoration: none;
+  gap: 0;
+}
+.destinations a:focus-visible {
+  outline-offset: 2px;
+  outline-color: white;
+}
+.destinations a:hover {
+  filter: brightness(1.14);
+}
+.destinations a :global(.wp-tile-label) {
+  font-size: clamp(13px, 3.55cqi, 18px);
+  margin: 0 12px 10px;
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+.destinations :global(.wp-tile-content) {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding-top: 5%;
+}
+.destinations svg {
+  width: 12cqi;
+  height: auto;
+}
+
+.install {
+  --wp-tile-background: #006bdb;
+}
+.library {
+  --wp-tile-background: #7543c3;
+}
+.examples {
+  --wp-tile-background: #007e7c;
+}
+.play {
+  background:
+    linear-gradient(transparent 55%, #020412d9),
+    url(/images/start/sound.svg) 86% center / cover;
+}
+.destinations .install :global(.wp-tile-content) {
+  justify-items: start;
+  padding-left: 6%;
+}
+.install svg:last-child,
+.play svg {
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+  width: 23px;
+  border: 1.5px solid white;
+  border-radius: 50%;
+  padding: 3px;
+}
+.destinations .play :global(.wp-tile-label) {
+  margin-right: 38px;
+}
+.destinations .install :global(.wp-tile-label) {
+  margin-inline: 6% 42px;
+  font-weight: 300;
+  font-size: clamp(22px, 6.1cqi, 32px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+@media (max-width: 780px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    max-width: 520px;
+    margin-inline: auto;
+    padding-top: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(34px, 10.65vw, 60px);
+  }
+  .copy p {
+    margin: 16px 0 24px;
+    font-size: 16px;
+  }
+  .destinations {
+    width: 100%;
+  }
+}
+@media (max-width: 420px) {
+  .destinations a :global(.wp-tile-label) {
+    margin: 0 6px 6px;
+  }
+  .install svg:last-child,
+  .play svg {
+    width: 18px;
+    bottom: 8px;
+    right: 8px;
+    padding: 2px;
+  }
+}
+
+.setup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 6vw, 92px);
+  margin-top: clamp(30px, 3.4vw, 58px);
+  padding-top: clamp(32px, 3.5vw, 60px);
+  border-top: 1px solid #ffffff26;
+}
+.setup > div {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+}
+.setup h2 {
+  margin: 0;
+  scroll-margin-top: 32px;
+  font-size: clamp(38px, 4.4vw, 64px);
+  line-height: 1.1;
+  font-weight: var(--wp-display-weight);
+  letter-spacing: -0.045em;
+}
+.setup p {
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 12px 0 22px;
+}
+.snippet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff0c;
+  padding: 12px 8px 12px 18px;
+  min-height: 76px;
+  gap: 8px;
+}
+.snippet code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+  font:
+    14px/1.65 ui-monospace,
+    monospace;
+}
+.snippet button {
+  flex: 0 0 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.snippet button:hover {
+  background: #ffffff16;
+  color: var(--ink);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+.links a {
+  text-decoration: none;
+  color: var(--wp-accent-text);
+  padding-block: 12px;
+}
+.links a:hover {
+  text-decoration: underline;
+}
+.links span[role="status"] {
+  font-size: 14px;
+}
+@media (max-width: 850px) {
+  .setup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .snippet {
+    padding-left: 12px;
+  }
+  .snippet code {
+    font-size: 13px;
+  }
+}

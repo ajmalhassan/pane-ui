@@ -43,11 +43,17 @@ export interface TileSequenceProps
   viewportRef?: RefObject<HTMLElement | null>;
   /** Held until last in individual and Start departures. */
   selectedId?: string;
+  /** Local playback rate for the whole wave, including delays. Zero settles immediately. */
+  speed?: number;
   duration?: number;
   interval?: number;
   direction?: "forward" | "backward";
   onEntered?: () => void;
   onExited?: () => void;
+}
+
+function timing(value: number | undefined, fallback: number) {
+  return Number.isFinite(value) ? Math.max(0, value!) : fallback;
 }
 
 const visible: Keyframe = { opacity: 1, transform: "none" };
@@ -65,6 +71,7 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
       selectedId,
       viewportRef,
       mode = "layered",
+      speed = 1,
       duration,
       interval,
       direction = "forward",
@@ -85,32 +92,32 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
     useImperativeHandle(forwardedRef, () => root.current!, []);
     useBrowserLayoutEffect(() => {
       if (phase !== "entering" && phase !== "exiting") return;
+      const board = root.current!;
+      const layered = mode === "layered";
       const entering = phase === "entering";
       // Only a fresh entrance needs raster preparation. An interrupted wave
       // already has painted surfaces and must reverse without another pause.
-      const prepare =
-        entering && mode === "layered" && snapshots.current.size === 0;
+      const prepare = entering && layered && snapshots.current.size === 0;
       let preparationFrame = 0;
       const ids: string[] = JSON.parse(identities);
-      const layered = mode === "layered";
+      const backward = direction === "backward";
       const tileOrder =
-        mode === "individual" && (!entering || direction === "backward")
+        mode === "individual" && (!entering || backward)
           ? ids
               .filter((id) => id !== selectedId)
               .concat(ids.filter((id) => id === selectedId))
           : ids;
       // A backward entrance retraces the departure, including the selected tile.
-      if (layered ? !entering : entering && direction === "backward")
-        tileOrder.reverse();
-      const sign = (direction === "forward") === entering ? 1 : -1;
+      if (layered ? !entering : entering && backward) tileOrder.reverse();
+      const sign = backward !== entering ? 1 : -1;
       // Group-only mode owns the root. Layered mode projects each tile through
       // the same camera without moving the upper rows ahead of their wave.
       const group = mode === "group";
       const tracks = group ? ["group"] : tileOrder;
       // Layout coordinates are unaffected by in-flight transforms. The positioned
       // root is the offset parent, so every leaf can address one camera.
-      const width = Math.max(1, root.current?.clientWidth ?? 0);
-      const height = root.current?.clientHeight ?? 0;
+      const width = board.clientWidth || 1;
+      const height = board.clientHeight ?? 0;
       const perspective = width * 2.45;
       const travel = width * 0.108;
       const animations: {
@@ -130,30 +137,26 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
         finish(show);
       };
       const motion = watchMotion(settle);
-      const milliseconds =
-        duration !== undefined && Number.isFinite(duration)
-          ? Math.max(0, duration)
-          : mode === "layered"
-            ? 220
-            : 260;
+      const milliseconds = timing(duration, layered ? 220 : 260);
       const spacing = Math.min(
-        interval !== undefined && Number.isFinite(interval)
-          ? Math.max(0, interval)
-          : mode === "layered"
-            ? 33
-            : 40,
+        timing(interval, layered ? 33 : 40),
         240 / Math.max(1, tileOrder.length - 1),
       );
-      if (!ids.length || props.hidden || motion.skip || milliseconds === 0)
+      if (
+        !ids.length ||
+        props.hidden ||
+        motion.skip ||
+        milliseconds === 0 ||
+        !timing(speed, 0)
+      )
         settle();
       else {
-        const promises: Promise<unknown>[] = [];
         // Starting an animation invalidates style/layout. Read the whole wave
         // first so each subsequent tile does not force another layout flush.
         const wave =
-          typeof mode === "function" && root.current
+          typeof mode === "function"
             ? mode(
-                root.current,
+                board,
                 nodes.current,
                 selectedId,
                 entering,
@@ -161,36 +164,36 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
                 duration,
               )
             : undefined;
+        const hidden: Keyframe = {
+          opacity: 0,
+          transform: layered
+            ? `perspective(${perspective}px) translateX(${sign * travel}px) rotateY(${sign * 88}deg)`
+            : `perspective(1200px) rotateY(${sign * 78}deg)`,
+        };
+        // Keep matching transform lists at both endpoints. Interpolating from
+        // "none" can take a different matrix decomposition path across engines.
+        const resting: Keyframe = layered
+          ? {
+              opacity: 1,
+              transform: `perspective(${perspective}px) translateX(0px) rotateY(0deg)`,
+            }
+          : visible;
         const measuredTracks = tracks.map((key) => {
-          const element = group ? root.current : nodes.current.get(key);
-          return {
+          const element = group ? board : nodes.current.get(key);
+          return [
             key,
             element,
-            left: layered ? element?.offsetLeft ?? 0 : 0,
-            top: layered ? element?.offsetTop ?? 0 : 0,
-          };
+            layered ? element?.offsetLeft ?? 0 : 0,
+            layered ? element?.offsetTop ?? 0 : 0,
+          ] as const;
         });
         for (const [
           index,
-          { key, element, left, top },
+          [key, element, left, top],
         ] of measuredTracks.entries()) {
           const id = group ? "group" : "tile:" + key;
-          if (!element || typeof element.animate !== "function") continue;
+          if (!element?.animate) continue;
           const sampled = snapshots.current.get(id);
-          const hidden: Keyframe = {
-            opacity: 0,
-            transform: layered
-              ? `perspective(${perspective}px) translateX(${sign * travel}px) rotateY(${sign * 88}deg)`
-              : `perspective(1200px) rotateY(${sign * 78}deg)`,
-          };
-          // Keep matching transform lists at both endpoints. Interpolating from
-          // "none" can take a different matrix decomposition path across engines.
-          const resting: Keyframe = layered
-            ? {
-                opacity: 1,
-                transform: `perspective(${perspective}px) translateX(0px) rotateY(0deg)`,
-              }
-            : visible;
           const from = sampled ?? (entering ? hidden : resting);
           const transformOrigin =
             from.transformOrigin ??
@@ -220,22 +223,22 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
                     delay: sampled || group ? 0 : index * spacing,
                     easing: layered
                       ? entering
-                        ? "cubic-bezier(0, 0, 0.58, 1)"
-                        : "cubic-bezier(0.42, 0, 1, 1)"
+                        ? "ease-out"
+                        : "ease-in"
                       : turnEasing(entering),
                     fill: "both",
                   },
                 );
             if (!animation) continue;
+            if (speed !== 1) animation.playbackRate = speed;
             animations.push({ id, element, animation });
-            promises.push(animation.finished.catch(() => undefined));
             if (prepare) animation.pause();
           } catch {
             /* Unsupported effects settle along with the remaining group. */
           }
         }
         snapshots.current.clear();
-        if (promises.length) {
+        if (animations.length) {
           if (prepare) {
             // Give the paused, promoted surfaces a paint opportunity, then let
             // the browser drive the wave. There is no per-frame JS animation.
@@ -248,7 +251,9 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
               });
             });
           }
-          void Promise.all(promises).then(settle);
+          void Promise.allSettled(
+            animations.map(({ animation }) => animation.finished),
+          ).then(settle);
         } else settle();
       }
       return () => {
@@ -278,6 +283,7 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
       identities,
       selectedId,
       viewportRef,
+      speed,
       duration,
       interval,
       direction,

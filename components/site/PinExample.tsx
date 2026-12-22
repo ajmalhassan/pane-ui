@@ -47,7 +47,7 @@ export function PinExample({
       // Another tab may have edited the layout since this page opened.
       const layout = readStart();
       if (!layout) {
-        setError("Reset Start to repair the saved layout.");
+        setError("Reset the board to repair the saved layout.");
         return;
       }
       const next = applyTileEdit(
@@ -78,9 +78,9 @@ export function PinExample({
           />
           {pinned && <path d="M1 3h8v2H1z" />}
         </svg>
-        {pinned ? "Unpin from Start" : "Pin to Start"}
+        {pinned ? "Unpin from board" : "Pin to board"}
       </button>
-      {pinned && <Link href="/">View Start →</Link>}
+      {pinned && <Link href="/#board">View board →</Link>}
       {error && <span role="alert">{error}</span>}
     </span>
   );

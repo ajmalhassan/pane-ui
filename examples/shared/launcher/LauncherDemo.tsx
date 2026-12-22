@@ -46,7 +46,13 @@ import { WeatherTile } from "./WeatherApp";
 import { Apps } from "./Apps";
 import { Scene, Portrait } from "./Artwork";
 import s from "./launcher.module.css";
+import {
+  MotionRates,
+  useMotionSpeed,
+  type MotionSpeed,
+} from "../start/MotionSpeed";
 const key = "pane.launcher.v1.";
+
 function get(name: string) {
   try {
     return localStorage.getItem(key + name);
@@ -126,7 +132,14 @@ function art(
     );
   return <Glyph name={app.icon ?? "list"} />;
 }
-export function LauncherDemo({ children }: { children?: ReactNode }) {
+export function LauncherDemo({
+  children,
+  preview: previewMotion,
+}: {
+  children?: ReactNode;
+  /** A self-contained session for trying the launcher without changing saved data. */
+  preview?: MotionSpeed;
+}) {
   const stack = useRef<StackHandle>(null);
   const [homeRequest, requestHome] = useState(0);
   const [page, setPage] = useState<"start" | "apps">("start");
@@ -138,7 +151,9 @@ export function LauncherDemo({ children }: { children?: ReactNode }) {
   const [pins, setPins] = useState<TileLayout>(starterPins);
   const [accent, tint] = useState<PhoneAccent>("cobalt");
   const [light, setLight] = useState(false);
-  const [speed, rate] = useState(1);
+  const local = useMotionSpeed();
+  const preview = !!previewMotion;
+  const { speed, rate } = previewMotion ?? local;
   const [clock, tick] = useState<Date | null>(null);
   const [ready, hydrate] = useState(false);
   const [warning, warn] = useState("");
@@ -150,35 +165,40 @@ export function LauncherDemo({ children }: { children?: ReactNode }) {
     stack.current?.home();
   }
   useEffect(() => {
-    setRows(readLibrary(get("records")));
-    const saved = get("layout");
-    if (saved)
+    if (!preview) {
+      setRows(readLibrary(get("records")));
+      const saved = get("layout");
+      if (saved)
+        try {
+          setPins(
+            restorePins(JSON.parse(saved), phoneApps, true) ?? starterPins,
+          );
+        } catch {}
       try {
-        setPins(restorePins(JSON.parse(saved), phoneApps, true) ?? starterPins);
+        setOptions(readStartOptions(JSON.parse(get("start") ?? "null")));
       } catch {}
-    try {
-      setOptions(readStartOptions(JSON.parse(get("start") ?? "null")));
-    } catch {}
-    try {
-      setBackup(
-        restoreStartSnapshot(
-          JSON.parse(get("backup") ?? "null"),
-          phoneApps,
-          true,
-        ),
-      );
-    } catch {}
-    const color = get("accent");
-    if (color && Object.hasOwn(phoneAccents, color)) tint(color as PhoneAccent);
-    setLight(get("light") === "true");
-    if (get("quiet") === "true") rate(0);
+      try {
+        setBackup(
+          restoreStartSnapshot(
+            JSON.parse(get("backup") ?? "null"),
+            phoneApps,
+            true,
+          ),
+        );
+      } catch {}
+      const color = get("accent");
+      if (color && Object.hasOwn(phoneAccents, color))
+        tint(color as PhoneAccent);
+      setLight(get("light") === "true");
+      if (get("quiet") === "true") rate(0);
+    }
     hydrate(true);
     tick(new Date());
     const id = setInterval(() => tick(new Date()), 10000);
     return () => clearInterval(id);
-  }, []);
+  }, [preview, rate]);
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || preview) return;
     try {
       localStorage.setItem(
         key + "start",
@@ -193,7 +213,7 @@ export function LauncherDemo({ children }: { children?: ReactNode }) {
     } catch {
       warn("Storage unavailable. Changes are in memory.");
     }
-  }, [rows, pins, accent, light, speed, ready, options, backup]);
+  }, [rows, pins, accent, light, speed, ready, options, backup, preview]);
   useEffect(() => {
     if (!clock || alarm) return;
     const due = rows.find(
@@ -475,6 +495,38 @@ export function LauncherDemo({ children }: { children?: ReactNode }) {
       )}
     </div>
   );
+  if (preview)
+    return (
+      <div
+        className={s.embedded}
+        role="region"
+        aria-label="Interactive launcher"
+        inert={!ready}
+      >
+        <div className={s.previewControls}>
+          <span className={s.prompt}>Tap a tile</span>
+          <MotionRates label="Launcher motion" speed={speed} rate={rate} />
+          <a
+            href="/phone/launcher"
+            aria-label="Open full launcher"
+            title="Open full launcher"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              aria-hidden="true"
+            >
+              <path d="M4 13v7h7m-7 0 7-7m2-9h7v7m0-7-7 7" />
+            </svg>
+          </a>
+        </div>
+        {phone}
+      </div>
+    );
   return (
     <main id="main" className={s.stage}>
       <header className={s.mast}>
@@ -576,17 +628,7 @@ export function LauncherDemo({ children }: { children?: ReactNode }) {
         </div>
         <div className={s.line}>
           Motion
-          <div>
-            {[1, 0.5, 0.25, 0].map((n) => (
-              <button
-                key={n}
-                aria-pressed={speed === n}
-                onClick={() => rate(n)}
-              >
-                {n ? n + "×" : "off"}
-              </button>
-            ))}
-          </div>
+          <MotionRates label="Launcher motion" speed={speed} rate={rate} />
         </div>
       </section>
       {phone}

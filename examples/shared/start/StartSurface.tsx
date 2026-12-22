@@ -48,7 +48,7 @@ export function Palette({ accent, choose }: ReturnType<typeof useStartAccent>) {
   return (
     <Popover
       label="Color"
-      title="Start color"
+      title="Accent color"
       placement="top-start"
       triggerProps={{ className: s.palette, variant: "subtle" }}
     >
@@ -129,39 +129,6 @@ export function CommandIcon({ path }: { path: string }) {
       fill="none"
     >
       <path d={path} />
-    </svg>
-  );
-}
-
-// The lines follow one continuous curve across the screen, independent of the tile grid.
-export function Wallpaper() {
-  return (
-    <svg
-      aria-hidden="true"
-      className={s.wallpaper}
-      viewBox="0 0 1600 920"
-      preserveAspectRatio="none"
-      fill="none"
-    >
-      {Array.from({ length: 38 }, (_, i) => (
-        <path
-          key={i}
-          d={`M-50 ${320 + i * 5} C440 ${990 - i * 8} 1030 ${1040 - i * 12} 1680 ${40 + i * 6}`}
-          stroke="currentColor"
-          strokeWidth=".85"
-          opacity={0.16 - i * 0.003}
-        />
-      ))}
-      <path
-        d="M-30 300 C420 966 1090 998 1640 47 L1640 368 C900 879 362 899 -30 300"
-        fill="currentColor"
-        opacity=".045"
-      />
-      <path
-        d="M-100 531 Q760 1055 1720 48 Q793 994 -100 531"
-        fill="currentColor"
-        opacity=".11"
-      />
     </svg>
   );
 }

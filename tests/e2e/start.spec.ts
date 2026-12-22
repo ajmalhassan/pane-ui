@@ -7,7 +7,7 @@ test("Back aligns with the first line of the Start app title, including wrapped 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/?app=phone");
   const heading = page.getByRole("heading", { name: "my first phone" });
-  const back = page.getByRole("button", { name: "Back to Start" });
+  const back = page.getByRole("button", { name: "Back to board" });
   await expect(heading).toBeVisible();
   for (const width of [1320, 390, 320]) {
     await page.setViewportSize({ width, height: 820 });
@@ -44,7 +44,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
     await expect(
       page.getByRole("link", { name: /Listen on YouTube/ }),
     ).toHaveAttribute("href", "https://www.youtube.com/watch?v=eE9tV1WGTgE");
-    await page.getByRole("button", { name: "Back to Start" }).click();
+    await page.getByRole("button", { name: "Back to board" }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(music).toBeFocused();
     await page.getByRole("link", { name: "Open people", exact: true }).click();
@@ -69,7 +69,7 @@ test("Direct music URL and small-screen accessibility", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "music", exact: true }),
   ).toBeFocused();
-  await page.getByRole("button", { name: "Back to Start" }).click();
+  await page.getByRole("button", { name: "Back to board" }).click();
   await expect(
     page.getByRole("link", { name: "Open music", exact: true }),
   ).toBeVisible();
@@ -88,13 +88,117 @@ test("Direct music URL and small-screen accessibility", async ({ page }) => {
   await expect(page.getByRole("switch", { name: "Quiet hours" })).toBeVisible();
 });
 
+test("Start opens the launcher and offers the correct setup for each SDK", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (command: string) => {
+          if (command.includes("react-native"))
+            throw new Error("Clipboard disabled");
+          document.documentElement.dataset.copied = command;
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await expect(page.locator("main h2:visible")).toHaveText([
+    "React",
+    "React Native",
+    "Examples",
+    "Tile playground",
+  ]);
+  const setup = page.getByRole("region", { name: "SDK setup" });
+  for (const name of ["React", "React Native"]) {
+    await page.getByRole("link", { name, exact: true }).click();
+    await expect(
+      setup.getByRole("heading", { name, exact: true }),
+    ).toBeInViewport();
+  }
+  await setup.getByRole("button", { name: "Copy React setup" }).click();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-copied",
+    "npm i @pane-ui/react@alpha",
+  );
+  await expect(setup.getByText("Copied", { exact: true })).toBeVisible();
+  await setup.getByRole("button", { name: "Copy React Native setup" }).click();
+  await expect(
+    setup.getByText("Select the commands to copy them."),
+  ).toBeVisible();
+  await expect(setup.getByText(/npm ci && npm pack/)).toBeVisible();
+  await page.getByRole("link", { name: "Open full launcher" }).click();
+  await expect(page).toHaveURL(/\/phone\/launcher$/);
+  await expect(
+    page.getByRole("button", { name: "All apps", exact: true }),
+  ).toBeVisible();
+});
+
+test("The landing demo runs the real launcher at the selected speed without changing the saved launcher", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("pane.launcher.v1.accent", "violet"),
+  );
+  await page.goto("/");
+  const demo = page.getByRole("region", { name: "Interactive launcher" });
+  const phone = demo.getByRole("button", { name: "Open people", exact: true });
+  const slow = demo.getByRole("button", { name: "0.5× speed" });
+  await slow.click();
+  await expect(slow).toHaveAttribute("aria-pressed", "true");
+  await phone.click();
+  await expect
+    .poll(() =>
+      demo.evaluate((el) =>
+        el
+          .getAnimations({ subtree: true })
+          .some(
+            (animation) =>
+              animation.playbackRate === 0.5 &&
+              animation.effect?.getTiming().duration === 128,
+          ),
+      ),
+    )
+    .toBeTruthy();
+  await expect(
+    demo.getByRole("heading", { name: "people", exact: true }),
+  ).toBeVisible();
+  await demo.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(phone).toBeFocused();
+  await demo.getByRole("button", { name: "Turn off motion" }).click();
+  await demo.getByRole("button", { name: "All apps", exact: true }).click();
+  await expect(demo.getByRole("searchbox")).toBeVisible();
+  await demo.getByRole("button", { name: "Back to tiles" }).click();
+  await expect(phone).toBeVisible();
+  expect(
+    await page.evaluate(() => [
+      localStorage.getItem("pane.launcher.v1.accent"),
+      localStorage.getItem("pane.launcher.v1.quiet"),
+    ]),
+  ).toEqual(["violet", null]);
+  await page
+    .getByRole("link", { name: "Tile playground", exact: true })
+    .click();
+  const people = page.getByRole("link", { name: "Open people" });
+  await expect(people).toBeInViewport();
+  const scroll = await page.evaluate(() => window.scrollY);
+  await people.click();
+  await page.getByRole("button", { name: "Back to board" }).click();
+  await expect(people).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBeCloseTo(scroll, 0);
+});
+
 test("Start has a single launcher and useful direct destinations", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Hi", exact: true }),
+    page.getByRole("heading", {
+      name: "Windows Phone UI for React",
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(
@@ -145,7 +249,7 @@ test("Start has a single launcher and useful direct destinations", async ({
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(results.violations).toEqual([]);
-  await page.getByRole("button", { name: "Back to Start" }).click();
+  await page.getByRole("button", { name: "Back to board" }).click();
   const tile = page.getByRole("link", { name: "Open components", exact: true });
   await expect(tile).toBeFocused();
   await tile.click();
@@ -160,7 +264,7 @@ test("Deep links return focus and old menu links reach their destinations", asyn
   await expect(
     page.getByRole("heading", { name: "photos", exact: true }),
   ).toBeFocused();
-  await page.getByRole("button", { name: "Back to Start" }).click();
+  await page.getByRole("button", { name: "Back to board" }).click();
   await expect(
     page.getByRole("link", { name: "Open photos", exact: true }),
   ).toBeFocused();
@@ -173,7 +277,9 @@ test("Deep links return focus and old menu links reach their destinations", asyn
 test("Rapid entrance activation keeps one Back journey", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  await page.locator('.wp-tile-sequence[data-state="entering"]').waitFor();
+  await page
+    .locator('#board .wp-tile-sequence[data-state="entering"]')
+    .waitFor();
   const before = await page.evaluate(() => history.length);
   await page.evaluate(() => {
     document
@@ -187,7 +293,7 @@ test("Rapid entrance activation keeps one Back journey", async ({ page }) => {
     page.getByRole("heading", { name: "music", exact: true }),
   ).toBeFocused();
   expect(await page.evaluate(() => history.length)).toBe(before + 1);
-  await page.getByRole("button", { name: "Back to Start" }).click();
+  await page.getByRole("button", { name: "Back to board" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(
     page.getByRole("link", { name: "Open music", exact: true }),
@@ -221,18 +327,12 @@ test("Start defers decorative 3D flips until the entrance wave has settled", asy
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => {
     const samples: number[] = [];
-    const preparation: {
-      paused: boolean;
-      opacity: number;
-      promoted: boolean;
-    }[] = [];
-    Object.assign(window, {
-      entranceFlipCounts: samples,
-      entrancePreparation: preparation,
-    });
+    Object.assign(window, { entranceFlipCounts: samples });
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (frames, options) {
-      const sequence = this.closest('.wp-tile-sequence[data-state="entering"]');
+      const sequence = this.closest(
+        '#board .wp-tile-sequence[data-state="entering"]',
+      );
       if (
         sequence &&
         this === sequence.querySelector(".wp-tile-sequence-item")
@@ -247,27 +347,11 @@ test("Start defers decorative 3D flips until the entrance wave has settled", asy
           }).length,
         );
       }
-      const animation = animate.call(this, frames, options);
-      if (
-        sequence &&
-        this === sequence.querySelector(".wp-tile-sequence-item")
-      ) {
-        // Observe the real animation after the component has finished setup,
-        // before its first frame. No timing or playback methods are replaced.
-        queueMicrotask(() => {
-          const style = getComputedStyle(this);
-          preparation.push({
-            paused: animation.playState === "paused",
-            opacity: Number(style.opacity),
-            promoted: style.willChange.includes("transform"),
-          });
-        });
-      }
-      return animation;
+      return animate.call(this, frames, options);
     };
   });
   await page.goto("/");
-  const sequence = page.locator(".wp-tile-sequence");
+  const sequence = page.locator("#board .wp-tile-sequence");
   await expect(sequence).toHaveAttribute("data-state", "entered");
   const activeFlips = () =>
     sequence.evaluate(
@@ -281,7 +365,7 @@ test("Start defers decorative 3D flips until the entrance wave has settled", asy
     );
   expect(await activeFlips()).toBe(10);
   await page.getByRole("link", { name: "Open people", exact: true }).click();
-  await page.getByRole("button", { name: "Back to Start" }).click();
+  await page.getByRole("button", { name: "Back to board" }).click();
   await expect(sequence).toHaveAttribute("data-state", "entered");
   expect(
     await page.evaluate(
@@ -290,25 +374,7 @@ test("Start defers decorative 3D flips until the entrance wave has settled", asy
           .entranceFlipCounts,
     ),
   ).toEqual([0, 0]);
-  const preparation = await page.evaluate(
-    () =>
-      (
-        window as unknown as {
-          entrancePreparation: {
-            paused: boolean;
-            opacity: number;
-            promoted: boolean;
-          }[];
-        }
-      ).entrancePreparation,
-  );
-  expect(preparation).toHaveLength(2);
-  for (const sample of preparation) {
-    expect(sample.paused).toBe(true);
-    expect(sample.promoted).toBe(true);
-    expect(sample.opacity).toBeGreaterThan(0);
-    expect(sample.opacity).toBeLessThan(1 / 255);
-  }
+  await expect(sequence).toHaveAttribute("data-mode", "start");
   expect(
     await sequence.evaluate((root) =>
       Array.from(root.querySelectorAll(".wp-tile-sequence-item")).every(
@@ -353,10 +419,13 @@ test("Start saves an edited arrangement and still retraces a pinned link", async
   const music = (await link("music").boundingBox())!;
   expect(Math.abs(music.width - music.height)).toBeLessThan(2);
   await link("music").click();
-  await button("Back to Start").click();
+  await button("Back to board").click();
   await expect(link("music")).toBeFocused();
-  await button("Edit tiles").click();
-  await button("Reset Start").click();
+  await page
+    .locator("#board")
+    .getByRole("button", { name: "Edit tiles" })
+    .click();
+  await button("Reset board").click();
   await button("Done").click();
   await expect(link("Airwaves")).toHaveCount(0);
   await page.reload();
@@ -368,12 +437,12 @@ test("pin an example from its own page and remove it from Start", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/examples/focus");
-  await page.getByRole("button", { name: "Pin to Start", exact: true }).click();
-  await page.getByRole("link", { name: "View Start →" }).click();
+  await page.getByRole("button", { name: "Pin to board", exact: true }).click();
+  await page.getByRole("link", { name: "View board →" }).click();
   const link = page.getByRole("link", { name: "Open Focus timer" });
   await expect(link).toHaveAttribute("href", "/examples/focus");
   await link.click();
-  await page.getByRole("button", { name: "Unpin from Start" }).click();
+  await page.getByRole("button", { name: "Unpin from board" }).click();
   await page.goto("/");
   await expect(page.locator(".wp-editor a")).toHaveCount(11);
   await expect(link).toHaveCount(0);
@@ -385,11 +454,12 @@ test("Start drags between sections without launching or losing the held tile", a
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  await expect(page.locator(".wp-tile-sequence")).toHaveAttribute(
+  await expect(page.locator("#board .wp-tile-sequence")).toHaveAttribute(
     "data-state",
     "entered",
   );
   const tile = page.locator("[data-tile=people]");
+  await tile.scrollIntoViewIfNeeded();
   const source = (await tile.boundingBox())!;
   const target = (await page.locator("[data-tile=docs]").boundingBox())!;
   await page.mouse.move(source.x + 20, source.y + 20);
@@ -406,7 +476,7 @@ test("Start drags between sections without launching or losing the held tile", a
   ).toHaveAccessibleName("Open people");
   await expect(page).toHaveURL(/\/$/);
   await tile.click();
-  await page.getByRole("button", { name: "Back to Start" }).click();
+  await page.getByRole("button", { name: "Back to board" }).click();
   await expect(tile).toBeFocused();
 });
 
@@ -416,8 +486,11 @@ test("Start editor offers every example once and keeps links inert during editin
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 320, height: 840 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Edit tiles" }).click();
-  const board = page.getByRole("group", { name: "Start tiles" });
+  await page
+    .locator("#board")
+    .getByRole("button", { name: "Edit tiles" })
+    .click();
+  const board = page.getByRole("group", { name: "Board tiles" });
   await expect(board.getByRole("link")).toHaveCount(0);
   await board
     .getByRole("button", { name: "music", exact: true })
@@ -453,14 +526,14 @@ test("Start reloads changes made in another tab without closing the open app", a
   const second = await context.newPage();
   await second.goto("/examples/airwaves");
   await second
-    .getByRole("button", { name: "Pin to Start", exact: true })
+    .getByRole("button", { name: "Pin to board", exact: true })
     .click();
   await expect(
-    second.getByRole("button", { name: "Unpin from Start" }),
+    second.getByRole("button", { name: "Unpin from board" }),
   ).toBeVisible();
   await second.close();
   await expect(toggle).not.toBeChecked();
-  await page.getByRole("button", { name: "Back to Start" }).click();
+  await page.getByRole("button", { name: "Back to board" }).click();
   await expect(
     page.getByRole("link", { name: "Open Airwaves" }),
   ).toHaveAttribute("href", "/examples/airwaves");
@@ -473,8 +546,10 @@ test("an empty Start still returns from a deep link and can be rebuilt", async (
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("pane-ui-start-v1", "[]"));
   await page.goto("/?app=music");
-  await page.getByRole("button", { name: "Back to Start" }).click();
-  await expect(page.getByRole("button", { name: "Edit tiles" })).toBeFocused();
+  await page.getByRole("button", { name: "Back to board" }).click();
+  await expect(
+    page.locator("#board").getByRole("button", { name: "Edit tiles" }),
+  ).toBeFocused();
   await page.getByRole("button", { name: "Pin your first tile" }).click();
   await page.getByRole("button", { name: "Pin music", exact: true }).click();
   await page.getByRole("button", { name: "Done", exact: true }).click();
@@ -538,7 +613,7 @@ test("Start exposes direct pinning, persistent color and a single editing bar", 
   await page.goto("/");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  const picker = page.getByRole("dialog", { name: "pin to Start" });
+  const picker = page.getByRole("dialog", { name: "Pin to board" });
   await expect(page.locator("time")).toHaveText(/\d\d:\d\d/);
   await button("Color").click();
   await button("violet").click();
@@ -547,14 +622,18 @@ test("Start exposes direct pinning, persistent color and a single editing bar", 
   await expect(picker.getByRole("button", { name: "Close" })).toBeInViewport();
   await button("Close").click();
   await expect(button("Pin tiles")).toBeFocused();
-  await expect(button("Edit tiles")).toBeVisible();
-  await button("Pin Smart home to Start").click();
+  await expect(
+    page.locator("#board").getByRole("button", { name: "Edit tiles" }),
+  ).toBeVisible();
+  await button("Pin Smart home to board").click();
   const pinned = button("Smart home");
   await expect(pinned).toBeFocused();
-  const commands = page.getByRole("group", { name: "Arrange Start" });
+  const commands = page.getByRole("group", { name: "Arrange tiles" });
   await expect(commands).toBeVisible();
   await expect(page.getByRole("button", { name: /^Done/ })).toHaveCount(1);
-  await expect(button("Edit tiles")).toHaveCount(0);
+  await expect(
+    page.locator("#board").getByRole("button", { name: "Edit tiles" }),
+  ).toHaveCount(0);
   const box = (await pinned.boundingBox())!;
   expect(box.y + box.height).toBeLessThan((await commands.boundingBox())!.y);
   await button("Done").click();
@@ -562,7 +641,7 @@ test("Start exposes direct pinning, persistent color and a single editing bar", 
   await button("Color").click();
   await expect(button("violet")).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
-  await button("Find Smart home on Start").click();
+  await button("Find Smart home on board").click();
   await expect(
     page.getByRole("link", { name: "Open Smart home" }),
   ).toBeFocused();

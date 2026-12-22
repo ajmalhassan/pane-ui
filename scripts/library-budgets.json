@@ -18,9 +18,9 @@
     "bytes": 72000,
     "gzip": 26500
   },
-  "hub": { "bytes": 19200, "gzip": 7450 },
+  "hub": { "bytes": 19200, "gzip": 7500 },
   "phone-motion": { "bytes": 13300, "gzip": 5850 },
-  "phone-kit": { "bytes": 88800, "gzip": 32400 },
+  "phone-kit": { "bytes": 88800, "gzip": 32500 },
   "icons": { "bytes": 24500, "gzip": 8300 },
   "live": { "bytes": 3750, "gzip": 1900 },
   "launcher": { "bytes": 51750, "gzip": 20450 },
@@ -31,15 +31,15 @@
   "board": { "bytes": 16000, "gzip": 6600 },
   "spatial": { "bytes": 2500, "gzip": 1350 },
   "editor": { "bytes": 2150, "gzip": 1050 },
-  "editable": { "bytes": 26700, "gzip": 10600 },
-  "tiles-css": { "bytes": 13400, "gzip": 3350 },
+  "editable": { "bytes": 26700, "gzip": 10950 },
+  "tiles-css": { "bytes": 13500, "gzip": 3400 },
   "full": {
-    "bytes": 141000,
-    "gzip": 50200
+    "bytes": 141750,
+    "gzip": 50600
   },
   "styles": {
-    "bytes": 32600,
-    "gzip": 7150
+    "bytes": 32900,
+    "gzip": 7200
   },
   "motion-css": {
     "bytes": 800,

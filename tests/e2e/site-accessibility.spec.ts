@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const pages = [
-  ["/", "Hi"],
+  ["/", "Windows Phone UI for React"],
   ["/?app=people", "people"],
   ["/?app=photos", "photos"],
   ["/?app=music", "music"],

@@ -29,3 +29,23 @@
   visibility: hidden;
   pointer-events: none;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-phone-tiles] :is(.wp-board-tile, .wp-tile.wp-pressable) {
+    transform: none;
+    transition: scale var(--wp-pickup) ease-out;
+  }
+  [data-phone-tiles]:not([data-editing])
+    :is(.wp-board-tile, .wp-tile.wp-pressable):active:not(:disabled) {
+    transform: none;
+    scale: 0.95;
+  }
+  [data-phone-tiles] .wp-edit-face {
+    transition:
+      transform var(--wp-pickup) ease-out,
+      opacity var(--wp-pickup) ease-out;
+  }
+  [data-phone-tiles] .wp-edit-item[data-lifted] .wp-edit-face {
+    transform: none;
+  }
+}

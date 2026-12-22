@@ -305,16 +305,6 @@ export function LauncherSurface<T extends LauncherApp>(
       ref={root}
       data-moving={moving || undefined}
       data-columns={options.columns}
-      style={
-        {
-          "--wp-pickup":
-            (nav.speed ?? 1) > 0
-              ? tileMotion.pickup / (nav.speed ?? 1) + "ms"
-              : "0ms",
-          "--wp-idle-scale": tileMotion.idleScale,
-          "--wp-dim": tileMotion.neighborOpacity,
-        } as React.CSSProperties
-      }
     >
       <div inert={jump || folderOpen} style={{ height: "100%" }}>
         <StartPager

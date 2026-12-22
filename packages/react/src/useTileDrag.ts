@@ -13,13 +13,13 @@ interface DragOptions {
   root: RefObject<HTMLDivElement | null>;
   layout: TileLayout;
   editing: boolean;
+  hold?: number;
   select: (id: string) => void;
   begin: (id: string) => void;
   onEdit: (action: TileEditAction) => void;
 }
 
 const slop = 8;
-const hold = 450;
 
 export function useTileDrag(options: DragOptions) {
   const latest = useRef(options);
@@ -53,7 +53,7 @@ export function useTileDrag(options: DragOptions) {
       if (armed) return;
       armed = suppressClick.current = true;
       latest.current.begin(id);
-    }, hold);
+    }, options.hold ?? 450);
 
     // Use the original hit rectangles throughout a drag. Testing the moving
     // neighbors would switch the target back and forth under a stationary hand.
