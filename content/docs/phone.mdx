@@ -7,7 +7,7 @@ description: "Coordinate Start, app headings, retained pages and Back in a Windo
 
 [Open the phone playground](/phone/sdk), choose **0.25×** and tap Messaging. Watch the last tile clear, then follow the small app name, the large section heading and the threads. Leave a draft and open a thread. Back restores your draft and your place in the list.
 
-The phone entry point is in the local development build. Use a package packed from this checkout. The published alpha predates these exports. A host can still use the regular [tile board](/docs/tiles) and [transitions](/docs/transition) independently.
+Install [Pane UI](/docs/installation) version `0.1.0-alpha.3` or later for the phone, launcher, live and icons entry points. A host can still use the regular [tile board](/docs/tiles) and [transitions](/docs/transition) independently.
 
 ## A working launch
 
@@ -130,7 +130,8 @@ Use `transitionFor` on `PageStack` or `PhoneFrame` to set a default for a pair o
 ```tsx
 // Import pageTransitions from @pane-ui/react/phone or @pane-ui/react-native.
 function transitionFor(from: string, to: string) {
-  if (from === "inbox" && to.startsWith("letter/")) return pageTransitions.reader;
+  if (from === "inbox" && to.startsWith("letter/"))
+    return pageTransitions.reader;
   if (to === "compose") return pageTransitions.editor;
   if (to.startsWith("notes/")) return pageTransitions.document;
   if (to === "camera-roll") return pageTransitions.surface;

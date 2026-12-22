@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.0-alpha.3] - 2026-12-22
+
+### Added
+
+- Build a phone interface with `@pane-ui/react/phone`. Coordinate tile departures, page headings and Back with `PhoneFrame`, `PhoneStart`, `PhonePage` and `PhonePart`. Use `PageStack` for nested screens and `PhonePivot` or `PhonePanorama` for swipeable sections.
+- Use `LauncherSurface` from `@pane-ui/react/launcher` for pinned tiles, drag and drop, folders and the searchable app list. Import `@pane-ui/react/live` for live faces and `@pane-ui/react/icons` for glyphs.
+- Set `speed` on `TileSequence` to scale turns and stagger together. Use `startWave` with an editable board to match the launcher's hold, pickup, reflow and drop timings. Zero speed settles immediately.
+
+### Changed
+
+- Load `@pane-ui/react/phone.css` after the base and tile styles when using phone components. Add `@pane-ui/react/launcher.css` for the launcher.
+
 ## [0.1.0-alpha.2] - 2026-12-13
 
 ### Added
