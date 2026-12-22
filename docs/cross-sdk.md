@@ -125,6 +125,16 @@ When a preset falls short, inspect [planPhoneMotion and phoneSample](../packages
 
 See [Windows Phone motion](windows-phone-motion.md) for interaction settings and reference links. The [study scripts](../scripts/phone-study) may target historical versions and local inputs under ignored `quality-results/`. Check the input paths before running them. Use current builds for new evidence and label any missing reference.
 
+### Tile size, feedback and page exits
+
+Pair `PhoneStart responsive` on web and native. `fitTileLayout` resolves minimum dimensions using the parent width and text scale. Keep the persisted layout separate from the fitted one. Resize the same mounted board down and back up. Check focus and press target size with large text.
+
+Supply immutable detail props through the stack render callback. `StackContent` preserves the previous render for Back and Home while the surrounding transition and destination continue to update. Data read directly from a store or context stays live. Exercise removal of the selected record in the same action as Home. Check that the prior title remains throughout the exit and the new board reflects the change.
+
+Use `RadioGroup` from each package root for single selection. Share string labels and values, supply a web `name`, and check disabled options and selection after Back. Use `PhoneStart revealNew` to reveal a newly created tile on return. From a scrolled board, check both insertion away from the top and Back without insertion. Use `PhoneChange reveal` around a recovery message and its trailing action. Test that action at 200% text before scrolling by hand.
+
+For changes within a screen, use a stable `PhoneChange` with a new `value` and a concise `announcement`. Supply `focusRef` for a specific focus target. Test normal and reduced motion, a disappearing action, a surviving input and inactive pages. The web browser entry and the generated native files should contain no client directives. The React server entry must preserve its client boundaries. Check the packed package in Vite and Next.
+
 ## Verification
 
 Run a focused loop while editing. Replace the test pattern with the affected journey.

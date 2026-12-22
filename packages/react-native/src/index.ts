@@ -3,6 +3,9 @@ export { Text, Stack, type TextProps, type StackProps } from "./Typography.js";
 export {
   Button,
   Checkbox,
+  RadioGroup,
+  type RadioGroupProps,
+  type RadioOption,
   type CheckboxProps,
   AppBar,
   Pressable,
@@ -44,6 +47,8 @@ export {
   applyTileEdit,
   restoreTileLayout,
   placeTiles,
+  fitTileLayout,
+  type TileMinimum,
   type TileEditAction,
   type TileEditorTile,
   type TileLayout,

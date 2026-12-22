@@ -4,6 +4,7 @@ import { useContext } from "react";
 import {
   NavigationContext,
   usePageStack,
+  StackContent,
   type PageStackProps,
   type StackHandle,
 } from "./phoneNavigation.generated.js";
@@ -42,7 +43,7 @@ export function PageStack(props: PageStackProps) {
       style={{ flex: 1, overflow: "hidden" }}
     >
       <StartViewport.Provider value={viewport}>
-        {stack.pages.map(({ entry, page, navigation, current }) => (
+        {stack.pages.map(({ entry, page, navigation, current, exiting }) => (
           <View
             key={entry.key}
             style={{ flex: 1, display: current ? "flex" : "none" }}
@@ -62,7 +63,11 @@ export function PageStack(props: PageStackProps) {
                 })
               ) : (
                 <PhonePage {...page} style={{ flex: 1 }}>
-                  {props.render(entry.route, navigation)}
+                  <StackContent
+                    render={props.render}
+                    navigation={navigation}
+                    exiting={exiting}
+                  />
                 </PhonePage>
               )}
             </NavigationContext.Provider>
@@ -234,6 +239,7 @@ export function PhoneStart({
   return (
     <TileBoard
       {...props}
+      columns={props.columns ?? (props.responsive ? 4 : undefined)}
       mode="start"
       launchTile={selectedId}
       speed={speed ?? nav?.speed}

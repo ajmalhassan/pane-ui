@@ -156,7 +156,7 @@ test("The landing demo runs the real launcher at the selected speed without chan
           .some(
             (animation) =>
               animation.playbackRate === 0.5 &&
-              animation.effect?.getTiming().duration === 128,
+              animation.effect?.getTiming().duration === 216,
           ),
       ),
     )

@@ -4,12 +4,12 @@ Pane UI provides a React web SDK and a React Native SDK for Android and iOS. The
 
 ## Choose a workflow
 
-| Task                                                                | Read first                                                           |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Add or change a component, token, icon, interaction or public API   | [SDK change](.agents/skills/pane-sdk-change/SKILL.md)                |
-| Work on Start, All Apps, an app screen, persistence or Android Home | [Launcher screen](.agents/skills/pane-launcher-screen/SKILL.md)      |
-| Match a recording, fix a transition or investigate a frame gap      | [Motion study](.agents/skills/pane-motion-study/SKILL.md)            |
-| Build an app with the published web package                         | [Web consumer skill](skills/pane-ui/SKILL.md), served at `/agent.md` |
+| Task                                                                | Read first                                                       |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Add or change a component, token, icon, interaction or public API   | [SDK change](.agents/skills/pane-sdk-change/SKILL.md)            |
+| Work on Start, All Apps, an app screen, persistence or Android Home | [Launcher screen](.agents/skills/pane-launcher-screen/SKILL.md)  |
+| Match a recording, fix a transition or investigate a frame gap      | [Motion study](.agents/skills/pane-motion-study/SKILL.md)        |
+| Build with the React or React Native package                        | [Consumer skill](skills/pane-ui/SKILL.md), served at `/agent.md` |
 
 Follow the links directly if your client lacks skill discovery. For a new app, start with the [Shopping list walkthrough](docs/cross-sdk.md#adding-a-launcher-app). The [cross-SDK guide](docs/cross-sdk.md) has setup, file pairs, worked examples and checks. See [CONTRIBUTING.md](CONTRIBUTING.md) for the website, standalone examples and release checks.
 

@@ -10,9 +10,11 @@ import { useContext, useEffect } from "react";
 import {
   NavigationContext,
   usePageStack,
+  StackContent,
   type PageStackProps,
   type StackHandle,
 } from "./phoneNavigation.js";
+import { RecoverPageFocus } from "./PhoneChange.js";
 import { PhonePage } from "./PhonePage.js";
 import { Theme } from "./Theme.js";
 import {
@@ -22,6 +24,14 @@ import {
   type PhoneAccent,
 } from "./phoneKit.js";
 import { Pressable } from "./Pressable.js";
+
+function focusHeading(host: HTMLElement) {
+  const heading = host.querySelector<HTMLElement>(
+    "h1,h2,h3,h4,h5,h6,[role=heading]",
+  );
+  if (heading && !heading.hasAttribute("tabindex")) heading.tabIndex = -1;
+  (heading ?? host).focus({ preventScroll: true });
+}
 
 export function PageStack(props: PageStackProps) {
   const stack = usePageStack(props);
@@ -40,6 +50,17 @@ export function PageStack(props: PageStackProps) {
   useLayoutEffect(() => {
     // Back can interrupt the incoming heading before its entry ever receives focus.
     if (!stack.available) {
+      // Keep Escape inside this stack while both pages are inert. Never
+      // move focus away from an unrelated control or an enclosing dialog.
+      const host = root.current;
+      if (host && triggers.current.size && !host.closest("[inert]")) {
+        const focused = host.ownerDocument.activeElement;
+        if (
+          focused === host.ownerDocument.body ||
+          (focused && host.contains(focused) && focused.closest("[inert]"))
+        )
+          host.focus({ preventScroll: true });
+      }
       previous.current = -1;
       return;
     }
@@ -49,14 +70,9 @@ export function PageStack(props: PageStackProps) {
     const host = root.current?.querySelector<HTMLElement>(
       "[data-phone-current]",
     );
-    const heading = host?.querySelector<HTMLElement>("h1,h2,h3,[role=heading]");
-    if (heading && !heading.hasAttribute("tabindex")) heading.tabIndex = -1;
-    (trigger?.isConnected && !trigger.closest("[inert]")
-      ? trigger
-      : heading ?? host
-    )?.focus({
-      preventScroll: true,
-    });
+    if (trigger?.isConnected && !trigger.closest("[inert]"))
+      trigger.focus({ preventScroll: true });
+    else if (host) focusHeading(host);
     previous.current = key;
     for (const id of triggers.current.keys())
       if (!stack.pages.some((p) => p.entry.key === id))
@@ -66,6 +82,7 @@ export function PageStack(props: PageStackProps) {
     <div
       ref={root}
       className="wp-phone-stack"
+      tabIndex={-1}
       onKeyDown={(e) => {
         if (e.defaultPrevented || e.repeat) return;
         if (
@@ -82,7 +99,7 @@ export function PageStack(props: PageStackProps) {
         }
       }}
     >
-      {stack.pages.map(({ entry, page, navigation, current }) => (
+      {stack.pages.map(({ entry, page, navigation, current, exiting }) => (
         <div
           key={entry.key}
           data-phone-viewport=""
@@ -95,29 +112,51 @@ export function PageStack(props: PageStackProps) {
             const control = (e.target as Element).closest<HTMLElement>(
               "button,a[href],[tabindex]",
             );
-            if (control && current && stack.available)
+            if (control && navigation.active)
               triggers.current.set(entry.key, control);
           }}
           onFocusCapture={(e) => {
-            if (current && stack.available)
-              triggers.current.set(entry.key, e.target);
+            if (navigation.active) triggers.current.set(entry.key, e.target);
           }}
         >
           <NavigationContext.Provider value={navigation}>
-            {entry.key === 0 && props.renderStart ? (
-              props.renderStart(navigation, {
-                show: page.show,
-                appear: page.appear,
-                retainSpace: true,
-                selectedId: page.selectedId,
-                onEntered: page.onEntered,
-                onExited: page.onExited,
-              })
-            ) : (
-              <PhonePage {...page}>
-                {props.render(entry.route, navigation)}
-              </PhonePage>
-            )}
+            <RecoverPageFocus.Provider
+              value={() => {
+                const last = triggers.current.get(entry.key);
+                const host = root.current?.querySelector<HTMLElement>(
+                  "[data-phone-current]",
+                );
+                if (
+                  navigation.active &&
+                  last &&
+                  !last.isConnected &&
+                  host &&
+                  (host.ownerDocument.activeElement ===
+                    host.ownerDocument.body ||
+                    host.ownerDocument.activeElement === host)
+                )
+                  focusHeading(host);
+              }}
+            >
+              {entry.key === 0 && props.renderStart ? (
+                props.renderStart(navigation, {
+                  show: page.show,
+                  appear: page.appear,
+                  retainSpace: true,
+                  selectedId: page.selectedId,
+                  onEntered: page.onEntered,
+                  onExited: page.onExited,
+                })
+              ) : (
+                <PhonePage {...page}>
+                  <StackContent
+                    render={props.render}
+                    navigation={navigation}
+                    exiting={exiting}
+                  />
+                </PhonePage>
+              )}
+            </RecoverPageFocus.Provider>
           </NavigationContext.Provider>
         </div>
       ))}

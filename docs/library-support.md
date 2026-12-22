@@ -66,21 +66,30 @@ CI uploads failure traces and bundle measurements. CI configuration must run suc
 | Consumer import                                         | Minified bytes | Gzip bytes | Gzip budget |
 | ------------------------------------------------------- | -------------: | ---------: | ----------: |
 | Button                                                  |          3,141 |      1,310 |       1,375 |
-| TileCollection, ContentTile, BoardLink, QuantityStepper |         10,305 |      4,190 |       4,250 |
-| ButtonLink, BackLink                                    |          2,224 |      1,006 |       1,120 |
+| TileCollection, ContentTile, BoardLink, QuantityStepper |         10,215 |      4,249 |       4,250 |
+| ButtonLink, BackLink                                    |          2,224 |      1,004 |       1,120 |
 | Field, TextField, Checkbox, Select                      |          4,806 |      1,692 |       1,850 |
-| Transition, Stagger, TileSequence                       |          6,536 |      2,806 |       2,900 |
-| ViewTransition, Reflow                                  |          4,641 |      2,230 |       2,300 |
-| TileHub                                                 |         18,706 |      7,395 |       7,450 |
-| Board with artwork and navigation                       |         15,496 |      6,318 |       6,450 |
-| applyTileEdit, placeTiles, restoreTileLayout            |          1,918 |        936 |       1,050 |
-| EditableTileBoard, useTileLayout                        |         25,765 |     10,421 |      10,600 |
+| Transition, Stagger, TileSequence                       |          6,446 |      2,869 |       2,900 |
+| ViewTransition, Reflow                                  |          4,772 |      2,282 |       2,300 |
+| TileHub                                                 |         18,645 |      7,476 |       7,500 |
+| PhonePage, PhonePart, PageStack                         |         14,793 |      6,294 |       6,400 |
+| All phone exports                                       |         93,981 |     34,505 |      34,600 |
+| All icons                                               |         23,834 |      7,908 |       8,300 |
+| All live tile exports                                   |          3,621 |      1,845 |       1,900 |
+| All launcher exports                                    |         52,609 |     20,883 |      21,000 |
+| TileSequence, startWave                                 |          5,949 |      3,052 |       3,100 |
+| StartPager                                              |          3,602 |      1,768 |       1,900 |
+| Board with artwork and navigation                       |         15,810 |      6,616 |       6,650 |
+| applyTileEdit, placeTiles, restoreTileLayout            |          2,145 |      1,028 |       1,050 |
+| EditableTileBoard, useTileLayout                        |         26,670 |     10,946 |      10,950 |
 | useSpatialNavigation                                    |          2,262 |      1,207 |       1,350 |
-| Menu, Popover                                           |         65,659 |     23,963 |      26,500 |
-| All JavaScript exports                                  |        135,443 |     47,788 |      48,000 |
-| Core stylesheet                                         |         32,349 |      7,040 |       7,150 |
+| Menu, Popover                                           |         65,659 |     23,964 |      26,500 |
+| All main entry exports                                  |        142,428 |     50,889 |      51,000 |
+| Core stylesheet                                         |         32,831 |      7,143 |       7,200 |
 | Standalone motion stylesheet                            |            711 |        341 |         400 |
-| Tile board stylesheet                                   |         13,336 |      3,311 |       3,350 |
+| Tile board stylesheet                                   |         13,436 |      3,364 |       3,400 |
+| Phone stylesheet                                        |          8,033 |      2,228 |       2,300 |
+| Launcher stylesheet                                     |          7,752 |      2,173 |       2,250 |
 
 Measured with esbuild 0.28.2 on Node 24.21.0. The [budgets](../scripts/library-budgets.json) also cap raw minified bytes. Check the [consumer imports](../scripts/measure-library.mjs) before comparing numbers. The core stylesheet includes motion. Import the board stylesheet separately for board layouts. Measure the change before adjusting a limit. The views import uses the same slide implementation as Pivot. Measurements of separate imports overlap.
 

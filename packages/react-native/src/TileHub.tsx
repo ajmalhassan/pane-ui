@@ -63,7 +63,7 @@ export function TileHub({
   renderStart,
   selectedLast = !!renderStart || mode === "start",
   titleTransition = renderStart || mode === "start" ? "phone" : "turnstile",
-  pagePreset,
+  pagePreset = version === undefined ? "smooth" : "auto",
   header,
   footer,
   empty,

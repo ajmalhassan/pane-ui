@@ -8,7 +8,7 @@ export type { LauncherSurfaceProps, LauncherArtState } from "./useLauncher.js";
 import { tileMotion, type LauncherApp } from "./launcherModel.js";
 import { StartPager } from "./StartPager.js";
 import { PhonePage } from "./PhonePage.js";
-import { PhoneStart } from "./PhoneStart.js";
+import { StartSequence } from "./PhoneStart.js";
 import { StartGlyph as Glyph } from "./StartGlyph.js";
 export function LauncherSurface<T extends LauncherApp>(
   props: LauncherSurfaceProps<T>,
@@ -177,7 +177,7 @@ export function LauncherSurface<T extends LauncherApp>(
     },
   });
   const surface = (
-    <PhoneStart
+    <StartSequence
       {...motion}
       show={!start || motion.show}
       onEntered={start ? motion.onEntered : undefined}

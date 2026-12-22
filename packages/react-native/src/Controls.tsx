@@ -178,3 +178,125 @@ export function AppBar({ style, ...props }: ViewProps) {
     />
   );
 }
+
+export interface RadioOption {
+  value: string;
+  label: string;
+  description?: string;
+  disabled?: boolean;
+}
+
+export interface RadioGroupProps extends Pick<ViewProps, "style" | "testID"> {
+  label: string;
+  /** Accepted for shared form definitions. Native grouping is by component. */
+  name?: string;
+  options: readonly RadioOption[];
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  inputRef?: Ref<ComponentRef<typeof NativePressable>>;
+  description?: string;
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+}
+
+export function RadioGroup({
+  label,
+  options,
+  value,
+  defaultValue,
+  onValueChange,
+  inputRef,
+  description,
+  error,
+  required,
+  disabled,
+  style,
+  testID,
+}: RadioGroupProps) {
+  const { colors } = useTheme();
+  const [local, select] = useState(defaultValue);
+  const selected = value ?? local;
+  const target =
+    !disabled &&
+    inputRef &&
+    (options.find((item) => !item.disabled && item.value === selected) ??
+      options.find((item) => !item.disabled));
+  return (
+    <View
+      testID={testID}
+      style={style}
+      accessibilityRole="radiogroup"
+      accessibilityLabel={label}
+    >
+      <Text>
+        {label}
+        {required ? " *" : ""}
+      </Text>
+      {description ? <Text tone="muted">{description}</Text> : null}
+      {options.map((option) => {
+        const checked = selected === option.value;
+        const inactive = disabled || option.disabled;
+        return (
+          <Pressable
+            key={option.value}
+            ref={option === target ? inputRef : undefined}
+            disabled={inactive}
+            accessibilityRole="radio"
+            accessibilityLabel={option.label}
+            accessibilityHint={
+              [description, option.description, error]
+                .filter(Boolean)
+                .join(". ") || undefined
+            }
+            accessibilityState={{ checked }}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+              paddingVertical: 6,
+            }}
+            onPress={() => {
+              if (inactive || checked) return;
+              if (value === undefined) select(option.value);
+              onValueChange?.(option.value);
+            }}
+          >
+            <View
+              style={{
+                width: 24,
+                height: 24,
+                borderRadius: 12,
+                borderWidth: 2,
+                borderColor: colors.foreground,
+                padding: 4,
+              }}
+            >
+              {checked && (
+                <View
+                  style={{
+                    flex: 1,
+                    borderRadius: 6,
+                    backgroundColor: colors.accentText,
+                  }}
+                />
+              )}
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text>{option.label}</Text>
+              {option.description ? (
+                <Text tone="muted">{option.description}</Text>
+              ) : null}
+            </View>
+          </Pressable>
+        );
+      })}
+      {error ? (
+        <Text tone="error" accessibilityRole="alert">
+          {error}
+        </Text>
+      ) : null}
+    </View>
+  );
+}

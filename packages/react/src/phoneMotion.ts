@@ -7,6 +7,7 @@ export type PhoneLeg =
   | "backwardOut";
 export type PhonePreset =
   | "auto"
+  | "smooth"
   | "page"
   | "turnstile"
   | "picker"
@@ -176,15 +177,32 @@ export function planPhoneMotion(
       const sequence = transition(leg, part, part.id === selectedId, width);
       add(part, "sequence", sequence.duration).sequence = sequence;
     }
+  } else if (preset === "smooth" && leg === "backwardOut") {
+    for (const part of visible.length ? visible : [root]) {
+      const duration = 130;
+      const distance = Math.min(width, part.width) * 0.05;
+      const heading =
+        part === root || part.role === "heading" || part.role === "title";
+      add(part, "sequence", duration).sequence = {
+        duration,
+        offsets: [0, 1],
+        sample: (t) => ({
+          y: distance * t,
+          opacity: 1 - (heading ? 0.78 : 1) * t,
+        }),
+      };
+    }
   } else if (
     leg === "forwardIn" &&
-    (preset === "panorama" ||
+    (preset === "smooth" ||
+      preset === "panorama" ||
       preset === "surface" ||
       preset === "pivot" ||
       preset === "pivot-list")
   ) {
     // A cold launch can spend seconds on a splash. Model only the reveal
     // after handoff. Once inside, push and Back retain normal page motion.
+    const smooth = preset === "smooth";
     const surface = preset === "surface";
     const wide = preset === "panorama";
     for (const part of surface || !visible.length ? [root] : visible) {
@@ -193,7 +211,9 @@ export function planPhoneMotion(
         continue;
       }
       const title = part.role === "title";
-      const header = title || part.role === "heading";
+      const header =
+        title || part.role === "heading" || (smooth && part === root);
+      const span = smooth ? Math.min(width, part.width) : width;
       const duration = surface ? 150 : wide ? 660 : 180;
       const track = add(
         part,
@@ -201,8 +221,8 @@ export function planPhoneMotion(
         duration,
         wide || surface || header
           ? 0
-          : preset === "pivot-list"
-            ? Math.min(240, 64 + (0.27 * Math.max(0, part.y)) / unit)
+          : smooth || preset === "pivot-list"
+            ? Math.min(240, 64 + (0.27 * Math.max(0, part.y)) / (span / 480))
             : 24,
       );
       track.sequence = {
@@ -216,8 +236,11 @@ export function planPhoneMotion(
           // lingers over it, regardless of how many rows are visible.
           const distance = wide ? (title ? 1.28 : 0.73) : header ? 0.18 : 0.12;
           return {
-            x: width * distance * left ** (wide && title ? 2.6 : 3.6),
-            opacity: Math.min(1, t * (wide ? 7 : 3.5)),
+            x: span * distance * left ** (wide && title ? 2.6 : 3.6),
+            opacity:
+              smooth && header
+                ? 0.28 + 0.72 * Math.min(1, t * 3.5)
+                : Math.min(1, t * (wide ? 7 : 3.5)),
           };
         },
       };
@@ -412,3 +435,26 @@ export function phoneSample(track: PhoneTrack, progress: number) {
   }
   return p;
 }
+
+// A second push in a board stack needs only this whole-page transition.
+// Keep the list, document and conversation tracks out of that import path.
+export const surfaceTransition: PhoneTransition = Object.assign(
+  (leg: PhoneLeg) => {
+    const incoming = leg.endsWith("In");
+    const forward = leg.startsWith("forward");
+    const duration = incoming ? 300 : 150;
+    const steps = Math.ceil(duration / 12);
+    return {
+      duration,
+      offsets: Array.from({ length: steps + 1 }, (_, i) => i / steps),
+      sample(t: number) {
+        const away = incoming ? (1 - t) ** 4 : t ** 3;
+        return {
+          opacity: 1 - away,
+          scale: 1 + (incoming === forward ? -0.06 : 0.04) * away,
+        };
+      },
+    };
+  },
+  { wholePage: true },
+);

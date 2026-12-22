@@ -59,7 +59,10 @@ function timing(value: number | undefined, fallback: number) {
 const visible: Keyframe = { opacity: 1, transform: "none" };
 
 /** Coordinated presence; focus and navigation remain controlled by the owner. */
-export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
+type SequenceProps = TileSequenceProps & {
+  prepareTiles?: (nodes: ReadonlyMap<string, HTMLDivElement>) => void;
+};
+export const TileSequence = forwardRef<HTMLDivElement, SequenceProps>(
   function TileSequence(
     {
       items,
@@ -68,6 +71,7 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
       show,
       appear = false,
       retainSpace = false,
+      prepareTiles: layout,
       selectedId,
       viewportRef,
       mode = "layered",
@@ -90,6 +94,9 @@ export const TileSequence = forwardRef<HTMLDivElement, TileSequenceProps>(
     // sampled frames for surviving wrappers and fresh frames for new ones.
     const identities = JSON.stringify(items.map((item) => item.id));
     useImperativeHandle(forwardedRef, () => root.current!, []);
+    useBrowserLayoutEffect(() => {
+      layout?.(nodes.current);
+    });
     useBrowserLayoutEffect(() => {
       if (phase !== "entering" && phase !== "exiting") return;
       const board = root.current!;

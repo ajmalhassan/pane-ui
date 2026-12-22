@@ -1,3 +1,4 @@
+import { PhoneScroll } from "./PhoneScroll.js";
 import { usePhoneModal } from "./phoneNavigation.generated.js";
 import { useState, useRef, type ReactNode } from "react";
 import {
@@ -225,7 +226,7 @@ export function FullScreenPopup({
             <Text accessibilityRole="header" variant="title">
               {title}
             </Text>
-            {children}
+            <PhoneScroll.Provider value={null}>{children}</PhoneScroll.Provider>
           </ScrollView>
         </PhonePage>
       </View>
@@ -444,7 +445,9 @@ export function PhoneScreen({
             onContentSizeChange={reveal}
             onLayout={reveal}
           >
-            {children}
+            <PhoneScroll.Provider value={followEnd ? null : ref}>
+              {children}
+            </PhoneScroll.Provider>
           </ScrollView>
           {bottom}
         </View>

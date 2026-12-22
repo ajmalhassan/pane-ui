@@ -1,11 +1,5 @@
-import {
-  LiveTile,
-  Pressable,
-  Tile,
-  TileSequence,
-  startWave,
-  FlipArtwork,
-} from "@pane-ui/react";
+import { LiveTile, Pressable, Tile, FlipArtwork } from "@pane-ui/react";
+import { PhoneStart } from "@pane-ui/react/phone";
 import { Landscape, PhoneIcon, Portrait, type IconName } from "./PhoneIcons";
 import type { Screen } from "./state";
 import s from "./phone.module.css";
@@ -67,9 +61,9 @@ export function StartScreen({
       <h2 className={s.srOnly} tabIndex={-1} data-phone-heading>
         Start
       </h2>
-      <TileSequence
+      <PhoneStart
         show={show}
-        mode={startWave}
+        version="8.1"
         retainSpace
         selectedId={selectedId}
         direction={direction}

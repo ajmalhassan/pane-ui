@@ -1,8 +1,11 @@
+import { PhoneScroll, revealInPhone } from "./PhoneScroll.js";
+import { createTileTracker } from "./tileReveal.generated.js";
 import { Reflow, type TileReflow } from "./Reflow.js";
 import { useStartBounds, startStyle } from "./StartWave.js";
 import { planStartWave } from "./startWave.generated.js";
 import {
   Children,
+  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -16,11 +19,14 @@ import {
   Easing,
   I18nManager,
   StyleSheet,
+  useWindowDimensions,
   View,
   type ViewProps,
 } from "react-native";
 import {
   placeTiles,
+  fitTileLayout,
+  type TileMinimum,
   type TileLayout,
   type TileLayoutItem,
 } from "./TileEditor.generated.js";
@@ -30,6 +36,8 @@ import { usePresence } from "./Motion.js";
 
 export interface TileBoardProps extends Omit<ViewProps, "children"> {
   layout: TileLayout;
+  /** Grow cells to fit the parent and system font scale. */
+  responsive?: boolean | TileMinimum;
   /** Enable animated placement, with an optional actively held tile. */
   reflow?: TileReflow;
   /** Content to fade in the same surface when no tiles are pinned. */
@@ -44,6 +52,8 @@ export interface TileBoardProps extends Omit<ViewProps, "children"> {
   mode?: "layered" | "start";
   appear?: boolean;
   show?: boolean;
+  /** Reveal the first new ID on return inside a PhoneScreen. */
+  revealNew?: boolean;
   /** Playback rate for the full board, including stagger. Zero skips motion. */
   speed?: number;
   version?: "8.0" | "8.1";
@@ -74,7 +84,8 @@ export function tileBoardDuration(count: number, selectedLast = false) {
 
 /** A board of square cells with both row and column spans, in reading order. */
 export function TileBoard({
-  layout,
+  layout: baseLayout,
+  responsive,
   reflow,
   empty,
   columns = 6,
@@ -85,6 +96,7 @@ export function TileBoard({
   mode,
   appear = false,
   show = true,
+  revealNew,
   delay = 0,
   speed = 1,
   version,
@@ -98,6 +110,20 @@ export function TileBoard({
 }: TileBoardProps) {
   const [measured, measure] = useState(0);
   const available = width ?? measured;
+  const { fontScale } = useWindowDimensions();
+  const layout = useMemo(
+    () =>
+      responsive
+        ? fitTileLayout(baseLayout, {
+            ...(typeof responsive === "object" ? responsive : {}),
+            width: available,
+            columns,
+            gap,
+            fontScale,
+          })
+        : baseLayout,
+    [baseLayout, responsive, available, columns, gap, fontScale],
+  );
   const { positions, rows } = useMemo(() => {
     const map = placeTiles(layout, columns);
     const positions = new Map<string, { column: number; row: number }>();
@@ -127,6 +153,29 @@ export function TileBoard({
     pitch * rows - gutter,
     launchTile,
   );
+  const body = useContext(PhoneScroll);
+  const tracker = useRef<ReturnType<typeof createTileTracker> | null>(null);
+  useLayoutEffect(() => {
+    if (!revealNew) {
+      tracker.current = null;
+      return;
+    }
+    const track = (tracker.current ??= createTileTracker());
+    const added = track(show, layout);
+    if (!added) return;
+    const { id, span } = added;
+    const first = added === layout[0];
+    const position = positions.get(id);
+    if (!position || !available) return;
+    const y = revealInPhone(
+      body,
+      bounds.ref.current,
+      first ? "first" : "tile",
+      position.row * pitch,
+      span.rows * pitch - gutter,
+    );
+    if (y !== undefined) bounds.reposition(y);
+  });
   const { snapshot } = bounds;
   const wave = useMemo(
     () =>

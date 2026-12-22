@@ -15,6 +15,7 @@ import {
   type GestureResponderEvent,
   StyleSheet,
   AccessibilityInfo,
+  Dimensions,
   AppState,
   BackHandler,
   Animated,
@@ -29,8 +30,10 @@ import {
 import {
   Button,
   Checkbox,
+  RadioGroup,
   PhoneFrame,
   PhoneStart,
+  PhoneChange,
   FlipArtwork,
   StartPager,
   placeTiles,
@@ -507,20 +510,20 @@ test("Start holds an app until the tile completes and waits for the outgoing pag
   expect(
     screen.queryByText("destination", { includeHiddenElements: true }),
   ).toBeNull();
-  expect(completions.has(278)).toBe(true);
-  await act(async () => completions.get(278)!());
+  expect(completions.has(303)).toBe(true);
+  await act(async () => completions.get(303)!());
   expect(screen.getByText("destination")).toBeTruthy();
   expect(timing.mock.calls.at(-1)![1]).toMatchObject({
-    duration: 300,
+    duration: 180,
     useNativeDriver: true,
   });
-  await act(async () => completions.get(300)!());
+  await act(async () => completions.get(180)!());
   await screen.rerender(view(null));
-  expect(completions.has(128)).toBe(true);
+  expect(completions.has(130)).toBe(true);
   expect(screen.queryByText("launch")).toBeNull();
-  await act(async () => completions.get(128)!());
+  await act(async () => completions.get(130)!());
   expect(screen.getByText("launch")).toBeTruthy();
-  expect(completions.has(565)).toBe(true);
+  expect(completions.has(453.7)).toBe(true);
 });
 
 test("layout history handles batched edits, empty boards and redo branches", async () => {
@@ -2029,35 +2032,39 @@ test("Start wave uses both axes, hides the neighbors first and keeps the launch 
   await screen.rerender(view(false));
   const config = timing.mock.calls.at(-1)![1];
   expect(config.useNativeDriver).toBe(true);
-  expect(config.duration).toBeCloseTo(483);
+  expect(config.duration).toBeCloseTo(421.9);
   const seek = async (t: number) =>
     act(async () => {
       driver.setValue(1 - t / config.duration!);
     });
   const face = (id: string) =>
     screen.getByText(id, { includeHiddenElements: true }).parent!;
-  await seek(265);
-  expect(face("d")).toHaveStyle({ opacity: 0 });
-  expect(face("c")).toHaveStyle({ opacity: 1 });
+  await seek(225);
+  const alpha = (id: string) =>
+    StyleSheet.flatten(face(id).props.style).opacity;
+  expect(alpha("d")).toBeGreaterThan(0);
+  expect(alpha("d")).toBeLessThan(1);
+  expect(alpha("a")).toBeCloseTo(1);
   await seek(345);
-  for (const id of ["b", "c", "d"])
-    expect(face(id)).toHaveStyle({ opacity: 0 });
-  expect(face("a")).toHaveStyle({ opacity: 1 });
-  await seek(483);
+  for (const id of ["b", "c", "d"]) expect(alpha(id)).toBeCloseTo(0);
+  expect(alpha("a")).toBeGreaterThan(0.28);
+  await seek(config.duration!);
+  expect(alpha("a")).toBeCloseTo(0.28);
   await act(async () => finish({ finished: true }));
   await screen.rerender(view(true));
   const back = timing.mock.calls.at(-1)![1];
-  expect(back.duration).toBeCloseTo(565);
+  expect(back.duration).toBeCloseTo(453.7);
   expect(back.useNativeDriver).toBe(true);
   await act(async () => {
     driver.setValue(150 / back.duration!);
   });
-  expect(face("d")).toHaveStyle({ opacity: 1 });
-  expect(face("a")).toHaveStyle({ opacity: 0 });
+  expect(alpha("d")).toBeGreaterThan(0);
+  expect(alpha("d")).toBeLessThan(1);
+  expect(alpha("a")).toBeCloseTo(0);
   await act(async () => {
-    driver.setValue(275 / back.duration!);
+    driver.setValue(1);
   });
-  expect(face("a")).toHaveStyle({ opacity: 1 });
+  expect(alpha("a")).toBeCloseTo(1);
 });
 
 test("PhoneFrame keeps a draft and dismisses the date selector independently of the page stack", async () => {
@@ -2081,6 +2088,46 @@ test("PhoneFrame keeps a draft and dismisses the date selector independently of 
     screen.getByRole("button", { name: "Date · 12/16/2026" }),
   ).toBeTruthy();
   expect(leave).not.toHaveBeenCalled();
+});
+
+test("PhoneStart accepts a different tile before the return finishes", async () => {
+  const layout = ["A", "B"].map((id) => ({
+    id,
+    span: { columns: 1, rows: 1 },
+  }));
+  let finishReturn: (() => void) | undefined;
+  await render(
+    <PhoneFrame
+      initialRoute="board"
+      navigationBar={false}
+      speed={0}
+      renderStart={(nav, presence) => (
+        <PhoneStart
+          {...presence}
+          onEntered={() => {
+            finishReturn = presence.onEntered;
+          }}
+          columns={2}
+          layout={layout}
+          width={360}
+          renderTile={({ id }) => (
+            <Button
+              label={id}
+              onPress={() => nav.navigate(id, { selectedId: id })}
+            />
+          )}
+        />
+      )}
+      render={(id, nav) => <Button label={`close ${id}`} onPress={nav.back} />}
+    />,
+  );
+  const press = (name: string) =>
+    fireEvent.press(screen.getByRole("button", { name }));
+  await press("A");
+  await press("close A");
+  expect(finishReturn).toBeDefined();
+  await press("B");
+  expect(screen.getByRole("button", { name: "close B" })).toBeTruthy();
 });
 
 test("PhoneStart inherits both profile and speed, and defers mounting the destination", async () => {
@@ -2907,3 +2954,138 @@ test("weather replays a feed interruption and restores the last place on Start",
     screen.getByText("Seattle", { includeHiddenElements: true }),
   ).toBeTruthy();
 }, 15000);
+
+test("PhoneStart grows spans inside a narrow parent without changing the stored layout", async () => {
+  const layout = [{ id: "station", span: { columns: 2, rows: 2 } }];
+  await render(
+    <PhoneStart
+      responsive={{ minWidth: 140, minHeight: 140 }}
+      width={272}
+      columns={4}
+      gap={8}
+      layout={layout}
+      renderTile={(_, size) => (
+        <NativeText>{size.width + " by " + size.height}</NativeText>
+      )}
+    />,
+  );
+  const scale = Math.max(1, Dimensions.get("window").fontScale);
+  const rows = Math.ceil((140 * scale + 8) / 70);
+  expect(screen.getByText("272 by " + (rows * 70 - 8))).toBeTruthy();
+  expect(layout[0].span).toEqual({ columns: 2, rows: 2 });
+});
+test("PhoneChange announces only committed changes even with motion disabled", async () => {
+  const announce = jest
+    .spyOn(AccessibilityInfo, "announceForAccessibility")
+    .mockImplementation(() => {});
+  try {
+    const page = (value: number) => (
+      <PhoneFrame
+        initialRoute="A"
+        speed={0}
+        render={() => (
+          <PhoneChange value={value} announcement="Bike held">
+            <NativeText>{value}</NativeText>
+          </PhoneChange>
+        )}
+      />
+    );
+    await render(page(1));
+    expect(announce).not.toHaveBeenCalled();
+    await screen.rerender(page(2));
+    await screen.rerender(page(2));
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith("Bike held");
+  } finally {
+    announce.mockRestore();
+  }
+});
+
+test("Home can remove the current ticket without querying a retired record", async () => {
+  function Wallet() {
+    const [ticket, remove] = useState<string | undefined>("T101");
+    return (
+      <PhoneFrame
+        initialRoute="home"
+        speed={0}
+        navigationBar={false}
+        render={(route, nav) => {
+          if (route === "home")
+            return ticket ? (
+              <Button label="open" onPress={() => nav.navigate("ticket")} />
+            ) : (
+              <NativeText>empty</NativeText>
+            );
+          if (!ticket) throw new Error("stale lookup");
+          return route === "ticket" ? (
+            <Button label="cancel" onPress={() => nav.navigate("question")} />
+          ) : (
+            <Button
+              label="confirm"
+              onPress={() => {
+                if (nav.home()) remove(undefined);
+              }}
+            />
+          );
+        }}
+      />
+    );
+  }
+  await render(<Wallet />);
+  for (const name of ["open", "cancel", "confirm"])
+    await fireEvent.press(screen.getByRole("button", { name }));
+  expect(screen.getByText("empty")).toBeTruthy();
+});
+
+test("RadioGroup honors disabled choices, controlled values and field feedback", async () => {
+  const change = jest.fn();
+  const field = (value: string, disabled = false) => (
+    <RadioGroup
+      label="Passengers"
+      required
+      value={value}
+      disabled={disabled}
+      error="Choose a seat"
+      onValueChange={change}
+      options={[
+        { value: "1", label: "One" },
+        { value: "2", label: "Two", description: "Pair" },
+        { value: "3", label: "Three", disabled: true },
+      ]}
+    />
+  );
+  await render(field("1"));
+  const radio = (name: string) => screen.getByRole("radio", { name });
+  expect(screen.getByRole("alert")).toBeTruthy();
+  expect(radio("Two").props.accessibilityHint).toContain("Pair");
+  await fireEvent.press(radio("One"));
+  await fireEvent.press(radio("Three"));
+  expect(change).not.toHaveBeenCalled();
+  await fireEvent.press(radio("Two"));
+  expect(change).toHaveBeenCalledWith("2");
+  expect(radio("One").props.accessibilityState.checked).toBe(true);
+  await screen.rerender(field("2", true));
+  expect(radio("Two").props.accessibilityState.checked).toBe(true);
+  await fireEvent.press(radio("One"));
+  expect(change).toHaveBeenCalledTimes(1);
+});
+
+test("RadioGroup keeps an uncontrolled selection", async () => {
+  await render(
+    <RadioGroup
+      label="Seats"
+      defaultValue="a"
+      options={[
+        { value: "a", label: "A" },
+        { value: "b", label: "B" },
+      ]}
+    />,
+  );
+  await fireEvent.press(screen.getByRole("radio", { name: "B" }));
+  expect(
+    screen.getByRole("radio", { name: "A" }).props.accessibilityState.checked,
+  ).toBe(false);
+  expect(
+    screen.getByRole("radio", { name: "B" }).props.accessibilityState.checked,
+  ).toBe(true);
+});

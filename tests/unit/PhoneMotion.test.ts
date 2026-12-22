@@ -348,3 +348,26 @@ it("lands each part at rest on entry and starts at rest on exit", () => {
         expect(sequence.offsets.at(-1)).toBe(1);
       }
 });
+
+it("bounds smooth heading travel to its column and stages rows after it", () => {
+  const column = [
+    { ...part("heading", 0), role: "heading" as const },
+    part("row", 160),
+  ];
+  const plan = (leg: PhoneLeg) =>
+    planPhoneMotion({ width: 1440, height: 800 }, column, {
+      leg,
+      preset: "smooth",
+    });
+  const [heading, row] = plan("forwardIn").tracks;
+  expect(heading.delay).toBe(0);
+  expect(row.delay).toBeGreaterThan(heading.delay);
+  expect(phoneSample(heading, 0).x).toBeCloseTo(210 * 0.18);
+  expect(phoneSample(heading, 0).opacity).toBeCloseTo(0.28);
+  expect(phoneSample(heading, 0.5).x).toBeLessThan(10);
+  expect(phoneSample(heading, 1)).toMatchObject({ x: 0, opacity: 1 });
+  const out = plan("backwardOut");
+  expect(out.duration).toBe(130);
+  expect(phoneSample(out.tracks[0], 1).opacity).toBeCloseTo(0.22);
+  expect(phoneSample(out.tracks[1], 1).opacity).toBe(0);
+});

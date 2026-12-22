@@ -8,7 +8,7 @@ import {
   type ComponentRef,
   type RefObject,
 } from "react";
-import { Animated, Dimensions, type View } from "react-native";
+import { Animated, Easing, Dimensions, type View } from "react-native";
 import { waveEase, type planStartWave } from "./startWave.generated.js";
 
 type Surface = ComponentRef<typeof View>;
@@ -78,6 +78,13 @@ export function useStartBounds(
     ref: ref as RefObject<Surface | null>,
     snapshot: enabled ? snapshot : null,
     preparing,
+    // A new tile may have moved the board before its return wave.
+    reposition: (screenY: number) => {
+      const y = screenY - (viewport?.current?.getBoundingClientRect?.().y ?? 0);
+      setSnapshot((prev) =>
+        prev?.returning && prev.y !== y ? { ...prev, y } : prev,
+      );
+    },
     entered: () => setSnapshot(null),
     exited: () => setSnapshot((prev) => prev && { ...prev, returning: true }),
   };
@@ -97,14 +104,28 @@ export function startStyle(
   const time = (t: number) => (start + length * t) / duration;
   // RN transforms have no translateZ. For a flat face, fold its Z displacement
   // into the camera distance and magnification about the common screen center.
+  const curve = wave.curve;
+  const ease = curve
+    ? Easing.bezier(curve[0], curve[1], curve[2], curve[3])
+    : null;
   const frames = Array.from({ length: 33 }, (_, i) => {
     const t = i / 32;
-    const angle = wave.angle * waveEase(1 - t, wave.exponent);
+    // The native graph runs towards zero on exit. Use the same easing
+    // and alpha stop as the browser, sampled once before playback.
+    const travel = ease
+      ? returning
+        ? 1 - ease(t)
+        : ease(1 - t)
+      : waveEase(1 - t, wave.exponent);
+    const floor = wave.held === id ? 0.28 : 0;
+    const opacity = floor + (1 - floor) * Math.min(1, (1 - travel) / wave.fade);
+    const angle = wave.angle * travel;
     const radians = (angle * Math.PI) / 180;
     const c = Math.cos(radians) - 1,
       s = Math.sin(radians);
     const distance = camera + pivot * s - depth * c;
     return {
+      opacity,
       input: time(t),
       angle: angle + "deg",
       dx: pivot * c + depth * s,
@@ -117,11 +138,16 @@ export function startStyle(
     extrapolate: "clamp" as const,
   };
   return {
-    opacity: progress.interpolate({
-      inputRange: [time(0), time(0.001)],
-      outputRange: [0, 1],
-      extrapolate: "clamp",
-    }),
+    opacity: wave.curve
+      ? progress.interpolate({
+          ...range,
+          outputRange: frames.map((f) => f.opacity),
+        })
+      : progress.interpolate({
+          inputRange: [time(0), time(0.001)],
+          outputRange: [0, 1],
+          extrapolate: "clamp",
+        }),
     transformOrigin: [track.originX, track.originY, 0],
     transform: [
       {

@@ -18,10 +18,10 @@ const tiles = [
 it("times visible top-left corners independently of input order and screen scale", () => {
   const plan = planStartWave(screen, tiles, "left");
   expect([...plan.tracks.keys()]).toEqual(["right", "left", "top"]);
-  expect(plan.tracks.get("right")?.delay).toBe(132.5);
-  expect(plan.tracks.get("top")?.delay).toBe(265);
-  expect(plan.tracks.get("left")?.delay).toBe(415);
-  expect(plan.duration).toBe(543);
+  expect(plan.tracks.get("right")?.delay).toBeCloseTo(132.5 * 0.58);
+  expect(plan.tracks.get("top")?.delay).toBeCloseTo(265 * 0.58);
+  expect(plan.tracks.get("left")?.delay).toBeCloseTo(415 * 0.58);
+  expect(plan.duration).toBeCloseTo(456.7);
   const half = planStartWave(
     { width: 240, height: 400 },
     tiles
@@ -48,15 +48,15 @@ it("clips partial tiles and excludes offscreen or zero-area items from the sourc
   ];
   const plan = planStartWave(screen, targets, "off");
   expect(plan.tracks.size).toBe(1);
-  expect(plan.tracks.get("partial")?.delay).toBe(265);
-  expect(planStartWave(screen, targets, "partial").duration).toBe(278);
+  expect(plan.tracks.get("partial")?.delay).toBeCloseTo(265 * 0.58);
+  expect(planStartWave(screen, targets, "partial").duration).toBe(303);
   expect(planStartWave(screen, []).duration).toBe(0);
   expect(planStartWave({ ...screen, width: 0 }, tiles).duration).toBe(0);
 });
 it("returns at ordinary position delays, with no selected hold", () => {
   const plan = planStartWave(screen, tiles, "left", true);
-  expect(plan.tracks.get("left")?.delay).toBe(192.5);
-  expect(plan.duration).toBe(565);
+  expect(plan.tracks.get("left")?.delay).toBeCloseTo(192.5 * 0.58);
+  expect(plan.duration).toBeCloseTo(453.7);
 });
 
 it("matches the seven visible MetroWeb Start targets in study 10 on both legs", () => {
@@ -83,6 +83,7 @@ it("matches the seven visible MetroWeb Start targets in study 10 on both legs", 
       layout,
       "messaging",
       back,
+      "8.1",
     );
     expect(wave.duration).toBeCloseTo(back ? 554.84635 : 532.84635, 4);
     for (const [id, , , outDelay, inDelay] of reference)
@@ -93,7 +94,7 @@ it("matches the seven visible MetroWeb Start targets in study 10 on both legs", 
   }
 });
 
-it("keeps the 8.0 Start hinge and slower return independent of the 8.1 default", () => {
+it("keeps the 8.0 Start hinge and slower return independent of the 8.1 reference", () => {
   const out = planStartWave(screen, tiles, "left", false, "8.0");
   const back = planStartWave(screen, tiles, "left", true, "8.0");
   expect(out).toMatchObject({
@@ -112,9 +113,22 @@ it("keeps the 8.0 Start hinge and slower return independent of the 8.1 default",
     exponent: 2,
     duration: 515,
   });
-  expect(planStartWave(screen, tiles, "left", true)).toMatchObject({
+  expect(planStartWave(screen, tiles, "left", true, "8.1")).toMatchObject({
     length: 300,
     angle: -50,
     exponent: 5,
   });
+});
+
+it("spends more of the default wave turning rather than waiting", () => {
+  const out = planStartWave(screen, tiles, "left");
+  const back = planStartWave(screen, tiles, "left", true);
+  expect(out.length).toBe(216);
+  expect(out.tracks.get("top")!.delay).toBeCloseTo(265 * 0.58);
+  expect(
+    out.tracks.get("left")!.delay - out.tracks.get("top")!.delay,
+  ).toBeCloseTo(87);
+  expect(out.duration).toBeCloseTo(456.7);
+  expect(back.duration).toBeCloseTo(453.7);
+  expect(back.length).toBe(300);
 });

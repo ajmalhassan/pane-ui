@@ -1,18 +1,52 @@
 "use client";
-import { useContext, useRef, type HTMLAttributes } from "react";
+import {
+  createContext,
+  type RefObject,
+  useContext,
+  useRef,
+  type HTMLAttributes,
+} from "react";
+import { revealElement } from "./revealElement.js";
 import { NavigationContext } from "./phoneNavigation.js";
 import { useBrowserLayoutEffect, watchMotion } from "./usePresence.js";
 import { phoneChangeMotion, type PhoneChangeOptions } from "./phoneKit.js";
 
-export function PhoneChange({
-  value,
-  effect,
-  appear,
-  ...props
-}: PhoneChangeOptions & HTMLAttributes<HTMLDivElement>) {
+export const RecoverPageFocus = createContext<(() => void) | null>(null);
+
+export function PhoneChange(
+  options: PhoneChangeOptions &
+    HTMLAttributes<HTMLDivElement> & {
+      focusRef?: RefObject<HTMLElement | null>;
+    },
+) {
+  const { value, announcement, focusRef, reveal, effect, appear, ...props } =
+    options;
+  // Mount the live region even before the first conditional error is defined.
+  const hasStatus = "announcement" in options;
   const ref = useRef<HTMLDivElement>(null);
   const previous = useRef(appear ? undefined : value);
-  const speed = useContext(NavigationContext)?.speed ?? 1;
+  const nav = useContext(NavigationContext);
+  const speed = nav?.speed ?? 1;
+  const active = nav?.active ?? true;
+  const recover = useContext(RecoverPageFocus);
+  const status = useRef<HTMLSpanElement>(null);
+  const last = useRef(value);
+  useBrowserLayoutEffect(() => {
+    const changed = last.current !== value;
+    last.current = value;
+    if (!active || ref.current?.closest("[inert],[hidden]")) {
+      status.current?.replaceChildren();
+      return;
+    }
+    if (!changed) return;
+    if (focusRef?.current) focusRef.current.focus();
+    else recover?.();
+    if (reveal && ref.current) revealElement(ref.current, "end");
+    if (status.current) {
+      // A new text node also announces repeated outcomes on distinct changes.
+      status.current.replaceChildren(announcement ?? "");
+    }
+  }, [active, value, focusRef, recover, announcement, reveal]);
   useBrowserLayoutEffect(() => {
     const el = ref.current,
       from = previous.current;
@@ -45,5 +79,24 @@ export function PhoneChange({
       animation?.cancel();
     };
   }, [value, effect, speed, appear]);
-  return <div ref={ref} {...props} />;
+  return (
+    <div ref={ref} {...props}>
+      {props.children}
+      {hasStatus && (
+        <span
+          role="status"
+          aria-atomic="true"
+          ref={status}
+          style={{
+            position: "absolute",
+            width: 1,
+            height: 1,
+            overflow: "hidden",
+            clipPath: "inset(50%)",
+            whiteSpace: "nowrap",
+          }}
+        />
+      )}
+    </div>
+  );
 }

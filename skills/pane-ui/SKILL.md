@@ -1,11 +1,38 @@
 ---
 name: pane-ui
-description: Build accessible React 19 tile layouts, dashboards, app launchers and live surfaces using the public Pane UI package.
+description: Build tile layouts, launchers and phone apps with Pane UI for React web and React Native on Android and iOS.
 ---
 
 # Build with Pane UI
 
-Resolve guide links against your running docs server or [the project site](https://pane.ajmalhassan.com/). Prefer the same checkout as the installed package. Read the manifest from `@pane-ui/react/api.json` or the matching site's `/api.json`. Check the version and actual exports in the installed package. Install `@pane-ui/react@alpha` for the board, PageHeader, Stack and Text APIs. Use `0.1.0-alpha.3` or later for the phone, launcher, live and icons entry points. Use Node 24 and a React 19 project with CSS Modules. If your installed package lacks the necessary exports, run `npm ci && npm run build:library && npm pack ./packages/react` in the repository. Install the resulting tarball in the consumer. Do not import from the site or source tree.
+Choose the renderer first. For Android and iOS install `@pane-ui/react-native@alpha` in a compatible React Native project. Read the installed README for supported peers, the Phone SDK example and component contracts. Import from the native package root. No web CSS or Expo runtime dependency is required by Pane. For web use the React package below. When given candidate tarballs, install those exact files and check their declarations. Never mix releases with workspace source.
+
+## Build a tile app on either platform
+
+Use the same record IDs and data model on both platforms. Keep the model above the frame. For a home board with multiple screens, use `PhoneFrame` with `initialRoute`, `renderStart` and `render`. Give the frame a bounded height. Spread the complete presence object from `renderStart` onto `PhoneStart`. Open with `nav.navigate(route, { selectedId: id })`. Use `nav.back()` and `nav.home()`. Keep platform history, safe areas and persistent storage in the host.
+
+| Task          | React web                                                                             | React Native                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Phone imports | `@pane-ui/react/phone` plus styles.css, tiles.css and phone.css from the package root | `@pane-ui/react-native` inside a safe area with flex: 1                                             |
+| Board         | `items` with id and content. Use `responsive` and span for automatic placement.       | `columns`, `layout` with id and span, and `renderTile(item, size)`. Apply size to the press target. |
+| Action        | Button children, onClick, aria-label                                                  | Button label, onPress, accessibilityLabel                                                           |
+| Screen        | PhoneScreen, heading element and a live status region                                 | PhoneScreen, Text with accessibilityRole="header" and native announcements                          |
+
+Omit version, preset and custom transitions for the smooth default on current builds. Explicit 8.0 and 8.1 profiles select reference motion. Mark the heading and each content region as sibling `PhonePart` elements with `part="heading"`, `"content"` or `"row"`. Include notices and empty states. Unmarked content can flash in before the heading. Let the frame own interruption and timing. Never add sleeps or a second navigation lock. Test normal speed, quarter speed and reduced motion. A tile that is already visible on return should reopen with one tap. Verify the installed version because older alphas may still lock until the animation ends.
+
+For current builds, prefer `<PhoneStart {...presence} responsive>` with a four-column grid and gap 8. Check installed types first. Give wide tiles a 4 by 2 span and squares a 2 by 2 span. Web items accept `span` next to `id` and `content`. Set the press target to fill its cell. Native uses `layout` and the size argument from `renderTile`. Keep a scrolling PhoneScreen around the board. The SDK grows spans from the measured width and text size. Use `responsive={{ minWidth: 140, minHeight: 160 }}` for taller content. Use web `renderItems` only for fully custom placement. Try long labels, 200% text, native font scaling and colored tile contrast.
+
+Pass immutable records from above the frame through `render` to each detail. In the success handler call `if (nav.home()) dispatch({ type: "complete" })`. The stack holds the last render on Back and Home. Context and local state remain live. Keep errors on the current page. Check the outgoing content, updated board, rapid re-entry and a second journey without resetting.
+
+Keep one `PhoneChange` mounted for an in-place result. Change `value` and supply `announcement` for one spoken update. The web stack recovers lost focus when an action disappears. To direct focus to a specific next control or heading, provide `focusRef` pointing to a focusable DOM element or accessible native host. Avoid duplicate manual announcements. Check focus and feedback with motion disabled. Run both apps and inspect the production build output. Keep Vite's default warnings enabled.
+
+Give each active page its own main heading. The board heading is hidden while a detail is active. Use an `h1` on web and a Text with `accessibilityRole="header"` on native. For exclusive choices import `RadioGroup` from the package root on both platforms. Share options with string labels and stable values. Set a web `name`. Test disabled options and selection after Back.
+
+For a creation flow, keep `PhoneStart` mounted inside `PhoneScreen` and set `revealNew`. Check the new tile is visible on return from a scrolled board, then check ordinary Back retains the offset. For inline recovery wrap the message and trailing action in one `PhoneChange reveal`. Check the action at 200% text without scrolling manually. Verify these props in the installed declarations before use.
+
+## React web setup
+
+Resolve guide links against your running docs server or [the project site](https://pane.ajmalhassan.com/). Prefer the same checkout as the installed package. Read the manifest from `@pane-ui/react/api.json` or the matching site's `/api.json`. Check the version and actual exports in the installed package. Install `@pane-ui/react@alpha` for the board, PageHeader, Stack and Text APIs. Use `0.1.0-alpha.3` or later for the phone, launcher, live and icons entry points. Use Node 24 and a React 19 project with CSS Modules. If an export is missing, check the installed version and use a compatible public API. Do not import from the site or source tree.
 
 1. Find a close example in `/llms.txt`. Open `/examples/<id>/source.md` for setup and all source files. Keep the relative paths. Choose `airwaves` for a complete TileHub with playback and reversible navigation, `festival` for poster tiles, saved items and scroll restoration, `station` for a complete screen with a header, filters and saved items, `home` for controls, `dashboard` for editable layouts, `blog` for editorial content, `portfolio` for dialogs, `departures` for live updates or `start` for reversible navigation.
 2. Import the base stylesheet once, then the optional board stylesheet. Wrap the surface in Theme. Keep interactive components inside a client boundary in React Server Component projects.
@@ -25,6 +52,10 @@ Start a single-level launcher with `Theme` and [TileHub](/docs/tile-hub). Pass `
 Use TileCollection with stable IDs for filtered records, TileBoard for a composed hub. Use ContentTile with a BoardLink or BoardButton plus a sibling `action`. Prefer QuantityStepper to hand-built Add and increment controls. See `/examples/shop/source.md`. Use `context` for a short price, `updateKey` for refreshed tile content, `linearize` for text-heavy boards, and PivotList variant="display" for large section headings. Keep labels in flow.
 
 Check three moments in a running browser. Change a count without moving the pressed target. Open the exact item shown. Return to the same item, scroll position and filter with the wave retracing its edge. Prefer Pane's built-in presence, press, slide and reflow motion. Skip replay on unrelated edits. Test with reduced motion too.
+
+For a [phone board](/docs/phone), try Back and tap a different visible tile while the board is still returning. One tap should open the second destination. Go back again and check that focus follows the second tile. Test with real pointer input because automation that waits for a stable target can miss this interval.
+
+Watch the tile and arriving heading at normal speed on both phone and desktop widths. If a turn looks choppy, inspect frame intervals and the distance the tile travels between frames. A phone-sized turn can move hundreds of pixels in one frame on a desktop. Size the motion to the content column and check the last outgoing and first incoming frames together.
 
 ## Next.js and form controls
 

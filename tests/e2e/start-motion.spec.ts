@@ -292,14 +292,14 @@ test("The hero, playground and launcher share the phone wave and playback speed"
         };
       }),
     );
-    expect(turns.every((t) => t.duration === 128 && t.rate === 0.25)).toBe(
+    expect(turns.every((t) => t.duration === 216 && t.rate === 0.25)).toBe(
       true,
     );
     const held = turns.find((t) => t.name?.trim() === name)!;
     const last = Math.max(
       ...turns.filter((t) => t !== held).map((t) => t.delay),
     );
-    expect(held.delay - last).toBeCloseTo(150, 1);
+    expect(held.delay - last).toBeCloseTo(87, 1);
     await wave.evaluate((el) =>
       el
         .getAnimations({ subtree: true })

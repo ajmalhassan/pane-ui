@@ -1,4 +1,5 @@
 import { listDetailTracks } from "./listDetailTracks.js";
+import { surfaceTransition } from "./phoneMotion.js";
 import type { PhonePose, PhoneTransition } from "./phoneMotion.js";
 
 type Curve = Record<number, number>;
@@ -87,9 +88,7 @@ export const profileTransition = detail("panorama");
 
 // These clocks start at the first visible change. Incoming legs start when the
 // outgoing page has finished. Distances are fractions of the viewport width.
-function detailPage(
-  kind: "reader" | "document" | "editor" | "surface",
-): PhoneTransition {
+function detailPage(kind: "reader" | "document" | "editor"): PhoneTransition {
   return (leg, part, selected, width) => {
     const incoming = leg.endsWith("In");
     const forward = leg.startsWith("forward");
@@ -157,11 +156,6 @@ function detailPage(
           return { opacity: progress(40, 150) };
         }
         const away = incoming ? (1 - t) ** 4 : t ** 3;
-        if (kind === "surface")
-          return {
-            opacity: 1 - away,
-            scale: 1 + (incoming === forward ? -0.06 : 0.04) * away,
-          };
         return {
           opacity: 1 - away,
           y: width * (incoming === forward ? 0.53 : -0.09) * away,
@@ -179,5 +173,5 @@ export const pageTransitions = {
   reader: detailPage("reader"),
   document: detailPage("document"),
   editor: detailPage("editor"),
-  surface: Object.assign(detailPage("surface"), { wholePage: true }),
+  surface: surfaceTransition,
 };

@@ -14,6 +14,20 @@ For an editable Start screen, import `LauncherSurface` from `@pane-ui/react/laun
 
 Hold a tile for 550 ms, drag across rows or pause at the edge to scroll. Release commits one layout update. Back or gesture cancellation discards the preview. Select **Edit tiles** for button-based movement. Set `options` from `readStartOptions()` and pass `onOptionsChange` for folders, label edits, hidden apps, layout lock, wallpaper and four or six columns. Store the pair of pins and options in the host. `restoreStartSnapshot(value, apps, complete)` validates both. Keep `complete` false while any installed profile is unavailable. See the [motion guide](../../docs/windows-phone-motion.md#rearranging-start) for drag and cancellation checks.
 
+## Phone board motion
+
+For a custom tile home, add `responsive` to `PhoneStart`. Put `span` alongside each item’s `id` and `content`. A four-column board grows cells with text size. Give press targets 100% width and height. Use `responsive={{ minWidth: 140, minHeight: 160 }}` for taller content. The [phone guide](https://pane.ajmalhassan.com/docs/phone#fitting-tiles-to-the-screen) covers custom placement.
+
+Inside a scrolling `PhoneScreen`, use `<PhoneStart {...presence} revealNew />` when completing a task adds a tile. Keep the board mounted with stable IDs. On return it reveals the first added ID in input order. Web also focuses its first available control. First render, ordinary Back, removals and reordering leave the scroll position alone.
+
+For an inline result use `<PhoneChange reveal value={result}>` around the message and its action. The active screen reveals the panel on a value change. Place the recovery action last so it remains reachable when the panel is taller than the viewport. Keep `followEnd` for conversations where the latest message should stay visible.
+
+Keep immutable state above the frame. Passing updated data and going Home in one handler preserves the outgoing render through its exit. For in-place feedback use `PhoneChange` with `value` and `announcement`. The web stack recovers focus after a control disappears. Use `focusRef` to direct it elsewhere.
+
+Browser builds resolve plain ES modules. React Server Components retain their client boundaries. No Vite warning filter is needed.
+
+For a board and a stack of pages, use [PhoneFrame and PhoneStart](https://pane.ajmalhassan.com/docs/phone). Import the base, tiles and phone stylesheets. Spread the frame's complete presence object onto PhoneStart and pass the tile ID as `selectedId` on navigation. The default wave turns the selected tile last and leads with the next heading. A second tile can open while the board is returning. Use `version="8.1"` or `version="8.0"` for reference motion.
+
 ## Try it
 
 Install the alpha in your React 19 project:

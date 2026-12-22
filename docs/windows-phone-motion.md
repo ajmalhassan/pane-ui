@@ -8,7 +8,11 @@ Use `StartPager` for the two adjacent pages. Keep the pages mounted to preserve 
 
 ## Start tile wave
 
-Use `mode="start"` with `TileHub`. For a standalone `TileBoard`, supply `launchTile` and start navigation at `onExited`. The [wave](../packages/react/src/startWave.ts) uses the visible viewport and tile positions. The departing tiles turn through −50° over 128 ms each. The selected tile holds while the wave runs. Tiles return over 300 ms each.
+Use `mode="start"` with `TileHub`. For a standalone `TileBoard`, supply `launchTile` and start navigation at `onExited`. The [wave](../packages/react/src/startWave.ts) uses the visible viewport and tile positions. By default each tile turns through −50° over 216 ms and fades through the turn. The selected tile starts 87 ms after the last neighbor begins. It retains a faint face until the handoff. Each tile returns over 300 ms. A visible returning tile accepts a new tap immediately. The frame restores focus to the most recently opened tile when the board settles.
+
+With `renderStart`, omit `version` and `preset` for a smooth launch. A marked heading leads the content by at least 64 ms. Its travel is 18% of the narrower of the heading region and viewport. Back moves the detail down slightly as it fades over 130 ms. Use the explicit 8.1 profile for the 128 ms reference departure and 150 ms hold, or 8.0 for the earlier hinge. The smooth defaults are an adaptation for current displays.
+
+Check a rapid sequence with real input. Open one tile, press Back and tap a second visible tile while others are still moving. One tap should open it. Repeat with Home and reduced motion. Compare movement between consecutive frames as well as frame intervals. An automated click that waits for the target to stop moving cannot exercise this case.
 
 Try a tile near the top, then a pinned tile below the fold. Watch the last visible tile, the first heading pixels and the final title position. Return during the entrance and again after it settles. Check the selected tile, scroll and focus on return.
 

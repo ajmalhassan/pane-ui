@@ -213,6 +213,10 @@ export const phoneGlyphs: Record<IconName, string> = {
 export interface PhoneChangeOptions {
   /** The content identity. Updating it runs a reveal without remounting children. */
   value: string | number;
+  /** Reveal changed content inside a PhoneScreen, prioritizing the trailing action. */
+  reveal?: boolean;
+  /** Announce a result only when the active view's identity changes. */
+  announcement?: string;
   effect?: "period" | "menu" | "update" | "fade";
   appear?: boolean;
 }

@@ -2,6 +2,8 @@
 
 Build Windows Phone–inspired interfaces for Android and iOS with React Native. This public alpha uses React Native primitives and has no Expo runtime dependency. APIs may change before 1.0.
 
+For a tile board that opens pages, jump to the [Phone SDK example](#phone-sdk). The [phone guide](https://pane.ajmalhassan.com/docs/phone#updating-data-on-the-way-home) shows how to update tile counts during a return.
+
 ## Try it
 
 Install the alpha in an existing React Native project.
@@ -93,6 +95,23 @@ The Expo example starts both screens together and delays the incoming one by sli
 | LiveTile                  | Supply label, a stable accessibleLabel summarizing the information and an array of decorative items. Press to pause or resume. Use defaultPaused or paused with onPausedChange. The interval defaults to 5000 ms with a minimum of 1000 ms. Pass paused when a mounted route is hidden.            |
 | Pivot, Panorama           | Items have unique id, label and children. Use defaultValue or control value with onValueChange. By default only the selected panel stays mounted. Pass `retainPanels` to keep visited panels mounted. Panorama also responds to horizontal swipes.                                                 |
 | Transition, Stagger       | Use show to mount or exit. Presets are turnstile, slide, continuum and fade. Set appear for entrance on mount. Duration and delay use milliseconds. An interrupted run drops its completion callback. Stagger wraps each child with a delayed entrance.                                            |
+
+For one choice from a list, import `RadioGroup` from `@pane-ui/react` or `@pane-ui/react-native`. Give each option a unique string value. Use `value` and `onValueChange` to keep the selection through Back, or `defaultValue` for local state. On web, `name` groups the form inputs. Native groups by component and uses string labels and descriptions.
+
+```tsx
+<RadioGroup
+  label="Passengers"
+  name="passengers"
+  value={count}
+  onValueChange={setCount}
+  options={[
+    { value: "1", label: "One passenger" },
+    { value: "2", label: "Two passengers", disabled: seats < 2 },
+  ]}
+/>
+```
+
+Set `disabled` on the group to lock all choices. Use `description` for instructions and `error` for validation feedback. On native, `required` adds a visible marker. Validate in your submit handler. The native `inputRef` points to the enabled selection or the first enabled option.
 
 Use the controlled `Checkbox` from `@pane-ui/react-native` for an individual selection. The mark and label share a single accessible target. Pass `disabled` to prevent changes, `style` for the row and `labelStyle` for the text. The parent owns the checked value.
 
@@ -262,6 +281,74 @@ Import `StartPager` and `type StartPage` from `@pane-ui/react-native`. Both page
 
 ## Phone SDK
 
+Use a bounded parent inside your safe area. This board owns the launch and return. Keep changing data above the frame so tile counts stay current on Back. Give each wide tile four columns and each square two on a four-column board. Add `responsive` to `PhoneStart` to enlarge spans for the measured parent width and system font scale. For longer labels try `responsive={{ minWidth: 144, minHeight: 168 }}`. Both minima default to 140 layout units at normal text size. Keep the original spans in your data and apply the returned size to the entire press target. `fitTileLayout` exposes the same calculation for custom boards.
+
+Inside a scrolling `PhoneScreen`, use `<PhoneStart {...presence} revealNew />` when completing a task adds a tile. Keep the board mounted with stable IDs. On return it reveals the first added ID in input order. Web also focuses its first available control. First render, ordinary Back, removals and reordering leave the scroll position alone.
+
+For an inline result use `<PhoneChange reveal value={result}>` around the message and its action. The active screen reveals the panel on a value change. Place the recovery action last so it remains reachable when the panel is taller than the viewport. Keep `followEnd` for conversations where the latest message should stay visible.
+
+Pass immutable data through the frame's `render` callback. On a successful action call `if (nav.home()) dispatch({ type: "complete" })` in one handler. The stack holds the outgoing render through Home and Back. Local state and subscriptions remain live. For in-place updates use `<PhoneChange value={step} announcement={result}>{content}</PhoneChange>`. To move screen reader focus, use `focusRef` with a mounted accessible host. A value change triggers the feedback even with motion off.
+
+```tsx
+import {
+  Button,
+  PhoneFrame,
+  PhonePart,
+  PhoneScreen,
+  PhoneStart,
+  Pressable,
+  Text,
+} from "@pane-ui/react-native";
+
+const board = ["today", "saved"].map((id) => ({
+  id,
+  span: { columns: 2, rows: 2 },
+}));
+
+export function Planner() {
+  return (
+    <PhoneFrame
+      initialRoute="home"
+      navigationBar={false}
+      renderStart={(nav, presence) => (
+        <PhoneScreen>
+          <PhoneStart
+            {...presence}
+            responsive
+            columns={4}
+            layout={board}
+            renderTile={({ id }, size) => (
+              <Pressable
+                style={[size, { backgroundColor: "#006cc4" }]}
+                accessibilityRole="button"
+                accessibilityLabel={id}
+                onPress={() => nav.navigate(id, { selectedId: id })}
+              >
+                <Text style={{ color: "white" }}>{id}</Text>
+              </Pressable>
+            )}
+          />
+        </PhoneScreen>
+      )}
+      render={(route, nav) => (
+        <PhoneScreen>
+          <PhonePart part="heading">
+            <Text accessibilityRole="header" variant="display">
+              {route}
+            </Text>
+          </PhonePart>
+          <PhonePart part="row">
+            <Button label="Back" onPress={nav.back} />
+          </PhonePart>
+        </PhoneScreen>
+      )}
+    />
+  );
+}
+```
+
+The default turn lasts 216 ms. The heading leads the rows. The detail fades down on Back, and you can tap another visible tile during the 300 ms return. Pass `speed={0.25}` to the frame for inspection or `speed={0}` for immediate changes. The system reduced-motion setting takes priority. Supply custom transitions only for routes that need them.
+
 Import phone primitives from `@pane-ui/react-native`. Try **Examples → Phone SDK** in [Expo](https://github.com/ajmalhassan/pane-ui/blob/main/examples/expo/PhoneStudio.tsx). For a full launch see [Start and All Apps](https://github.com/ajmalhassan/pane-ui/blob/main/examples/expo/App.tsx). Both use the same timing planner as [the React library](https://github.com/ajmalhassan/pane-ui/blob/main/content/docs/phone.mdx).
 
 - A `TileHub` with `mode="start"` waits for the selected tile's actual completion, then measures the app. Use `pagePreset="hub"` for a panoramic introduction. Its optional `renderStart` callback can supply a different launch surface such as an All Apps list in a `PhonePage` with `preset="apps"`.
@@ -271,7 +358,7 @@ Import phone primitives from `@pane-ui/react-native`. Try **Examples → Phone S
 - Use `PhonePanorama` for the layered title and background, or `PhonePivot` for the compact view. Both use the existing Pivot item shape. The native components accept React Native views and accessibility props.
 - `SettingsPage`, `TextBox`, `ToggleSwitch`, `ListPicker`, `AccentPicker`, `LoopingSelector`, `DatePicker`, `TimePicker`, `FullScreenPopup` and `MessageBox` are available independently. Dates use local time and US formatting. `PhoneFrame` accepts one of the 20 phone accents through `accent`. A standalone Theme accepts `phoneAccent`.
 
-The measured 8.1 launch is the default phone profile. The optional 8.0 setting changes Start and page turn geometry and timing. Use the 16 shared `phoneGlyphs` paths with your preferred SVG renderer. Device scheduling, native text layout, popup placement and gesture handling still need device-level comparison.
+Omit `version` for smooth motion. The frame and board also accept explicit 8.1 and 8.0 reference profiles. Use the 16 shared `phoneGlyphs` paths with your preferred SVG renderer. Device scheduling, native text layout, popup placement and gesture handling still need device-level comparison.
 
 ### Launcher and live tiles
 

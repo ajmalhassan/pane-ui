@@ -60,7 +60,29 @@ for (const path of files.filter((path) => path.endsWith(".js"))) {
     `${path} imports app-specific code`,
   );
 }
+const manifest = JSON.parse(
+  readFileSync(join(root, "packages/react/package.json"), "utf8"),
+);
+for (const entry of Object.values(manifest.exports)) {
+  if (typeof entry === "string") continue;
+  assert.equal(entry["react-server"], entry.import);
+  assert(
+    files.includes(entry.browser.slice(2)),
+    "Missing browser entry " + entry.browser,
+  );
+}
+for (const path of files.filter(
+  (path) => path.startsWith("dist/browser/") && path.endsWith(".js"),
+)) {
+  const code = readFileSync(join(root, "packages/react", path), "utf8");
+  assert(
+    !/^['"]use client['"];/.test(code),
+    path + " contains an RSC directive",
+  );
+}
 for (const name of [
+  "PhoneChange",
+  "PhoneStart",
   "Typography",
   "PhoneControls",
   "PhonePage",

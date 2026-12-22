@@ -8,6 +8,7 @@ on:
       - "packages/react/src/phoneFlip.ts"
       - "packages/react/src/startMotion.ts"
       - "packages/react/src/startWave.ts"
+      - "packages/react/src/tileReveal.ts"
       - "packages/react/src/phoneMotion.ts"
       - "packages/react/src/detailMotion.ts"
       - "packages/react/src/listDetailTracks.ts"

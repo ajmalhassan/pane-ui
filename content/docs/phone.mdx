@@ -11,6 +11,10 @@ Install [Pane UI](/docs/installation) version `0.1.0-alpha.3` or later for the p
 
 ## A working launch
 
+The example uses the current SDK source. The published React `0.1.0-alpha.3` and React Native `0.1.0-alpha.0` builds use the earlier timing and wait for the board to settle before accepting another tap.
+
+A frame with `renderStart` uses smooth motion by default. The selected tile turns last. The destination heading starts where the turn ends. Its travel depends on the width of the content column, so a centered page stays readable on desktop. A second push uses a short surface transition. Explicit presets, route transitions and links let you choose a different effect.
+
 Give the frame a height. Each tile needs a stable ID. Pass the same ID when navigating so the chosen tile turns last. Spread the complete presence object onto the board, including the callbacks that connect its exit and return to the stack.
 
 ```tsx
@@ -36,10 +40,14 @@ export function Launcher({ speed = 1 }: { speed?: number }) {
         renderStart={(nav, presence) => (
           <PhoneStart
             {...presence}
+            responsive
             items={["mail", "calendar"].map((id) => ({
               id,
               content: (
-                <Button onClick={() => nav.navigate(id, { selectedId: id })}>
+                <Button
+                  style={{ width: "100%", height: "100%" }}
+                  onClick={() => nav.navigate(id, { selectedId: id })}
+                >
                   {id}
                 </Button>
               ),
@@ -49,9 +57,9 @@ export function Launcher({ speed = 1 }: { speed?: number }) {
         render={(route) => (
           <section>
             <PhonePart part="title">{route.toUpperCase()}</PhonePart>
-            <h2 data-phone-part="heading">
+            <h1 data-phone-part="heading">
               {route === "mail" ? "inbox" : "today"}
-            </h2>
+            </h1>
             <PhonePart part="row">Lunch at noon</PhonePart>
           </section>
         )}
@@ -61,12 +69,68 @@ export function Launcher({ speed = 1 }: { speed?: number }) {
 }
 ```
 
+## Fitting tiles to the screen
+
+Use `responsive` on `PhoneStart` in both SDKs. The board measures its own width, so a narrow column works on a wide display. Four columns and an 8-unit gap are the defaults in this mode. A tile grows to fit at least 140 by 140 layout units at normal text size. Pass `responsive={{ minWidth: 144, minHeight: 168 }}` to reserve space for longer content. Both dimensions scale up with text size. The board preserves larger spans and caps each width at the board width. The supplied layout stays unchanged.
+
+Use `span: { columns: 4, rows: 2 }` for a wide tile and `span: { columns: 2, rows: 2 }` for a square. On web, put the span alongside `id` and `content` in `items`. Make the press target fill its cell with 100% width and height. In [React Native](https://github.com/ajmalhassan/pane-ui/blob/main/packages/react-native/README.md#phone-sdk), supply the same IDs and spans as `layout` and apply the size from `renderTile(item, size)` to the press target. Use a scrolling `PhoneScreen` as tiles grow.
+
+The SDK uses the root text size on web and system font scale on native. It cannot predict the length of translated copy or artwork. Check the longest label at 200% text. Keep secondary art clear of the label. A custom web `renderItems` takes over placement. For custom layouts use `fitTileLayout(layout, { width, columns, gap, fontScale })` to calculate spans in input order. Pass the same ref to `PhoneScreen.scrollRef` and `PhoneStart.viewportRef` for the wave inside a scroller.
+
+## Updating data on the way home
+
+Keep shared records above `PhoneFrame`. Supply the current record through its `render` callback as a prop to the detail. The stack keeps the last rendered detail in place during a pop or Home exit. The returning board can show the new counts immediately. A new visit reads the latest record.
+
+```tsx
+function finish() {
+  if (nav.home()) dispatch({ type: "complete" });
+}
+```
+
+Call both operations together on success. If the action can fail, wait for the result and leave the current page active on failure. The stack retains the render result, including its props. It cannot freeze mutable objects, local state, context or subscriptions inside the detail. Use immutable updates.
+
+Inside a scrolling `PhoneScreen`, use `<PhoneStart {...presence} revealNew />` when completing a task adds a tile. Keep the board mounted with stable IDs. On return it reveals the first added ID in input order. Web also focuses its first available control. First render, ordinary Back, removals and reordering leave the scroll position alone.
+
+For an inline result use `<PhoneChange reveal value={result}>` around the message and its action. The active screen reveals the panel on a value change. Place the recovery action last so it remains reachable when the panel is taller than the viewport. Keep `followEnd` for conversations where the latest message should stay visible.
+
+## Single selection
+
+For one choice from a list, import `RadioGroup` from `@pane-ui/react` or `@pane-ui/react-native`. Give each option a unique string value. Use `value` and `onValueChange` to keep the selection through Back, or `defaultValue` for local state. On web, `name` groups the form inputs. Native groups by component and uses string labels and descriptions.
+
+```tsx
+<RadioGroup
+  label="Passengers"
+  name="passengers"
+  value={count}
+  onValueChange={setCount}
+  options={[
+    { value: "1", label: "One passenger" },
+    { value: "2", label: "Two passengers", disabled: seats < 2 },
+  ]}
+/>
+```
+
+Set `disabled` on the group to lock all choices. Use `description` for instructions and `error` for validation feedback. On native, `required` adds a visible marker. Validate in your submit handler. The native `inputRef` points to the enabled selection or the first enabled option.
+
+## In-place feedback
+
+Keep `PhoneChange` mounted and change `value` when the outcome changes. Pass a short result as `announcement` for a polite web status or native screen reader announcement. It runs once per active value change, including with reduced motion. Mounting the page and rerendering the same value are silent. Include the prop from the first render, even if the message is initially undefined. That lets the browser register the live region before the first error.
+
+```tsx
+<PhoneChange value={step} announcement={message} effect="fade">
+  {content}
+</PhoneChange>
+```
+
+If an action disappears, the web stack recovers lost focus on the page heading. For a specific next target, set `focusRef` to a mounted, focusable DOM element or an accessible native host such as a Text heading. On web use `tabIndex={-1}` for a heading. Choose either a spoken update or focus on a heading that already says the same thing. Avoid a second live region or manual announcement.
+
 ## Choose the surface
 
+- **PhonePart** assigns motion to a region. Mark the main heading, copy, rows and feedback separately. Unmarked siblings appear immediately. Keep the heading and body as peers because nested parts move with their parent.
 - **PhoneFrame** adds a theme, optional status slot and navigation bar around **PageStack**. Use the stack alone inside an existing shell. Use **PhonePage** with `show`, `appear`, `direction`, `onEntered` and `onExited` if your router owns history.
 - **PhoneCommandBar** takes a `commands` array with `label`, `icon`, `onPress` and optional `disabled`. Put it in `PhoneScreen.bottom`. Use one to four short labels. The ellipsis reveals them and Back collapses them. The icon is a rendered element so the app can provide its own glyphs.
 - **PhoneScreen** fills the current stack page. Put a title in `header`, scrollable content in the children and persistent commands in `bottom`. Supply `scrollRef` to scroll the content when a message arrives. On both platforms, `followEnd` anchors a short conversation above the composer and keeps the latest message in view as content or keyboard height changes. Give the frame a bounded height so the commands can stay visible.
-- **PhoneStart** applies the position-based wave to [TileSequence](/docs/tile-sequence). Pair it with **StartPager** for a finite Start and All Apps surface. PhoneStart and nested stacks inherit the frame’s speed and motion profile. Try `version="8.0"` to compare earlier Start hinges, page turns and row timing with the default 8.1. Zero settles immediately. The system reduced motion setting takes priority.
+- **PhoneStart** applies the position-based wave to [TileSequence](/docs/tile-sequence). Pair it with **StartPager** for a finite Start and All Apps surface. PhoneStart and nested stacks inherit the frame’s speed and motion profile. Omit `version` for smooth motion. Set `version="8.0"` or `version="8.1"` on the frame for the reference turns. Zero settles immediately. The system reduced motion setting takes priority.
 - **PhonePanorama** gives sections a shared title and optional background. **PhonePivot** uses more compact tabs. During a swipe, the section labels move with the gesture. The selected label settles at the leading edge, even when all labels fit. The larger panorama title travels more slowly. Both wrap, accept arrow keys and support controlled selection through `value` and `onValueChange`. Supply a stable `id`, `label` and `children` for each item. Mark gesture-sensitive descendants with `data-no-swipe`.
 - **ListDetail** connects rows to a detail title. **Gallery** provides albums, a grid and a photo viewer. Give records unique, nonempty IDs. Back unwinds the inner stack before leaving the host page.
 - **SettingsPage**, **ListPicker**, **DatePicker**, **TimePicker**, **LoopingSelector**, **AccentPicker**, **MessageBox** and **FullScreenPopup** cover settings and dialogs. Pickers take a label, value and change handler named `onValueChange`. Date and time use local JavaScript dates and US display conventions. Date and time changes commit on Done.
@@ -75,10 +139,11 @@ export function Launcher({ speed = 1 }: { speed?: number }) {
 
 Mark the outermost moving parts of a page. Use a title for the app name, a heading for section tabs and a row for each list entry. A marked parent carries its children. Hidden and offscreen targets do not extend the wave. With no visible targets the whole page turns. Give a standalone PhonePage a `viewportRef` when its clipping frame differs from its bounds.
 
-The default 8.1 entrance delays each part by 0.375 ms per vertical unit on a 480-unit-wide screen. The delay stops growing at 300 ms. Each part turns for 180 ms. A bottom command bar travels independently, so its position does not delay a selected row. The measurements come from the current layout, including scrolling. Use `preset` on PhonePage or a route-to-preset function on the stack.
+The explicit 8.1 entrance delays each part by 0.375 ms per vertical unit on a 480-unit-wide screen. The delay stops growing at 300 ms. Each part turns for 180 ms. A bottom command bar travels independently, so its position does not delay a selected row. The measurements come from the current layout, including scrolling. Use `preset` on PhonePage or a route-to-preset function on the stack.
 
 | Preset     | Use                                                                             |
 | ---------- | ------------------------------------------------------------------------------- |
+| smooth     | Lead with the heading, stagger the content and ease out on Back                 |
 | auto       | Stagger visible headings and rows                                               |
 | page       | Turn the page as one piece                                                      |
 | hub        | Swing the page in while title, content and background slide different distances |

@@ -76,6 +76,7 @@ for (const name of [
   "phoneFlip",
   "startMotion",
   "startWave",
+  "tileReveal",
   "phoneMotion",
   "listDetailTracks",
   "detailMotion",
@@ -100,10 +101,12 @@ for (const name of [
     const code = await readFile(source, "utf8");
     await writeFile(
       target,
-      code.replace(
-        /(phoneMotion|listDetailTracks|TileEditor|glyphPaths|phoneNavigation|launcherModel)\.js"/g,
-        '$1.generated.js"',
-      ),
+      code
+        .replace(/^"use client";\s*/, "")
+        .replace(
+          /(phoneMotion|detailMotion|listDetailTracks|TileEditor|glyphPaths|phoneNavigation|launcherModel)\.js"/g,
+          '$1.generated.js"',
+        ),
     );
   } else await copyFile(source, target);
 }

@@ -1,7 +1,9 @@
 "use client";
+import { surfaceTransition } from "./phoneMotion.js";
 import type { PhonePreset, PhoneTransition } from "./phoneMotion.js";
 import {
   createContext,
+  memo,
   useContext,
   useEffect,
   useRef,
@@ -52,6 +54,22 @@ export interface PageStackProps {
   speed?: number;
   version?: "8.0" | "8.1";
 }
+// Cache the last committed render result only for a retiring detail. The
+// provider and motion host keep updating, as do the board and retained pages.
+export const StackContent = memo(
+  function StackContent({
+    render,
+    navigation,
+  }: {
+    render: PageStackProps["render"];
+    navigation: PhoneNavigation;
+    exiting: boolean;
+  }) {
+    return render(navigation.route, navigation);
+  },
+  (_, next) => next.exiting,
+);
+
 interface Entry {
   key: number;
   route: string;
@@ -101,6 +119,7 @@ export function usePhoneView<T>(initial: T) {
 // mutates history. Each retained entry owns its scroll view and Back handlers.
 export function usePageStack({
   initialRoute,
+  renderStart,
   onExit,
   enter = false,
   speed,
@@ -112,6 +131,7 @@ export function usePageStack({
   const enabled = parent?.active ?? true;
   const rate = speed ?? parent?.speed;
   const profile = version ?? parent?.version;
+  const smooth = renderStart && !profile && !preset;
   const [entries, setEntries] = useState<Entry[]>([
     { key: 0, route: initialRoute },
   ]);
@@ -123,7 +143,14 @@ export function usePageStack({
   const next = useRef(0);
   const handlers = useRef(new Map<number, Set<() => boolean>>());
   const top = entries[entries.length - 1];
-  const available = enabled && !leaving && !arriving;
+  // The board can reverse its return from the current pose. Allow a tap as
+  // soon as it is visible, but wait for rest before restoring focus.
+  const returningBoard =
+    !!renderStart &&
+    top.key === 0 &&
+    (arriving?.kind === "pop" || arriving?.kind === "home");
+  const interactive = enabled && !leaving && (!arriving || returningBoard);
+  const available = interactive && !arriving;
   function exit() {
     if (!onExit || leaving) return false;
     setArriving(null);
@@ -175,13 +202,18 @@ export function usePageStack({
     const current = entry === top;
     const navigation: PhoneNavigation = {
       route: entry.route,
-      active: current && available,
+      active: current && interactive,
       speed: rate,
       version: profile,
       navigate: (route, link) => {
-        if (!current || !available) return;
+        if (!current || !interactive) return;
         const transition =
-          link?.transition ?? transitionFor?.(entry.route, route);
+          link?.transition ??
+          transitionFor?.(entry.route, route) ??
+          (smooth && entry.key !== 0 && !transitionFor && !link?.continuum
+            ? surfaceTransition
+            : undefined);
+        setArriving(null);
         setLeaving({
           kind: "push",
           entry: {
@@ -216,12 +248,18 @@ export function usePageStack({
       entry,
       navigation,
       current,
+      // Home discards the entire branch. Even a hidden parent may refer
+      // to an item removed by the action that sent the user home.
+      exiting:
+        (current && leaving?.kind === "pop") ||
+        (entry.key !== 0 && leaving?.kind === "home"),
       page: {
         show: current && !leaving,
         retainSpace: true,
         appear: current && !!arriving,
         direction,
-        preset: preset?.(entry.route),
+        preset:
+          preset?.(entry.route) ?? (smooth ? ("smooth" as const) : undefined),
         version: profile,
         speed: rate,
         selectedId:
@@ -236,7 +274,8 @@ export function usePageStack({
             ? link?.transition
             : undefined,
         onEntered: () => {
-          if (current) setArriving(null);
+          if (current && arriving)
+            setArriving((run) => (run === arriving ? null : run));
         },
         onExited: () => {
           if (current) exited();

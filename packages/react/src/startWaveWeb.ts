@@ -24,17 +24,31 @@ export function startWave(
   });
   // Non-layout renderers can still use ordinary sequence presence.
   if (!rects.some((r) => r.width && r.height)) return;
-  const { camera, pivot, depth, tracks, length, exponent, angle } =
-    planStartWave(bounds, rects, selectedId, entering, version);
+  const {
+    camera,
+    pivot,
+    depth,
+    tracks,
+    length,
+    exponent,
+    angle,
+    curve,
+    fade,
+    held,
+  } = planStartWave(bounds, rects, selectedId, entering, version);
   const transform = (a: number) =>
     `perspective(${camera}px) translate3d(${-pivot}px,0,${-depth}px) rotateY(${a}deg) translate3d(${pivot}px,0,${depth}px)`;
-  const curve = Array.from({ length: 33 }, (_, i) =>
-    (entering
-      ? 1 - waveEase(1 - i / 32, exponent)
-      : waveEase(i / 32, exponent)
-    ).toFixed(4),
-  );
-  const easing = "linear(" + curve.join(",") + ")";
+  const legacy = curve
+    ? null
+    : Array.from({ length: 33 }, (_, i) =>
+        (entering
+          ? 1 - waveEase(1 - i / 32, exponent)
+          : waveEase(i / 32, exponent)
+        ).toFixed(4),
+      );
+  const easing = curve
+    ? `cubic-bezier(${curve.join(",")})`
+    : `linear(${legacy?.join(",")})`;
   const hidden = transform(angle);
   const rest = transform(0);
   const ms = Number.isFinite(duration) ? duration : length;
@@ -57,14 +71,14 @@ export function startWave(
             transform: entering ? hidden : rest,
             opacity: entering ? 0 : 1,
           },
-          // Keep the tile opaque for the whole turn, then cut to the next surface.
+          // A smooth turn keeps its transform continuous through the alpha stop.
           {
             transformOrigin,
-            transform: hidden,
+            ...(curve ? {} : { transform: hidden }),
             opacity: 1,
-            offset: entering ? 0.001 : 0.999,
+            offset: entering ? fade : 1 - fade,
           },
-          end,
+          id === held ? { ...end, opacity: 0.28 } : end,
         ];
     return node.animate(frames, {
       duration: ms,

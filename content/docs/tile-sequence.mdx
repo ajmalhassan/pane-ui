@@ -53,7 +53,7 @@ Import `startWave` from `@pane-ui/react` and pass it as the mode on TileSequence
 />
 ```
 
-A StartPager supplies the visible bounds. For a custom scroll surface, pass its ref as `viewportRef`. Otherwise the browser viewport supplies the bounds. The wave reads visible positions after scrolling. Tiles near the bottom right leave first, regardless of keyboard order. The selected tile begins 150 ms after the last neighbor starts. Back uses each tile's ordinary position, including the tile you tapped. TileHub accepts the same mode and supplies the selected ID automatically.
+A StartPager supplies the visible bounds. For a custom scroll surface, pass its ref as `viewportRef`. Otherwise the browser viewport supplies the bounds. The wave reads visible positions after scrolling. Tiles near the bottom right leave first, regardless of keyboard order. The selected tile begins 87 ms after the last neighbor starts. Back uses each tile's ordinary position, including the tile you tapped. TileHub accepts the same mode and supplies the selected ID automatically.
 
 ## API
 
@@ -64,7 +64,7 @@ A StartPager supplies the visible bounds. For a custom scroll surface, pass its 
 | `mode`                  | `"layered"` (default), `"group"`, `"individual"`, `startWave`           | Layered, group, individual or position-based turns.                                            |
 | `selectedId`            | `string`; optional                                                      | Selected tile exits last in individual and Start modes.                                        |
 | `speed`                 | `number`; default `1`                                                   | Playback rate for the complete wave. Use zero to disable it.                                   |
-| `duration`, `interval`  | `number`; layered: `220`, `33` ms; group and individual: `260`, `40` ms | Index delays cap at 240 ms. Start ignores interval and defaults to 128 ms out and 300 ms back. |
+| `duration`, `interval`  | `number`; layered: `220`, `33` ms; group and individual: `260`, `40` ms | Index delays cap at 240 ms. Start ignores interval and defaults to 216 ms out and 300 ms back. |
 | `viewportRef`           | `RefObject`                                                             | Optional Start clipping surface.                                                               |
 | `direction`             | `"forward"` (default), `"backward"`                                     | Start infers the direction from show.                                                          |
 | `onEntered`, `onExited` | `() => void`                                                            | Complete when the active run finishes.                                                         |

@@ -193,3 +193,50 @@ function pack(layout: TileLayout, columns: number, probe?: TileSpan) {
   if (probe) slots.push(next(probe, row, column));
   return { rows, slots };
 }
+
+/** Minimum tile dimensions in layout units at the default text size. */
+export interface TileMinimum {
+  minWidth?: number;
+  minHeight?: number;
+}
+
+/** Resolve display spans without modifying the user's saved board. */
+export function fitTileLayout(
+  layout: TileLayout,
+  {
+    width,
+    columns,
+    gap = 8,
+    fontScale = 1,
+    minWidth = 140,
+    minHeight = 140,
+  }: TileMinimum & {
+    width: number;
+    columns: number;
+    gap?: number;
+    fontScale?: number;
+  },
+): TileLayout {
+  if (!positiveInteger(columns))
+    throw new RangeError("Tile columns must be a positive integer.");
+  if (!Number.isFinite(width) || width <= 0) return layout;
+  const gutter = Math.max(0, Math.min(gap, width / columns));
+  const pitch = (width + gutter) / columns;
+  const scale = Number.isFinite(fontScale) ? Math.max(1, fontScale) : 1;
+  const cells = (size: number) =>
+    Number.isFinite(size) ? Math.ceil((size * scale + gutter) / pitch) : 1;
+  const across = Math.max(
+    1,
+    Math.floor(columns / Math.max(1, cells(minWidth))),
+  );
+  // Prefer equal tracks to a three-column tile followed by a stranded cell.
+  const minimum = Math.floor(columns / across);
+  const high = cells(minHeight);
+  return layout.map((item) => {
+    const cols = Math.min(columns, Math.max(minimum, item.span.columns));
+    const rows = Math.max(high, item.span.rows);
+    return cols === item.span.columns && rows === item.span.rows
+      ? item
+      : { ...item, span: { columns: cols, rows } };
+  });
+}

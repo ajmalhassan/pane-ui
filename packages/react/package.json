@@ -8,10 +8,14 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "react-server": "./dist/index.js",
+      "browser": "./dist/browser/index.js",
       "import": "./dist/index.js"
     },
     "./phone": {
       "types": "./dist/phone.d.ts",
+      "react-server": "./dist/phone.js",
+      "browser": "./dist/browser/phone.js",
       "import": "./dist/phone.js"
     },
     "./styles.css": "./dist/styles.css",
@@ -22,14 +26,20 @@
     "./api.json": "./dist/api.json",
     "./icons": {
       "types": "./dist/icons.d.ts",
+      "react-server": "./dist/icons.js",
+      "browser": "./dist/browser/icons.js",
       "import": "./dist/icons.js"
     },
     "./launcher": {
       "types": "./dist/launcher.d.ts",
+      "react-server": "./dist/launcher.js",
+      "browser": "./dist/browser/launcher.js",
       "import": "./dist/launcher.js"
     },
     "./live": {
       "types": "./dist/live.d.ts",
+      "react-server": "./dist/live.js",
+      "browser": "./dist/browser/live.js",
       "import": "./dist/live.js"
     }
   },

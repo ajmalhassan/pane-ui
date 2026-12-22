@@ -1,4 +1,11 @@
 import {
+  createTileTracker,
+  revealOffset,
+} from "../../packages/react/src/tileReveal";
+import { useState } from "react";
+import { fitTileLayout, PhoneChange } from "../../packages/react/src/phone";
+import { StackContent } from "../../packages/react/src/phoneNavigation";
+import {
   act,
   renderHook,
   cleanup,
@@ -17,6 +24,7 @@ import {
   phoneAccentText,
   pageTransitions,
   PhoneFrame,
+  PhoneStart,
   ListPicker,
   phoneGlyphs,
   loopIndex,
@@ -264,4 +272,351 @@ it("remembers the resolved transition on Back and respects a link override", () 
     result.current.back();
   });
   expect(active().page.transition).toBe(pageTransitions.document);
+});
+
+it.each(["back", "home"] as const)(
+  "lets a new tile interrupt the return after %s without accepting a stale completion",
+  (action) => {
+    const { result } = renderHook(() =>
+      usePageStack({
+        initialRoute: "board",
+        renderStart: () => null,
+        render: () => null,
+      }),
+    );
+    const top = () => result.current.pages.at(-1)!;
+    act(() => top().navigation.navigate("first"));
+    act(() => top().page.onExited());
+    act(() => top().page.onEntered());
+    act(() => {
+      top().navigation[action]();
+    });
+    act(() => top().page.onExited());
+    const finishReturn = top().page.onEntered;
+    expect(top().page.appear).toBe(true);
+    expect(top().navigation.active).toBe(true);
+    act(() => top().navigation.navigate("second", { selectedId: "B" }));
+    expect(top().page).toMatchObject({
+      show: false,
+      direction: "forward",
+      selectedId: "B",
+    });
+    act(() => top().navigation.navigate("third"));
+    act(() => top().page.onExited());
+    act(() => finishReturn());
+    expect(top().navigation.route).toBe("second");
+    expect(top().navigation.active).toBe(false);
+    act(() => top().page.onEntered());
+    expect(top().navigation.active).toBe(true);
+    expect(result.current.pages).toHaveLength(2);
+  },
+);
+
+it("restores focus to the latest tile even if the previous return never settled", () => {
+  let finishReturn!: () => void;
+  render(
+    <PageStack
+      initialRoute="board"
+      speed={0}
+      renderStart={(nav, presence) => (
+        <PhoneStart
+          {...presence}
+          onEntered={() => {
+            finishReturn = presence.onEntered;
+          }}
+          items={["A", "B"].map((id) => ({
+            id,
+            content: <button onClick={() => nav.navigate(id)}>{id}</button>,
+          }))}
+        />
+      )}
+      render={(id, nav) => <button onClick={nav.back}>close {id}</button>}
+    />,
+  );
+  const click = (name: string) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+  click("A");
+  click("close A");
+  click("B");
+  click("close B");
+  act(() => finishReturn());
+  expect(screen.getByText("B")).toHaveFocus();
+});
+
+it("fits the original spans to measured width and text size without saving the adaptation", () => {
+  const layout = [{ id: "A", span: { columns: 2, rows: 2 } }];
+  const fit = (width: number, fontScale = 1) =>
+    fitTileLayout(layout, {
+      columns: 4,
+      gap: 8,
+      width,
+      fontScale,
+      minWidth: 140,
+      minHeight: 140,
+    });
+  expect(fit(360)).toEqual(layout);
+  expect(fit(272)[0].span).toEqual({ columns: 4, rows: 3 });
+  expect(fit(360, 2)[0].span).toEqual({ columns: 4, rows: 4 });
+  expect(fit(360)).toEqual([{ id: "A", span: { columns: 2, rows: 2 } }]);
+  expect(fit(0)).toEqual(layout);
+  expect(
+    fitTileLayout([{ id: "wide", span: { columns: 4, rows: 2 } }], {
+      columns: 2,
+      width: 320,
+    })[0].span.columns,
+  ).toBe(2);
+});
+
+it("keeps a disappearing action's focus in its page and announces in-place changes once", () => {
+  function Detail() {
+    const [done, setDone] = useState(false);
+    return (
+      <>
+        <h2>reservation</h2>
+        <PhoneChange
+          value={Number(done)}
+          announcement={done ? "Bike held" : undefined}
+        >
+          {done ? "reserved" : "available"}
+        </PhoneChange>
+        {!done && <button onClick={() => setDone(true)}>reserve</button>}
+      </>
+    );
+  }
+  render(<PageStack initialRoute="station" render={() => <Detail />} />);
+  const live = screen.getByRole("status");
+  expect(live.textContent).toBe("");
+  const reserve = screen.getByRole("button");
+  reserve.focus();
+  fireEvent.click(reserve);
+  expect(document.activeElement).toBe(screen.getByRole("heading"));
+  expect(screen.getByRole("status")).toBe(live);
+  expect(live.textContent).toBe("Bike held");
+});
+it("retains the last committed detail during Home when the route data is removed", () => {
+  let data: string | undefined = "active";
+  const { result, rerender } = renderHook(() =>
+    usePageStack({
+      initialRoute: "board",
+      render: (route) => (route === "ride" ? data : "board"),
+    }),
+  );
+  const top = () => result.current.pages.at(-1)!;
+  act(() => top().navigation.navigate("ride"));
+  act(() => top().page.onExited());
+  act(() => top().page.onEntered());
+  const view = render(
+    <StackContent
+      render={() => data}
+      navigation={top().navigation}
+      exiting={false}
+    />,
+  );
+  act(() => {
+    top().navigation.home();
+    data = undefined;
+  });
+  rerender();
+  view.rerender(
+    <StackContent
+      render={() => data}
+      navigation={top().navigation}
+      exiting={top().exiting}
+    />,
+  );
+  expect(view.container.textContent).toBe("active");
+});
+
+it("does not render removed records in intermediate details on the way Home", () => {
+  function Wallet() {
+    const [ticket, remove] = useState<string | undefined>("T101");
+    return (
+      <PageStack
+        speed={0}
+        initialRoute="home"
+        render={(route, nav) => {
+          if (route === "home")
+            return ticket ? (
+              <button onClick={() => nav.navigate("ticket")}>open</button>
+            ) : (
+              <h1>empty</h1>
+            );
+          if (!ticket) throw new Error("stale lookup");
+          return route === "ticket" ? (
+            <button onClick={() => nav.navigate("question")}>cancel</button>
+          ) : (
+            <button
+              onClick={() => {
+                if (nav.home()) remove(undefined);
+              }}
+            >
+              confirm
+            </button>
+          );
+        }}
+      />
+    );
+  }
+  render(<Wallet />);
+  for (const name of ["open", "cancel", "confirm"])
+    fireEvent.click(screen.getByRole("button", { name }));
+  expect(screen.getByRole("heading").textContent).toBe("empty");
+});
+
+it("leaves a surviving input alone and honors a deliberate focus target with motion off", () => {
+  const target = { current: null as HTMLHeadingElement | null };
+  function Detail({ value }: { value: number }) {
+    return (
+      <>
+        <h2 tabIndex={-1} ref={target}>
+          Choose again
+        </h2>
+        <input aria-label="filter" />
+        <PhoneChange
+          value={value}
+          focusRef={value === 2 ? target : undefined}
+          announcement={"step " + value}
+        >
+          step
+        </PhoneChange>
+      </>
+    );
+  }
+  const page = (value: number) => (
+    <PageStack
+      initialRoute="list"
+      speed={0}
+      render={() => <Detail value={value} />}
+    />
+  );
+  const { rerender } = render(page(0));
+  const field = screen.getByRole("textbox");
+  field.focus();
+  rerender(page(1));
+  expect(document.activeElement).toBe(field);
+  rerender(page(2));
+  expect(document.activeElement).toBe(target.current);
+});
+
+it("refits the same web tile when the parent or root text changes", () => {
+  let measure!: () => void;
+  const observed: HTMLElement[] = [];
+  const disconnect = vi.fn();
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: () => void) {
+        measure = callback;
+      }
+      observe(el: HTMLElement) {
+        observed.push(el);
+      }
+      disconnect = disconnect;
+    },
+  );
+  try {
+    const { unmount } = render(
+      <PhoneStart
+        show
+        responsive
+        items={[{ id: "train", content: <button>Rye</button> }]}
+      />,
+    );
+    const [board, text] = observed;
+    const target = screen.getByRole("button");
+    target.focus();
+    function resize(width: number, rem: number) {
+      Object.defineProperty(board, "clientWidth", {
+        configurable: true,
+        value: width,
+      });
+      Object.defineProperty(text, "offsetWidth", {
+        configurable: true,
+        value: rem,
+      });
+      act(() => measure());
+      expect(document.activeElement).toBe(target);
+      return target.parentElement?.style.gridArea;
+    }
+    expect(resize(360, 16)).toBe("span 2 / span 2");
+    expect(resize(272, 16)).toBe("span 3 / span 4");
+    expect(resize(360, 32)).toBe("span 4 / span 4");
+    expect(resize(360, 16)).toBe("span 2 / span 2");
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("reveals the first inserted tile on return and leaves ordinary Back and reorder alone", () => {
+  const board = (show: boolean, ids: string[]) => (
+    <div className="wp-phone-scroll">
+      <PhoneStart
+        revealNew
+        retainSpace
+        speed={0}
+        show={show}
+        items={ids.map((id) => ({ id, content: <button>{id}</button> }))}
+      />
+    </div>
+  );
+  const { container, rerender } = render(board(true, ["a", "b"]));
+  const pane = container.firstElementChild as HTMLElement;
+  Object.defineProperty(pane, "clientHeight", { value: 200 });
+  pane.scrollTop = 75;
+  rerender(board(false, ["a", "b"]));
+  pane.scrollTop = 0; // WebKit can lose the offset under a hidden parent.
+  rerender(board(true, ["b", "a"]));
+  expect(pane.scrollTop).toBe(75);
+  const next = ["b", "a", "new"];
+  rerender(board(false, next));
+  const ticket = screen.getByText("new");
+  vi.spyOn(ticket.parentElement!, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 260, 100, 90),
+  );
+  rerender(board(true, next));
+  expect(pane.scrollTop).toBe(225);
+  expect(document.activeElement).toBe(ticket);
+  pane.scrollTop = 60;
+  rerender(board(true, [...next, "another"]));
+  expect(pane.scrollTop).toBe(60);
+});
+
+it("keeps the end of a tall recovery panel visible only on a new result", () => {
+  const result = (value: number) => (
+    <div className="wp-phone-scroll">
+      <PhoneChange reveal value={value}>
+        Retry
+      </PhoneChange>
+    </div>
+  );
+  const { container, rerender } = render(result(1));
+  const pane = container.firstElementChild as HTMLElement;
+  Object.defineProperty(pane, "clientHeight", { value: 200 });
+  vi.spyOn(screen.getByText("Retry"), "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 40, 100, 300),
+  );
+  rerender(result(2));
+  expect(pane.scrollTop).toBe(140);
+  rerender(result(2));
+  expect(pane.scrollTop).toBe(140);
+});
+
+it("tracks a hidden addition once, ignoring initial, removed and renamed tiles", () => {
+  const track = createTileTracker();
+  const one = { id: "one", label: "Rye" };
+  const two = { id: "two", label: "Dover" };
+  expect(track(false, [])).toBeUndefined();
+  expect(track(true, [one, two])).toBeUndefined();
+  track(false, [one, two]);
+  expect(track(true, [{ ...one, label: "London" }])).toBeUndefined();
+  track(false, [one]);
+  track(false, [one, two]);
+  expect(track(true, [one, two, { id: "three" }])).toBe(two);
+  expect(track(true, [one, two])).toBeUndefined();
+  expect(revealOffset(20, 200, 80, 100, "tile")).toBe(20);
+  expect(revealOffset(200, 200, 80, 100, "first")).toBe(0);
+  expect(revealOffset(0, 200, 100, 300, "tile")).toBe(100);
+  expect(revealOffset(0, 200, 100, 300, "end")).toBe(200);
 });

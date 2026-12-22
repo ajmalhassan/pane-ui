@@ -31,7 +31,8 @@ export { FlipArtwork, TileMosaic } from "./TileArtwork.js";
 export * from "./PhonePanorama.js";
 export * from "./PhoneIcon.js";
 export * from "./PhoneCollections.js";
-export * from "./PhoneStart.js";
+export { PhoneStart, type PhoneStartProps } from "./PhoneStart.js";
+export { fitTileLayout, type TileMinimum } from "./TileEditor.js";
 export { usePressTilt } from "./usePressTilt.js";
 
 export { PhoneChange } from "./PhoneChange.js";
