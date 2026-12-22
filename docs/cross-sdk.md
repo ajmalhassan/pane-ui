@@ -2,7 +2,7 @@
 
 Start with a journey that can be exercised on both platforms. For example, open Calendar from a tile, choose a date, save an event, go Back and reopen it. The event, selection and navigation behavior should agree. Each renderer handles its own keyboard, focus, scrolling and safe areas.
 
-Use [AGENTS.md](../AGENTS.md) to choose a repo skill. For integration into an external app, use the [web consumer guide](../skills/pane-ui/SKILL.md) or [native package guide](../packages/react-native/README.md). The checkout can contain features ahead of the published web alpha. The native package is a local preview.
+Use [AGENTS.md](../AGENTS.md) to choose a repo skill. For integration into an external app, use the [web consumer guide](../skills/pane-ui/SKILL.md) or [native package guide](../packages/react-native/README.md). The checkout can contain features ahead of the public alphas. Use `@pane-ui/react@alpha` for the web and `@pane-ui/react-native@alpha` for Android and iOS.
 
 ## Clean setup
 

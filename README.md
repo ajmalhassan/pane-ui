@@ -1,16 +1,20 @@
 # Pane UI
 
-A React component library inspired by Windows Phone: light, spacious typography, living tiles, and purposeful transitions.
+Windows Phone–inspired components for React and React Native with living tiles, expressive typography and motion.
 
-**Public alpha.** Install `@pane-ui/react@alpha` from npm. Licensed under MIT; APIs may change before 1.0. See the support documentation for verified coverage and remaining manual checks.
+**Public alpha.** Install `@pane-ui/react@alpha` for the web or `@pane-ui/react-native@alpha` for Android and iOS. Licensed under MIT; APIs may change before 1.0. See the support documentation for verified coverage and remaining manual checks.
 
 Use `@pane-ui/react@0.1.0-alpha.3` for the phone and launcher APIs, live tiles and shared motion controls. See the [18 examples](examples/README.md) and [web consumer guide for coding agents](skills/pane-ui/SKILL.md).
 
 **Working on Pane UI itself?** Start with the [cross-SDK guide](docs/cross-sdk.md) for setup, paired source files and verification. [AGENTS.md](AGENTS.md) links the contributor skills for SDK changes, launcher screens and motion studies.
 
-## Android and iOS preview
+## Android and iOS
 
-The [React Native library](packages/react-native/README.md) is a local alpha for Android and iOS. Try the [Expo Start screen](examples/expo/README.md) or review the [device checklist](examples/expo/README.md#more-journeys). The preview includes Airwaves and a [Phone 8.1 demo](docs/windows-phone-motion.md) based on a Lumia screen recording. Mobile setup is separate from the published React package.
+```sh
+npm install @pane-ui/react-native@alpha
+```
+
+The [React Native guide](packages/react-native/README.md) covers the first tile, navigation and launcher APIs. The native alpha requires React `^19.3.0` and React Native `^0.88.2`. Try the [Expo launcher](examples/expo/README.md) and [device checklist](examples/expo/README.md#more-journeys).
 
 ## Run the project site
 

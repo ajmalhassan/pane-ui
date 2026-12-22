@@ -128,8 +128,8 @@ const guides = [
   {
     id: "react-native",
     name: "React Native",
-    intro: "Build the Android and iOS preview from the repository root.",
-    command: "cd packages/react-native\nnpm ci && npm pack",
+    intro: "Install the native alpha for Android and iOS.",
+    command: "npm i @pane-ui/react-native@alpha",
     href: "https://github.com/ajmalhassan/pane-ui/tree/main/packages/react-native#try-it",
     link: "Native installation guide",
   },
@@ -142,7 +142,7 @@ function Setup({ guide }: { guide: (typeof guides)[number] }) {
       await navigator.clipboard.writeText(guide.command);
       setFeedback("Copied");
     } catch {
-      setFeedback("Select the commands to copy them.");
+      setFeedback("Select the command to copy it.");
     }
   }
   return (

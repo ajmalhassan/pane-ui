@@ -8,6 +8,18 @@
     "url": "git+https://github.com/ajmalhassan/pane-ui.git",
     "directory": "packages/react-native"
   },
+  "homepage": "https://github.com/ajmalhassan/pane-ui/tree/main/packages/react-native#readme",
+  "bugs": {
+    "url": "https://github.com/ajmalhassan/pane-ui/issues"
+  },
+  "keywords": [
+    "react-native",
+    "android",
+    "ios",
+    "tiles",
+    "animation",
+    "pane-ui"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -33,6 +45,7 @@
   "files": [
     "dist",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE",
     "LICENSE-phosphor.txt"
   ],
@@ -54,6 +67,7 @@
   },
   "publishConfig": {
     "access": "public",
-    "tag": "alpha"
+    "tag": "alpha",
+    "registry": "https://registry.npmjs.org/"
   }
 }

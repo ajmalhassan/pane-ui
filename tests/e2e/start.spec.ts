@@ -124,10 +124,10 @@ test("Start opens the launcher and offers the correct setup for each SDK", async
   );
   await expect(setup.getByText("Copied", { exact: true })).toBeVisible();
   await setup.getByRole("button", { name: "Copy React Native setup" }).click();
+  await expect(setup.getByText("Select the command to copy it.")).toBeVisible();
   await expect(
-    setup.getByText("Select the commands to copy them."),
+    setup.getByText("npm i @pane-ui/react-native@alpha", { exact: true }),
   ).toBeVisible();
-  await expect(setup.getByText(/npm ci && npm pack/)).toBeVisible();
   await page.getByRole("link", { name: "Open full launcher" }).click();
   await expect(page).toHaveURL(/\/phone\/launcher$/);
   await expect(

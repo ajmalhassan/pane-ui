@@ -1,9 +1,13 @@
 ---
 title: "Installation"
-description: "Install Pane UI in a React 19 application."
+description: "Install Pane UI for React on the web or React Native on Android and iOS."
 ---
 
 # Installation
+
+For Android or iOS, see [React Native installation](#react-native-for-android-and-ios).
+
+## React for the web
 
 Install the public alpha from npm:
 
@@ -79,3 +83,11 @@ If controls are unstyled, check that the stylesheet is imported and the subtree 
 Try [Plum Market](https://github.com/ajmalhassan/pane-ui/tree/main/examples/next) with `npm run example:next` in the checkout. The command creates a fresh Next.js project from the example, installs the packed library and serves a production build on port 4197. The catalogue and product routes render on the server. The cart loads browser storage after hydration.
 
 Keep the store in the persistent layout. Inside a client component, pass [Link to Pane controls](/docs/buttons#link-to-a-route). Key a visible [Transition](/docs/transition) by pathname and set `appear` only after a route change. Changing the query, quantities or a field should leave the screen mounted. Restore the original link inside the selected panel when returning to a filtered catalogue. Check where the router put focus before moving it.
+
+## React Native for Android and iOS
+
+```sh
+npm install @pane-ui/react-native@alpha
+```
+
+Use React `^19.3.0` and React Native `^0.88.2`. Follow the [native quickstart](https://github.com/ajmalhassan/pane-ui/tree/main/packages/react-native#try-it) to render a tile. The SDK works without Expo or web stylesheets.

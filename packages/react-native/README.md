@@ -1,21 +1,16 @@
 # @pane-ui/react-native
 
-Local alpha preview of Pane UI for Android and iOS. Tested with React Native 0.88.2 and React 19.3.0 in an Expo 58 example. This package is unpublished. The library uses React Native primitives and has no Expo runtime dependency.
+Build Windows Phone–inspired interfaces for Android and iOS with React Native. This public alpha uses React Native primitives and has no Expo runtime dependency. APIs may change before 1.0.
 
 ## Try it
 
-From the repository root with Node 24, run the following commands.
+Install the alpha in an existing React Native project.
 
 ```sh
-npm ci --prefix packages/react-native
-npm pack ./packages/react-native
+npm install @pane-ui/react-native@alpha
 ```
 
-Install the resulting archive in a compatible React Native project.
-
-```sh
-npm install /absolute/path/to/pane-ui-react-native-0.1.0-alpha.0.tgz
-```
+The peer dependencies are React `^19.3.0` and React Native `^0.88.2`. The [Expo example](https://github.com/ajmalhassan/pane-ui/tree/main/examples/expo) uses Expo 58, React 19.3.0 and React Native 0.88.2. Import components directly from the native package. No web stylesheets are required.
 
 ```tsx
 import { PageHeader, Stack, Text, Theme, Tile } from "@pane-ui/react-native";
@@ -157,7 +152,7 @@ export function Today() {
 ```
 
 - Use `active` from either renderer to suspend work offscreen. Keep the board mounted between screens. Set `onHandoff` to reset or restore the host scroll position. Android Back and routing stay in the host. The optional `empty` slot appears when the last tile is removed.
-- Use `mode="start"` on TileHub for the [position-based Start wave](../../docs/windows-phone-motion.md#start-tile-wave). The hub holds the tapped tile by default and starts the page when that wave finishes. A standalone TileBoard takes `mode="start"` and `launchTile`. Use `onExited` for handoff. The board measures against the enclosing StartPager or the window and remembers the scrolled position for Back.
+- Use `mode="start"` on TileHub for the [position-based Start wave](https://github.com/ajmalhassan/pane-ui/blob/main/docs/windows-phone-motion.md#start-tile-wave). The hub holds the tapped tile by default and starts the page when that wave finishes. A standalone TileBoard takes `mode="start"` and `launchTile`. Use `onExited` for handoff. The board measures against the enclosing StartPager or the window and remembers the scrolled position for Back.
 - In the default mode, `selectedLast` holds the launching tile while its neighbors leave. On a standalone TileBoard, pass `launchTile` with a matching ID and use `tileBoardDuration(count, true)` for that timing.
 - Outside Start, the default `titleTransition="turnstile"` makes the heading turn into place near its final position. Use `PageHeader` or a custom `<ContinuumTitle variant="display" accessibilityRole="header">{name}</ContinuumTitle>` for the heading. Wrap the first content rows in `PageBody` to let the title arrive first.
 - Choose `titleTransition="drop"` on a nested hub when the title should enter from above after the content and leave downward on Back. Use a wrapper with `overflow: "hidden"` to clip the moving title to its line.
@@ -198,7 +193,7 @@ export function Directory({ width }: { width: number }) {
 }
 ```
 
-- The default page layout holds the label as its preview fades, then brings in content before the heading. See [Messaging](../../examples/expo/Messaging.tsx). Choose `layout="panorama"` for a diagonal label exit and rising full-size content, as in [People](../../examples/expo/PeopleHub.tsx). Horizontal movement follows the reading direction.
+- The default page layout holds the label as its preview fades, then brings in content before the heading. See [Messaging](https://github.com/ajmalhassan/pane-ui/blob/main/examples/expo/Messaging.tsx). Choose `layout="panorama"` for a diagonal label exit and rising full-size content, as in [People](https://github.com/ajmalhassan/pane-ui/blob/main/examples/expo/PeopleHub.tsx). Horizontal movement follows the reading direction.
 - Use `leading`, `trailing`, `preview` and `section` on a row for secondary content. A detail's optional `header` arrives with its body and stays below the title when scrolling. Each screen can supply a `bar` with separate `background` and `actions`. Use `barHeight` to size both the bar and its travel.
 - Pass `value` (an ID or `null`) and `onValueChange` to control routing. Omit `value` for local navigation. Use `renderFooter` for controls outside the viewport. Its argument is the Back callback on detail and `null` on the list. Set `handleHardwareBack={false}` when your router owns Android Back.
 - The list stays mounted at its scroll position. The viewport height defaults to five thirds of the supplied width. Set `height` for other aspect ratios. All rows mount together. For virtualized feeds or custom layouts, use the motion hook directly.
@@ -243,13 +238,13 @@ function Portfolio({ width, items }: { width: number; items: Picture[] }) {
 
 - Give albums and sections stable, distinct IDs. The built-in Albums tab uses `gallery-albums`. Photo IDs must be unique within a collection. The first item supplies its cover. Use `title` and `albumsLabel` to customize the headings.
 - Both the phone pivot and the viewer follow a horizontal drag, including wraparound and reversals. Back from a photo returns to the mounted grid. Back from an album grid returns to the covers. Direct sections such as All are already at the root.
-- The optional `gridBar` and `photoBar` accept the same background, actions and style as `ListDetail`. Use `renderFooter` for navigation outside the clipped viewport. It receives the level, Back callback or null, zero-based photo index (−1 outside the viewer), count and optional previous and next callbacks. See [PhotosHub](../../examples/expo/PhotosHub.tsx) for accessible alternatives to gestures.
-- The viewport defaults to a height of five thirds of its width. Grids mount all thumbnails in the current collection. Use thumbnail-sized sources for `cover` and higher resolution sources for `contain`. The [motion hook](src/useGalleryMotion.ts) can also drive a custom virtualized grid.
+- The optional `gridBar` and `photoBar` accept the same background, actions and style as `ListDetail`. Use `renderFooter` for navigation outside the clipped viewport. It receives the level, Back callback or null, zero-based photo index (−1 outside the viewer), count and optional previous and next callbacks. See [PhotosHub](https://github.com/ajmalhassan/pane-ui/blob/main/examples/expo/PhotosHub.tsx) for accessible alternatives to gestures.
+- The viewport defaults to a height of five thirds of its width. Grids mount all thumbnails in the current collection. Use thumbnail-sized sources for `cover` and higher resolution sources for `contain`. The [motion hook](https://github.com/ajmalhassan/pane-ui/blob/main/packages/react-native/src/useGalleryMotion.ts) can also drive a custom virtualized grid.
 - For a custom viewer, call `useGalleryMotion({ open, height })` inside a Theme. Keep the underlying grid still. Above it, mount a full-height black mask and an opaque full-height photo layer while `present` is true. Apply `mask` and `photo` to their respective Animated views. Clip the viewport. Apply `gridBar` and `photoBar` to the bottom bars and `actions` inside the viewer bar. The motion clock handles interruptions and reduced motion.
 
 ### Start and All Apps
 
-Use `StartPager` in a bounded view. Give each page its own vertical `ScrollView`. Supply tap controls alongside the gesture. The [Expo example](../../examples/expo/App.tsx) also handles Android Back, search and launch from a filtered list.
+Use `StartPager` in a bounded view. Give each page its own vertical `ScrollView`. Supply tap controls alongside the gesture. The [Expo example](https://github.com/ajmalhassan/pane-ui/blob/main/examples/expo/App.tsx) also handles Android Back, search and launch from a filtered list.
 
 ```tsx
 const [page, setPage] = useState<StartPage>("start");
@@ -263,11 +258,11 @@ const [page, setPage] = useState<StartPage>("start");
 />;
 ```
 
-Import `StartPager` and `type StartPage` from `@pane-ui/react-native`. Both pages remain mounted. Gate timers and expensive effects using `page`. External selections take 750 ms. Releasing a drag settles over 350 ms. Reduced motion keeps selection and removes visible travel. See the [motion guide](../../docs/windows-phone-motion.md#start-and-all-apps).
+Import `StartPager` and `type StartPage` from `@pane-ui/react-native`. Both pages remain mounted. Gate timers and expensive effects using `page`. External selections take 750 ms. Releasing a drag settles over 350 ms. Reduced motion keeps selection and removes visible travel. See the [motion guide](https://github.com/ajmalhassan/pane-ui/blob/main/docs/windows-phone-motion.md#start-and-all-apps).
 
 ## Phone SDK
 
-The phone primitives ship from `@pane-ui/react-native` in the local package. Try **Examples → Phone SDK** in [Expo](../../examples/expo/PhoneStudio.tsx). For a full launch see [Start and All Apps](../../examples/expo/App.tsx). Both use the same timing planner as [the React library](../../content/docs/phone.mdx).
+Import phone primitives from `@pane-ui/react-native`. Try **Examples → Phone SDK** in [Expo](https://github.com/ajmalhassan/pane-ui/blob/main/examples/expo/PhoneStudio.tsx). For a full launch see [Start and All Apps](https://github.com/ajmalhassan/pane-ui/blob/main/examples/expo/App.tsx). Both use the same timing planner as [the React library](https://github.com/ajmalhassan/pane-ui/blob/main/content/docs/phone.mdx).
 
 - A `TileHub` with `mode="start"` waits for the selected tile's actual completion, then measures the app. Use `pagePreset="hub"` for a panoramic introduction. Its optional `renderStart` callback can supply a different launch surface such as an All Apps list in a `PhonePage` with `preset="apps"`.
 - Mark the small app name with `<PhonePart part="title">`, the big section heading with `part="heading"` and individual rows with `itemId`. Use unique IDs per page. Wrap text with `Text`. Only outermost parts register. ListDetail marks its optional `appTitle`, `header` and rows separately. Unmarked pages fall back to a single turn.
@@ -280,10 +275,10 @@ The measured 8.1 launch is the default phone profile. The optional 8.0 setting c
 
 ### Launcher and live tiles
 
-Open **All apps → Launcher** in [Expo](../../examples/expo/Launcher.tsx). The optional `@pane-ui/react-native/launcher` entry exports `LauncherSurface`, `launcherLayout`, `restorePins`, `editPins`, `indexApps` and `measureFrames`. Give the surface a measured width inside `PhoneFrame.renderStart`. Keep the app catalog, page and saved pins in the host. The sample uses AsyncStorage. An empty layout is valid.
+Open **All apps → Launcher** in [Expo](https://github.com/ajmalhassan/pane-ui/blob/main/examples/expo/Launcher.tsx). The optional `@pane-ui/react-native/launcher` entry exports `LauncherSurface`, `launcherLayout`, `restorePins`, `editPins`, `indexApps` and `measureFrames`. Give the surface a measured width inside `PhoneFrame.renderStart`. Keep the app catalog, page and saved pins in the host. The sample uses AsyncStorage. An empty layout is valid.
 
-Hold a tile for 550 ms, drag across rows or pause at the edge to scroll. Release commits one layout update. Back or gesture cancellation discards the preview. Select **Edit tiles** for button-based movement. Set `options` from `readStartOptions()` and pass `onOptionsChange` for folders, label edits, hidden apps, layout lock, wallpaper and four or six columns. Store the pair of pins and options in the host. `restoreStartSnapshot(value, apps, complete)` validates both. Keep `complete` false while any installed profile is unavailable. See the [motion guide](../../docs/windows-phone-motion.md#rearranging-start) for drag and cancellation checks.
+Hold a tile for 550 ms, drag across rows or pause at the edge to scroll. Release commits one layout update. Back or gesture cancellation discards the preview. Select **Edit tiles** for button-based movement. Set `options` from `readStartOptions()` and pass `onOptionsChange` for folders, label edits, hidden apps, layout lock, wallpaper and four or six columns. Store the pair of pins and options in the host. `restoreStartSnapshot(value, apps, complete)` validates both. Keep `complete` false while any installed profile is unavailable. See the [motion guide](https://github.com/ajmalhassan/pane-ui/blob/main/docs/windows-phone-motion.md#rearranging-start) for drag and cancellation checks.
 
 `@pane-ui/react-native/live` exports `LiveFace` and `liveTrack` for turns, portrait cells and photo pans. Pass the `active` flag from the third argument of `renderArt` to the live face. For SVG icons, `@pane-ui/react-native/icons` supplies 74 Phosphor paths in a 256-unit view box and a command map. Choose a native SVG renderer in the consumer. Neither SVG nor storage is a library runtime dependency.
 
-The [Android Home example](../../examples/android-launcher/README.md) uses this SDK directly. It shares the Expo launcher and adds a Kotlin module for installed apps, launch and return, package changes and Home intents. Expo Go and iOS keep the local catalog. All Apps uses a virtualized list with precomputed letter offsets.
+The [Android Home example](https://github.com/ajmalhassan/pane-ui/blob/main/examples/android-launcher/README.md) uses this SDK directly. It shares the Expo launcher and adds a Kotlin module for installed apps, launch and return, package changes and Home intents. Expo Go and iOS keep the local catalog. All Apps uses a virtualized list with precomputed letter offsets.

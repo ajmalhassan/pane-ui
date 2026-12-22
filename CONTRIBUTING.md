@@ -1,6 +1,6 @@
 # Contributing
 
-Pane UI includes the public React alpha (`@pane-ui/react`) and a local React Native preview for Android and iOS. Both are MIT licensed. APIs may change before 1.0.
+Pane UI publishes two public alphas, `@pane-ui/react` for the web and `@pane-ui/react-native` for Android and iOS. Both are MIT licensed. APIs may change before 1.0.
 
 For SDK and launcher work, follow the [cross-SDK guide](docs/cross-sdk.md). It covers clean installs, generated sources, consumer refreshes and paired tests. The [agent instructions](AGENTS.md) link three reusable contributor workflows.
 
