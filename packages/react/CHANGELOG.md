@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.1.0-alpha.4] - 2026-12-25
+
+### Added
+
+- Fit tiles to the available width and text size with `PhoneStart responsive`. Set `revealNew` to bring a new tile into view on return.
+- Use `PhoneChange` with `announcement`, `focusRef` and `reveal` for feedback and recovery actions.
+- Use separate browser and React Server entry points to keep client boundaries in Next.js and avoid directive warnings in Vite.
+
+### Changed
+
+- Frames with `renderStart` use smooth motion by default. Tap a visible tile during the return to open it immediately.
+
+### Fixed
+
+- Keep the outgoing detail visible through Back and Home when the underlying record changes.
+- Restore the board scroll position in WebKit and focus the newly revealed tile after creating an item.
+
 ## [0.1.0-alpha.3] - 2026-12-22
 
 ### Added

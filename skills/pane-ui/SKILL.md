@@ -9,6 +9,8 @@ Choose the renderer first. For Android and iOS install `@pane-ui/react-native@al
 
 ## Build a tile app on either platform
 
+Use React `0.1.0-alpha.4` or React Native `0.1.0-alpha.1` or later for smooth returns, responsive boards and automatic scrolling. Earlier alphas wait for the board to settle before accepting another tap.
+
 Use the same record IDs and data model on both platforms. Keep the model above the frame. For a home board with multiple screens, use `PhoneFrame` with `initialRoute`, `renderStart` and `render`. Give the frame a bounded height. Spread the complete presence object from `renderStart` onto `PhoneStart`. Open with `nav.navigate(route, { selectedId: id })`. Use `nav.back()` and `nav.home()`. Keep platform history, safe areas and persistent storage in the host.
 
 | Task          | React web                                                                             | React Native                                                                                        |

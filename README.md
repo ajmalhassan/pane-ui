@@ -4,7 +4,7 @@ Windows Phone–inspired components for React and React Native with living tiles
 
 **Public alpha.** Install `@pane-ui/react@alpha` for the web or `@pane-ui/react-native@alpha` for Android and iOS. Licensed under MIT; APIs may change before 1.0. See the support documentation for verified coverage and remaining manual checks.
 
-Use `@pane-ui/react@0.1.0-alpha.3` for the phone and launcher APIs, live tiles and shared motion controls. See the [18 examples](examples/README.md) and [web consumer guide for coding agents](skills/pane-ui/SKILL.md).
+Use `@pane-ui/react@0.1.0-alpha.4` or `@pane-ui/react-native@0.1.0-alpha.1` for smooth returns, responsive tile layouts and automatic scrolling. See the [18 examples](examples/README.md) and [web consumer guide for coding agents](skills/pane-ui/SKILL.md).
 
 **Working on Pane UI itself?** Start with the [cross-SDK guide](docs/cross-sdk.md) for setup, paired source files and verification. [AGENTS.md](AGENTS.md) links the contributor skills for SDK changes, launcher screens and motion studies.
 
@@ -110,7 +110,7 @@ npm pack ./packages/react
 Install the resulting `.tgz` in a separate React 19 application using its actual filesystem path:
 
 ```sh
-npm install /absolute/path/to/pane-ui-react-0.1.0-alpha.3.tgz
+npm install /absolute/path/to/pane-ui-react-0.1.0-alpha.4.tgz
 ```
 
 Replace the placeholder path and use the filename printed by `npm pack` if the version changes. Packing does not publish anything. No Next.js or Tailwind dependency is required by the library.
