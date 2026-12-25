@@ -1,20 +1,27 @@
 # Pane UI
 
-Windows Phone–inspired components for React and React Native with living tiles, expressive typography and motion.
+Windows Phone–inspired live tiles, swipeable hubs and page transitions for React and React Native.
 
-**Public alpha.** Install `@pane-ui/react@alpha` for the web or `@pane-ui/react-native@alpha` for Android and iOS. Licensed under MIT; APIs may change before 1.0. See the support documentation for verified coverage and remaining manual checks.
+[![Try Pane UI in your browser. A tile board with phone, people, messaging, camera and music.](https://pane.ajmalhassan.com/opengraph-image)](https://pane.ajmalhassan.com/phone/launcher)
 
-Use `@pane-ui/react@0.1.0-alpha.4` or `@pane-ui/react-native@0.1.0-alpha.1` for smooth returns, responsive tile layouts and automatic scrolling. See the [18 examples](examples/README.md) and [web consumer guide for coding agents](skills/pane-ui/SKILL.md).
+**[Try the launcher](https://pane.ajmalhassan.com/phone/launcher)** · [React starter](starters/web) · [React Native starter](starters/native) · [Documentation](https://pane.ajmalhassan.com/docs)
 
-**Working on Pane UI itself?** Start with the [cross-SDK guide](docs/cross-sdk.md) for setup, paired source files and verification. [AGENTS.md](AGENTS.md) links the contributor skills for SDK changes, launcher screens and motion studies.
+Open **People**, swipe from **all** to **together**, then press **Back** and tap **Messaging** as the tiles return. Use the motion controls to slow down the handoff from tile to heading. Explore the launcher source in [React](examples/shared/launcher/LauncherDemo.tsx) or [React Native](examples/expo/Launcher.tsx).
 
-## Android and iOS
+## Build your first two tiles
 
-```sh
-npm install @pane-ui/react-native@alpha
-```
+The [reading tracker](starters) shows the same flow on web, Android and iOS. Run either project with its own lockfile. Both use published npm packages.
+
+| Target       | Install in an existing project            | Starter version                       |
+| ------------ | ----------------------------------------- | ------------------------------------- |
+| React        | `npm install @pane-ui/react@alpha`        | `@pane-ui/react@0.1.0-alpha.4`        |
+| React Native | `npm install @pane-ui/react-native@alpha` | `@pane-ui/react-native@0.1.0-alpha.1` |
+
+**Public alpha · MIT.** APIs may change before 1.0. See the [support notes](https://pane.ajmalhassan.com/docs/accessibility-support), [18 examples](examples/README.md) and [consumer guide for coding agents](skills/pane-ui/SKILL.md).
 
 The [React Native guide](packages/react-native/README.md) covers the first tile, navigation and launcher APIs. The native alpha requires React `^19.3.0` and React Native `^0.88.2`. Try the [Expo launcher](examples/expo/README.md) and [device checklist](examples/expo/README.md#more-journeys).
+
+**Working on Pane UI itself?** Start with the [cross-SDK guide](docs/cross-sdk.md) for setup, paired source files and verification. [AGENTS.md](AGENTS.md) links the contributor skills for SDK changes, launcher screens and motion studies.
 
 ## Run the project site
 

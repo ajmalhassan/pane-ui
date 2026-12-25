@@ -9,6 +9,7 @@ test("public routes expose canonical and social metadata", async ({ page }) => {
     "/docs",
     "/docs/tile-sequence",
     "/phone",
+    "/phone/launcher",
     "/airwaves",
     "/examples",
     ...exampleIds.map((id) => "/examples/" + id),

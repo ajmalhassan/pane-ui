@@ -1,0 +1,26 @@
+{
+  "name": "pane-starter-native",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "typecheck": "tsc --noEmit",
+    "build": "expo export --platform android --platform ios"
+  },
+  "dependencies": {
+    "@pane-ui/react-native": "0.1.0-alpha.1",
+    "expo": "^58.0.0",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "^5"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

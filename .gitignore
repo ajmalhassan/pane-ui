@@ -64,3 +64,9 @@ next-env.d.ts
 /examples/expo/ios/
 /examples/expo/start-assets/
 /examples/expo/modules/*/android/build/
+
+# Standalone npm consumers
+/starters/*/dist/
+/starters/native/.expo/
+/starters/native/android/
+/starters/native/ios/

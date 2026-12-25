@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const siteUrl = "https://pane.ajmalhassan.com";
 export const siteDescription =
-  "A React component library inspired by Windows Phone. Build expressive interfaces with live tiles, bold typography, accessible controls, and purposeful motion.";
+  "Build Windows Phone–inspired interfaces with live tiles, swipeable hubs and interruptible transitions for React and React Native.";
 export function pageMetadata(
   path: string,
   title: string,
@@ -14,7 +14,7 @@ export function pageMetadata(
       url: `${siteUrl}/opengraph-image`,
       width: 1200,
       height: 630,
-      alt: "Pane UI — Software that feels alive",
+      alt: "Pane UI — Windows Phone UI for React and React Native",
     },
   ];
   return {

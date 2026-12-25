@@ -37,6 +37,9 @@ function Introduction({ motion }: { motion: MotionSpeed }) {
           for the web. Build for iOS and Android with{" "}
           <a href="#react-native">React Native</a>.
         </p>
+        <a className={s.tryLauncher} href="/phone/launcher">
+          Try the launcher <CommandIcon path="M3 12h18m-8-8 8 8-8 8" />
+        </a>
         <nav
           ref={viewportRef}
           className={s.destinations}
@@ -119,6 +122,7 @@ function Introduction({ motion }: { motion: MotionSpeed }) {
 const guides = [
   {
     id: "react",
+    starter: "web",
     name: "React",
     intro: "Install the web alpha in a React 19 project.",
     command: "npm i @pane-ui/react@alpha",
@@ -127,6 +131,7 @@ const guides = [
   },
   {
     id: "react-native",
+    starter: "native",
     name: "React Native",
     intro: "Install the native alpha for Android and iOS.",
     command: "npm i @pane-ui/react-native@alpha",
@@ -170,6 +175,11 @@ function Setup({ guide }: { guide: (typeof guides)[number] }) {
       <div className={s.links}>
         <a href={guide.href}>
           {guide.link} <span aria-hidden="true">↗</span>
+        </a>
+        <a
+          href={`https://github.com/ajmalhassan/pane-ui/tree/main/starters/${guide.starter}`}
+        >
+          {guide.name} starter <span aria-hidden="true">↗</span>
         </a>
         <span role="status">{feedback}</span>
       </div>

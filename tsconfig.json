@@ -27,6 +27,7 @@
     "quality-results",
     "node_modules",
     "examples/next",
+    "starters",
     "examples/expo",
     "packages/react-native"
   ]

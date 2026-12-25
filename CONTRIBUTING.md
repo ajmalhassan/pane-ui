@@ -25,7 +25,9 @@ Nextra 4 renders `content/docs` through the documentation route group. `npm run 
 
 For the standalone [Next.js App Router consumer](examples/next/README.md), run `npm run example:next` for a production preview. Run `npm run test:next` separately for a clean installation and browser suite. Keep this server-backed example outside the shared Vite gallery.
 
-For the standalone React consumer, follow [examples/vite/README.md](examples/vite/README.md). All seventeen examples share source with the site. The starter uses a local package dependency, not a public registry package.
+Use the [two-tile starters](starters) to test the published npm alphas in isolation. Each folder must run outside this repository with its own lockfile. From the starter directory run `npm ci`, `npm run typecheck` and `npm run build`. Verify both counts after navigating back. Check Android system Back separately.
+
+The [Vite gallery](examples/vite/README.md) uses a local package dependency and shares example source with the site.
 
 ## Mobile development
 

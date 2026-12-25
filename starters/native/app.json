@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Reading",
+    "slug": "pane-reading",
+    "version": "1.0.0",
+    "userInterfaceStyle": "dark",
+    "platforms": ["android", "ios"]
+  }
+}

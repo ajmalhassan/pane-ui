@@ -121,7 +121,23 @@
   line-height: 1.15;
   letter-spacing: -0.035em;
 }
+.tryLauncher {
+  display: none;
+}
 @media (max-width: 780px) {
+  .tryLauncher {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin: 0 0 18px;
+    color: var(--wp-accent-text);
+    font-size: 18px;
+    text-decoration: none;
+  }
+  .tryLauncher svg {
+    width: 22px;
+  }
   .hero {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
@@ -133,7 +149,7 @@
     font-size: clamp(34px, 10.65vw, 60px);
   }
   .copy p {
-    margin: 16px 0 24px;
+    margin: 16px 0 5px;
     font-size: 16px;
   }
   .destinations {
@@ -225,6 +241,8 @@
   text-decoration: underline;
 }
 .links span[role="status"] {
+  flex-basis: 100%;
+  min-height: 1.5em;
   font-size: 14px;
 }
 @media (max-width: 850px) {

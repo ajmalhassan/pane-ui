@@ -1,7 +1,45 @@
 import { ImageResponse } from "next/og";
-export const alt = "Pane UI — Software that feels alive";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+import { glyphPaths, type GlyphName } from "@pane-ui/react/icons";
+
+const size = { width: 1200, height: 630 };
+
+function Tile({
+  icon,
+  label,
+  color = "#0052db",
+}: {
+  icon: GlyphName;
+  label?: string;
+  color?: string;
+}) {
+  const side = label ? 214 : 102;
+  const glyph = label ? 92 : 52;
+  return (
+    <div
+      style={{
+        display: "flex",
+        width: side,
+        height: side,
+        background: color,
+        color: "white",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <svg width={glyph} height={glyph} viewBox="0 0 256 256" fill="white">
+        <path d={glyphPaths[icon]} />
+      </svg>
+      {label && (
+        <span
+          style={{ position: "absolute", bottom: 10, left: 14, fontSize: 22 }}
+        >
+          {label}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export default function Image() {
   return new ImageResponse(
     (
@@ -10,97 +48,74 @@ export default function Image() {
           display: "flex",
           width: "100%",
           height: "100%",
-          background: "#0b0d0f",
-          color: "#f5f5f5",
-          padding: 64,
-          flexDirection: "column",
+          background: "#080a0d",
+          color: "white",
+          padding: "0 68px",
+          alignItems: "center",
           justifyContent: "space-between",
         }}
       >
         <div
           style={{
             display: "flex",
-            alignItems: "center",
-            gap: 18,
-            fontSize: 32,
-          }}
-        >
-          <svg width="42" height="42" viewBox="0 0 25 25" fill="#4ab7f5">
-            <path fillRule="evenodd" d="M3 0h20v17H9v8H3V0Zm6 6v5h8V6H9Z" />
-          </svg>
-          Pane UI
-        </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
+            flexDirection: "column",
             justifyContent: "space-between",
+            height: 448,
           }}
         >
           <div
             style={{
               display: "flex",
-              flexDirection: "column",
-              fontSize: 76,
-              letterSpacing: -4,
-              lineHeight: 1.1,
+              alignItems: "center",
+              gap: 16,
+              fontSize: 34,
+              letterSpacing: -1,
             }}
           >
-            <span>Software that</span>
-            <span style={{ color: "#64c8ee" }}>feels alive.</span>
+            <svg width="32" height="40" viewBox="0 0 20 25" fill="#52b5ff">
+              <path fillRule="evenodd" d="M0 0h20v17H6v8H0V0Zm6 6v5h8V6H6Z" />
+            </svg>
+            Pane UI
           </div>
-          <div style={{ display: "flex", gap: 10 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
             <div
               style={{
                 display: "flex",
-                width: 155,
-                height: 240,
-                padding: 18,
-                background: "#007fa3",
-                alignItems: "flex-end",
-                fontSize: 23,
+                flexDirection: "column",
+                fontSize: 90,
+                letterSpacing: -5,
+                lineHeight: 1.03,
               }}
             >
-              live tiles
+              <span>Windows</span>
+              <span>Phone UI</span>
+            </div>
+            <span
+              style={{ fontSize: 39, color: "#65beff", letterSpacing: -1.6 }}
+            >
+              React &amp; React Native
+            </span>
+          </div>
+          <span style={{ fontSize: 24, color: "#b5c3d4" }}>
+            pane.ajmalhassan.com
+          </span>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", gap: 10 }}>
+            <Tile icon="phone" label="phone" />
+            <Tile icon="users" label="people" color="#007e77" />
+          </div>
+          <div style={{ display: "flex", gap: 10 }}>
+            <Tile icon="chat" label="messaging" />
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <Tile icon="camera" color="#6e3bb6" />
+              <Tile icon="headphones" />
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <div
-                style={{
-                  display: "flex",
-                  width: 115,
-                  height: 115,
-                  background: "#006dc0",
-                  padding: 14,
-                  fontSize: 40,
-                }}
-              >
-                24°
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  width: 115,
-                  height: 115,
-                  background: "#923153",
-                  padding: 14,
-                  fontSize: 40,
-                }}
-              >
-                Aa
-              </div>
+              <Tile icon="envelope-simple" />
+              <Tile icon="gear" />
             </div>
           </div>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            color: "#b3bdc7",
-            fontSize: 22,
-          }}
-        >
-          <span>Tiles. Typography. Motion. Built for React.</span>
-          <span>pane.ajmalhassan.com</span>
         </div>
       </div>
     ),

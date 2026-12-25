@@ -19,3 +19,8 @@ examples/expo/ios
 examples/expo/android
 examples/expo/start-assets
 /packages/react/src/glyphPaths.ts
+
+starters/*/dist
+starters/native/.expo
+starters/native/android
+starters/native/ios

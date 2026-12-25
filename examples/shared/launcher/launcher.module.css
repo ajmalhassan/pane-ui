@@ -320,6 +320,7 @@
 }
 @media (max-width: 740px) {
   .stage {
+    --resource-height: 48px;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -345,8 +346,26 @@
     margin-inline: auto;
     width: min(88%, 400px);
   }
-  .mast {
-    margin-block: 20px;
+  /* The standalone offline launcher has no resource links. */
+  .mast:has(nav) {
+    order: -2;
+    height: var(--resource-height);
+    width: 100%;
+    padding-inline: 12px;
+    box-sizing: border-box;
+  }
+  .mast:has(nav) ~ .device {
+    height: calc(var(--phone-viewport, 100dvh) - var(--resource-height));
+  }
+  .mast a {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .mast a:last-child {
+    color: #69bdff;
   }
   .mast h1 {
     font-size: 16px;
@@ -356,7 +375,7 @@
     display: none;
   }
   .mast nav {
-    gap: 16px;
+    gap: clamp(10px, 3.8vw, 20px);
   }
   .pivot {
     font-size: clamp(60px, 19vw, 84px);
@@ -369,6 +388,14 @@
   }
   .swatches {
     gap: 4px;
+  }
+}
+@media (max-width: 370px) {
+  .mast h1 svg {
+    display: none;
+  }
+  .mast a {
+    font-size: 13px;
   }
 }
 .faces {

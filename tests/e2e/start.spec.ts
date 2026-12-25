@@ -112,6 +112,13 @@ test("Start opens the launcher and offers the correct setup for each SDK", async
   ]);
   const setup = page.getByRole("region", { name: "SDK setup" });
   for (const name of ["React", "React Native"]) {
+    const project = name === "React" ? "web" : "native";
+    await expect(
+      setup.getByRole("link", { name: name + " starter" }),
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/ajmalhassan/pane-ui/tree/main/starters/" + project,
+    );
     await page.getByRole("link", { name, exact: true }).click();
     await expect(
       setup.getByRole("heading", { name, exact: true }),
@@ -692,5 +699,34 @@ test("extra pins fill a single row on desktop and follow the board width on phon
       expect(last.y).toBeCloseTo(first.y, 0);
       expect(last.x).toBeCloseTo((await box("docs")).x, 0);
     }
+  }
+});
+
+test("mobile visitors can reach the phone and its source from the first view", async ({
+  page,
+}) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/");
+    const demo = page.getByRole("link", {
+      name: "Try the launcher",
+      exact: true,
+    });
+    await expect(demo).toBeInViewport();
+    await demo.click();
+    await expect(page).toHaveURL(/\/phone\/launcher$/);
+    const source = page.getByRole("link", { name: "View source on GitHub" });
+    await expect(source).toBeInViewport();
+    await expect(source).toHaveAttribute(
+      "href",
+      "https://github.com/ajmalhassan/pane-ui",
+    );
+    await expect(
+      page.getByRole("button", { name: "Open people", exact: true }),
+    ).toBeInViewport();
+    await expect(page.locator(".wp-phone-nav")).toBeInViewport({ ratio: 0.99 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
   }
 });
